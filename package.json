@@ -37,7 +37,7 @@
     "typecheck:watch": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json --watch --fail-on-warnings"
   },
   "type": "module",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "dependencies": {
     "@dusk-network/app-core": "0.6.0",
     "@dusk-network/networks": "0.3.2",

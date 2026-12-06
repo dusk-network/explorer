@@ -10,11 +10,21 @@ and this project adheres to
 
 ### Added
 
+### Changed
+
+### Removed
+
+### Fixed
+
+## [2.0.0] - 2026-12-06
+
+### Added
+
 - Describe the explorer to search engines and link previews: a picture for shared links, a robots.txt and sitemap, and, without JavaScript, what the explorer is and its official addresses; testnet's and devnet's pages stay out of search results
 
 ### Changed
 
-### Removed
+- Upgrade to SvelteKit 3, `cross-spawn` 7.1.2, and `ws` 8.23.1 in the deploy lockfile
 
 ### Fixed
 
@@ -494,6 +504,7 @@ dusk-network/rusk#3985: https://github.com/dusk-network/rusk/issues/3985
 <!-- VERSIONS -->
 
 [Unreleased]: https://github.com/dusk-network/explorer/tree/main
+[2.0.0]: https://github.com/dusk-network/explorer/tree/explorer-v2.0.0
 [1.8.0]: https://github.com/dusk-network/explorer/tree/explorer-v1.8.0
 [1.7.5]: https://github.com/dusk-network/explorer/tree/explorer-v1.7.5
 [1.7.4]: https://github.com/dusk-network/explorer/tree/explorer-v1.7.4
