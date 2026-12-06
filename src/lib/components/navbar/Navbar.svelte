@@ -6,9 +6,10 @@
     mdiHomeOutline,
     mdiSwapHorizontal,
   } from "@mdi/js";
+  import { toStore } from "svelte/store";
   import { afterNavigate } from "$app/navigation";
-  import { base } from "$app/paths";
-  import { page } from "$app/stores";
+  import { resolve } from "$app/paths";
+  import { page } from "$app/state";
 
   import { NavList } from "$lib/dusk/components";
   import {
@@ -174,7 +175,7 @@
    * @param {{ query: string, res: Error, suggestion?: string }} miss
    */
   function showMiss(miss) {
-    const shown = searchQueryOf($page.url);
+    const shown = searchQueryOf(page.url);
 
     notificationData = miss;
     createEmptySpace();
@@ -183,11 +184,10 @@
       opening = miss.query;
       // A later navigation cancels it, as closing the notice first does.
       goto(searchPagePath(miss.query), {
-        keepFocus: true,
-        noScroll: true,
         replaceState: shown !== null,
+        reset: false,
         state: {
-          searchedInApp: shown === null || !!$page.state?.searchedInApp,
+          searchedInApp: shown === null || !!page.state?.searchedInApp,
         },
       }).catch(() => {});
     }
@@ -200,8 +200,8 @@
    * which cancels the search page's navigation.
    */
   function closeMiss() {
-    if (searchQueryOf($page.url) !== null) {
-      if ($page.state?.searchedInApp) {
+    if (searchQueryOf(page.url) !== null) {
+      if (page.state?.searchedInApp) {
         history.back();
       } else {
         goto("/", { replaceState: true });
@@ -214,11 +214,10 @@
 
     if (opening !== null) {
       opening = null;
-      goto($page.url.href, {
-        keepFocus: true,
-        noScroll: true,
+      goto(page.url.href, {
         replaceState: true,
-        state: $page.state,
+        reset: false,
+        state: page.state,
       }).catch(() => {});
     }
   }
@@ -238,14 +237,16 @@
     }
   });
 
+  const pageUrl = toStore(() => page.url);
+
   $: ({ nodeInfo } = $appStore);
   $: known = isConnected(nodeInfo);
   $: connected = known && $nodeAnswers;
   $: networkName = networkLabel(nodeInfo);
   $: current = currentPage(
-    $page.url.pathname,
+    $pageUrl.pathname,
     navigation.map(({ link }) => link),
-    base,
+    resolve("/").replace(/\/$/, ""),
   );
 </script>
 

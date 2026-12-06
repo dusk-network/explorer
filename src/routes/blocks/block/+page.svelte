@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
-  import { navigating, page } from "$app/stores";
+  import { toStore } from "svelte/store";
+  import { navigating, page } from "$app/state";
   import { BlockDetails, LatestTransactionsCard } from "$lib/components";
   import { duskAPI } from "$lib/services";
   import { appStore } from "$lib/stores";
@@ -10,17 +11,27 @@
   const payloadStore = createDataStore(duskAPI.getBlockDetails);
 
   const getBlock = () => {
-    dataStore.getData($page.url.searchParams.get("id"));
-    payloadStore.getData($page.url.searchParams.get("id"));
+    dataStore.getData(page.url.searchParams.get("id"));
+    payloadStore.getData(page.url.searchParams.get("id"));
   };
+
+  const navigation = toStore(() =>
+    navigating.from
+      ? {
+          complete: navigating.complete,
+          from: navigating.from,
+          to: navigating.to,
+        }
+      : null,
+  );
 
   onMount(getBlock);
 
   $: if (
-    $navigating &&
-    $navigating.from?.route.id === $navigating.to?.route.id
+    $navigation &&
+    $navigation.from.route.id === $navigation.to?.route.id
   ) {
-    $navigating.complete.then(getBlock);
+    $navigation.complete?.then(getBlock);
   }
 
   $: ({ isSmallScreen } = $appStore);

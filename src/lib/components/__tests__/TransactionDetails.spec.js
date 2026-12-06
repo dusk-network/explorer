@@ -7,7 +7,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 
@@ -21,6 +21,7 @@ import { TransactionDetails } from "..";
 
 /** @param {string} path relative to this folder */
 const readCss = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const base = resolve("/").replace(/\/$/, "");
 
 vi.mock("$lib/dusk-domains", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),

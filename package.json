@@ -38,9 +38,6 @@
   },
   "type": "module",
   "version": "1.8.0",
-  "overrides": {
-    "cookie": "0.7.2"
-  },
   "dependencies": {
     "@dusk-network/app-core": "0.6.0",
     "@dusk-network/networks": "0.3.2",
@@ -53,9 +50,9 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
-    "@sveltejs/adapter-static": "3.0.11",
-    "@sveltejs/kit": "2.70.4",
-    "@sveltejs/vite-plugin-svelte": "7.1.2",
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.5.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/svelte": "5.4.1",
     "@types/node": "26.0.0",
@@ -68,9 +65,9 @@
     "lamb-types": "0.61.16",
     "prettier": "3.8.4",
     "prettier-plugin-svelte": "4.1.1",
-    "svelte": "5.56.3",
-    "svelte-check": "4.6.0",
-    "typescript": "5.9.3",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
     "vite": "8.3.5",
     "vitest": "4.1.12"
   }

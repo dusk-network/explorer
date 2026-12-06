@@ -1,3 +1,4 @@
+import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig, loadEnv } from "vite";
 import { execSync } from "child_process";
@@ -10,7 +11,18 @@ export default defineConfig(({ mode }) => {
   );
   const APP_VERSION = process.env.npm_package_version ?? "unknown";
   const APP_BUILD_INFO = `${buildHash.toString() || "unknown"} ${buildDate}`;
-  const commonPlugins = [sveltekit()];
+  const commonPlugins = [
+    sveltekit({
+      // A host serves it for a page that isn't there, and the app says so.
+      adapter: adapter({ fallback: "404.html" }),
+      // Kit 3 dropped the built-in $lib alias; keep it so existing imports work.
+      alias: { $lib: "src/lib" },
+      paths: {
+        base: /** @type {"" | `/${string}` | undefined} */ (env.VITE_BASE_PATH),
+        relative: false,
+      },
+    }),
+  ];
 
   // needed to use %sveltekit.env.PUBLIC_APP_VERSION% in app.html
   process.env.PUBLIC_APP_VERSION = APP_VERSION;

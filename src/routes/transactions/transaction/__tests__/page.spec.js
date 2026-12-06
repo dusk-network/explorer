@@ -5,16 +5,12 @@ import TransactionPage from "../+page.svelte";
 
 const { id } = vi.hoisted(() => ({ id: "ab".repeat(32) }));
 
-vi.mock("$app/stores", async (importOriginal) => {
-  const { readable } = await import("svelte/store");
-
-  return {
-    .../** @type {object} */ (await importOriginal()),
-    page: readable({
-      url: new URL(`http://localhost/transactions/transaction/?id=${id}`),
-    }),
-  };
-});
+vi.mock("$app/state", async (importOriginal) => ({
+  .../** @type {object} */ (await importOriginal()),
+  page: {
+    url: new URL(`http://localhost/transactions/transaction/?id=${id}`),
+  },
+}));
 
 /**
  * Whether words say a transaction waits for a block.
@@ -47,7 +43,7 @@ describe("Transaction page", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("$app/stores");
+    vi.doUnmock("$app/state");
   });
 
   it("should show a transaction in the mempool as being processed, with words that say so, and no details", async () => {

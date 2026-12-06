@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
-  import { navigating, page } from "$app/stores";
+  import { toStore } from "svelte/store";
+  import { navigating, page } from "$app/state";
   import { TransactionDetails } from "$lib/components/";
   import { Banner } from "$lib/dusk/components/";
   import { duskAPI } from "$lib/services";
@@ -9,17 +10,27 @@
 
   const dataStore = createDataStore(duskAPI.getTransaction);
   const getTransaction = async () => {
-    const id = $page.url.searchParams.get("id");
+    const id = page.url.searchParams.get("id");
     await dataStore.getData(id);
   };
+
+  const navigation = toStore(() =>
+    navigating.from
+      ? {
+          complete: navigating.complete,
+          from: navigating.from,
+          to: navigating.to,
+        }
+      : null,
+  );
 
   onMount(getTransaction);
 
   $: if (
-    $navigating &&
-    $navigating.from?.route.id === $navigating.to?.route.id
+    $navigation &&
+    $navigation.from.route.id === $navigation.to?.route.id
   ) {
-    $navigating.complete.then(getTransaction);
+    $navigation.complete?.then(getTransaction);
   }
   $: ({ data, error, isLoading } = $dataStore);
   $: ({ data: marketData } = $marketDataStore);

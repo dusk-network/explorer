@@ -17,14 +17,10 @@ const { key } = vi.hoisted(() => ({
   key: "qxwSidLBa1rJ74ngfP4GUCaNsAYjMboDPHzbmiVEMmNNK26hVkYe8QccH6ipYdVRsUDnx9QS1KBeu8ZoMDFpXJJE6YCcHy2AykvJ7eEAGc7PGDgCZFV5YJBxzukADkQ2Bgr",
 }));
 
-vi.mock("$app/stores", async (importOriginal) => {
-  const { readable } = await import("svelte/store");
-
-  return {
-    .../** @type {object} */ (await importOriginal()),
-    page: readable({ url: new URL(`http://localhost/accounts/?key=${key}`) }),
-  };
-});
+vi.mock("$app/state", async (importOriginal) => ({
+  .../** @type {object} */ (await importOriginal()),
+  page: { url: new URL(`http://localhost/accounts/?key=${key}`) },
+}));
 
 vi.mock("$lib/contracts", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
@@ -72,7 +68,7 @@ describe("Account page, its transactions", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("$app/stores");
+    vi.doUnmock("$app/state");
     vi.doUnmock("$lib/contracts");
     vi.doUnmock("$lib/dusk-domains");
   });
