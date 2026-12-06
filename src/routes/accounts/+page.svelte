@@ -1,7 +1,8 @@
 <script>
+  import { toStore } from "svelte/store";
   import { decodeBase58 } from "@dusk-network/networks/account";
 
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import { AccountOverview, TransactionsCard } from "$lib/components/";
   import { getStakedDusk } from "$lib/contracts";
   import { duskAPI } from "$lib/services";
@@ -166,8 +167,10 @@
   /** @type {string | null} */
   let lastRequestedKey = null;
 
-  $: key = $page.url.searchParams.get("key");
-  $: searchedName = $page.url.searchParams.get("name");
+  const pageUrl = toStore(() => page.url);
+
+  $: key = $pageUrl.searchParams.get("key");
+  $: searchedName = $pageUrl.searchParams.get("name");
   // A public account's address: 96 bytes. Anything else, the node can't answer.
   $: isAccount = !!key && decodeBase58(key)?.length === 96;
   $: if (key && isAccount && key !== lastRequestedKey) {

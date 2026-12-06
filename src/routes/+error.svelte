@@ -1,10 +1,10 @@
 <svelte:options immutable={true} />
 
 <script>
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import { AppAnchorButton } from "$lib/components";
 
-  const { error, status } = $page;
+  const { error, status } = page;
 </script>
 
 <!-- A page that isn't there, or that failed: said plainly, with the way home. -->

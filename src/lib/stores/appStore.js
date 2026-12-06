@@ -1,5 +1,5 @@
 import { get, writable } from "svelte/store";
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 const maxWidthMediaQuery = window.matchMedia("(max-width: 1024px)");
 const browserDefaults = browser

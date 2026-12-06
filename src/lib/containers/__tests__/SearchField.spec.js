@@ -18,15 +18,23 @@ const { pageStore } = vi.hoisted(() => ({
 }));
 
 // The page the search box is on.
-vi.mock("$app/stores", async (importOriginal) => {
-  const { writable } = await import("svelte/store");
-  const page = writable({ state: {}, url: new URL("http://localhost/") });
+vi.mock("$app/state", async (importOriginal) => {
+  const { fromStore, writable } = await import("svelte/store");
+  const current = writable({ state: {}, url: new URL("http://localhost/") });
+  const reactive = fromStore(current);
 
-  pageStore.at = (url) => page.set({ state: {}, url: new URL(url) });
+  pageStore.at = (url) => current.set({ state: {}, url: new URL(url) });
 
   return {
     .../** @type {object} */ (await importOriginal()),
-    page: { subscribe: page.subscribe },
+    page: {
+      get state() {
+        return reactive.current.state;
+      },
+      get url() {
+        return reactive.current.url;
+      },
+    },
   };
 });
 

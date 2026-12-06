@@ -1,7 +1,10 @@
 <script>
-  import { page } from "$app/stores";
+  import { toStore } from "svelte/store";
+  import { page } from "$app/state";
 
-  $: query = $page.url.searchParams.get("q")?.trim();
+  const pageUrl = toStore(() => page.url);
+
+  $: query = $pageUrl.searchParams.get("q")?.trim();
 </script>
 
 <!--

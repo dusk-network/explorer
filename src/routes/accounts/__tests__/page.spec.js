@@ -15,19 +15,24 @@ const { key, pages } = vi.hoisted(() => ({
   pages: { open: () => {} },
 }));
 
-vi.mock("$app/stores", async (importOriginal) => {
-  const { writable } = await import("svelte/store");
+vi.mock("$app/state", async (importOriginal) => {
+  const { fromStore, writable } = await import("svelte/store");
   /** @param {string} account */
   const at = (account) => ({
     url: new URL(`http://localhost/accounts/?key=${account}`),
   });
-  const page = writable(at(key));
+  const current = writable(at(key));
+  const reactive = fromStore(current);
 
-  pages.open = (account) => page.set(at(account));
+  pages.open = (account) => current.set(at(account));
 
   return {
     .../** @type {object} */ (await importOriginal()),
-    page: { subscribe: page.subscribe },
+    page: {
+      get url() {
+        return reactive.current.url;
+      },
+    },
   };
 });
 
@@ -124,7 +129,7 @@ describe("Account page", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("$app/stores");
+    vi.doUnmock("$app/state");
     vi.doUnmock("$lib/contracts");
     vi.doUnmock("$lib/dusk-domains");
     vi.doUnmock("$lib/services");

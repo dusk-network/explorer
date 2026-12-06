@@ -1,10 +1,17 @@
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 
 /**
  * @template {string | URL} T
  * @param {T} path
  */
-const addBasePath = (path) =>
-  path instanceof URL ? path : path.startsWith("/") ? `${base}${path}` : path;
+const addBasePath = (path) => {
+  if (path instanceof URL || !path.startsWith("/")) {
+    return path;
+  }
+
+  const base = resolve("/").replace(/\/$/, "");
+
+  return `${base}${path}`;
+};
 
 export default addBasePath;

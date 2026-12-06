@@ -1,7 +1,7 @@
 <script>
   import { mdiMagnify } from "@mdi/js";
   import { createEventDispatcher, onMount } from "svelte";
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
 
   import { Button, Textbox } from "$lib/dusk/components";
   import { isDuskName, resolveDuskName } from "$lib/dusk-domains";
@@ -66,7 +66,7 @@
   function open(path) {
     value = "";
 
-    return searchQueryOf($page.url) === null
+    return searchQueryOf(page.url) === null
       ? goto(path)
       : goto(path, { replaceState: true });
   }

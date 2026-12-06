@@ -1,4 +1,4 @@
-import { base } from "$app/paths";
+import addBasePath from "./addBasePath";
 
 /** The page of a search that found nothing, its query in `q`. */
 const SEARCH_PATH = "/search/";
@@ -15,10 +15,10 @@ export const searchPagePath = (query) =>
  * The search a page's address holds: the search page's query, or `null` on
  * any other page.
  *
- * @param {URL | null | undefined} url
+ * @param {{ pathname: string, searchParams: Pick<URLSearchParams, "get"> } | null | undefined} url
  * @returns {string | null}
  */
 export const searchQueryOf = (url) =>
-  url?.pathname === `${base}${SEARCH_PATH}`
+  url?.pathname === addBasePath(SEARCH_PATH)
     ? (url.searchParams.get("q") ?? "").trim()
     : null;
