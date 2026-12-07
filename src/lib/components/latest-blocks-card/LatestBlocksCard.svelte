@@ -1,7 +1,7 @@
 <svelte:options immutable={true} />
 
 <script>
-  import { BlocksList, BlocksTable, DataCard } from "$lib/components";
+  import { BlocksList, BlocksTable, DataCard } from "#lib/components/index.js";
   import { makeClassName } from "@duskit/string";
 
   /** @type {string | Undefined} */

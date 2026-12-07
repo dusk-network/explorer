@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { gqlTransaction } from "$lib/mock-data";
+import { gqlTransaction } from "#lib/mock-data/index.js";
 
 import { amountSign, directionOf, transformTransaction } from "..";
 

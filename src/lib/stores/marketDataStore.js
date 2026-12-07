@@ -1,9 +1,9 @@
 import { derived, get } from "svelte/store";
 
 import { createPollingDataStore } from "@duskit/svelte-stores";
-import { MarketDataInfo } from "$lib/market-data";
-import { isMainnet } from "$lib/network";
-import { duskAPI } from "$lib/services";
+import { MarketDataInfo } from "#lib/market-data/index.js";
+import { isMainnet } from "#lib/network/index.js";
+import { duskAPI } from "#lib/services/index.js";
 
 import appStore from "./appStore";
 

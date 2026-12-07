@@ -6,10 +6,10 @@
     ToastContainer,
     Tooltip,
   } from "@duskit/components";
-  import { Footer, Navbar, TestnetStrip } from "$lib/components";
-  import { appStore } from "$lib/stores";
-  import { nodeAnswers } from "$lib/network";
-  import { duskAPI } from "$lib/services";
+  import { Footer, Navbar, TestnetStrip } from "#lib/components/index.js";
+  import { appStore } from "#lib/stores/index.js";
+  import { nodeAnswers } from "#lib/network/index.js";
+  import { duskAPI } from "#lib/services/index.js";
   import "../style/main.css";
 
   /** How often the node is asked if it's there while the tab shows, in ms. */

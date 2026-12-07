@@ -4,15 +4,15 @@
   import { mdiAlertCircleOutline, mdiCheck, mdiChevronDown } from "@mdi/js";
 
   import { Anchor, CopyButton, Icon, Switch } from "@duskit/components";
-  import { createValueFormatter } from "$lib/dusk/value";
+  import { createValueFormatter } from "#lib/dusk/value/index.js";
   import {
     createFiatFormatter,
     formatDuskExact,
     luxToDusk,
-  } from "$lib/dusk/currency";
-  import { formatDateTime } from "$lib/dusk/date";
-  import { formatJson } from "$lib/dusk/json";
-  import { hexToText } from "$lib/dusk/string";
+  } from "#lib/dusk/currency/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { formatJson } from "#lib/dusk/json/index.js";
+  import { hexToText } from "#lib/dusk/string/index.js";
   import {
     AppAnchor,
     DataCard,
@@ -20,20 +20,20 @@
     ListItem,
     StaleDataNotice,
     TransactionIcon,
-  } from "$lib/components";
-  import { PrimaryName } from "$lib/containers";
-  import { summarizeTransaction, visibilityOf } from "$lib/chain-info";
+  } from "#lib/components/index.js";
+  import { PrimaryName } from "#lib/containers/index.js";
+  import { summarizeTransaction, visibilityOf } from "#lib/chain-info/index.js";
   import {
     bridgeDepositRecipient,
     describeCall,
     findDepositArrival,
-  } from "$lib/contracts";
+  } from "#lib/contracts/index.js";
   import {
     duskEvmAddressUrl,
     duskEvmTransactionUrl,
     labelOf,
-  } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./TransactionDetails.css";
 

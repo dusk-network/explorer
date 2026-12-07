@@ -10,7 +10,7 @@ import {
 import { get } from "svelte/store";
 
 import { rejectAfter, resolveAfter } from "@duskit/promise";
-import { duskAPI } from "$lib/services";
+import { duskAPI } from "#lib/services/index.js";
 
 /**
  * We don't import from "..", because we don't want
@@ -33,8 +33,8 @@ vi.mock("svelte/store", async (importOriginal) => {
   };
 });
 
-vi.mock("$lib/services", async (importOriginal) => ({
-  .../** @type {import("$lib/services")} */ (await importOriginal()),
+vi.mock("#lib/services/index.js", async (importOriginal) => ({
+  .../** @type {import("#lib/services/index.js")} */ (await importOriginal()),
   duskAPI: {
     getMarketData: vi.fn(async () => resolveAfter(settleTime, fakeMarketDataA)),
   },
@@ -77,7 +77,7 @@ describe("marketDataStore", async () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("$lib/services");
+    vi.doUnmock("#lib/services/index.js");
     vi.doUnmock("svelte/store");
     vi.useRealTimers();
   });
@@ -341,8 +341,8 @@ describe("marketDataStore", async () => {
         throw new Error("some error");
       };
 
-      vi.doMock("$lib/market-data", async (importOriginal) => ({
-        .../** @type {typeof import("$lib/market-data")} */ (
+      vi.doMock("#lib/market-data/index.js", async (importOriginal) => ({
+        .../** @type {typeof import("#lib/market-data/index.js")} */ (
           await importOriginal()
         ),
         MarketDataInfo: FakeMarketDataInfo,
@@ -362,7 +362,7 @@ describe("marketDataStore", async () => {
         lastUpdate: null,
       });
 
-      vi.doUnmock("$lib/market-data");
+      vi.doUnmock("#lib/market-data/index.js");
     });
 
     it("should start the polling as usual if there's data stored, but it's stale", async () => {

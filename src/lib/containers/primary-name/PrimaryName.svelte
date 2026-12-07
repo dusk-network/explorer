@@ -1,6 +1,6 @@
 <script>
-  import { DuskName } from "$lib/components";
-  import { getPrimaryName } from "$lib/dusk-domains";
+  import { DuskName } from "#lib/components/index.js";
+  import { getPrimaryName } from "#lib/dusk-domains/index.js";
 
   /** @type {string} */
   export let address;

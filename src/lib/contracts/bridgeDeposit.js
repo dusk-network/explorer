@@ -9,7 +9,7 @@ import {
   decodeBridgeCall,
 } from "@dusk-network/networks/duskevm";
 
-import { networkOf } from "$lib/network";
+import { networkOf } from "#lib/network/index.js";
 
 /** @param {string} base64 */
 function fromBase64(base64) {

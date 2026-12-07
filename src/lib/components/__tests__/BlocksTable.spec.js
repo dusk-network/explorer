@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 
-import { gqlBlock, gqlBlocks } from "$lib/mock-data";
-import { transformBlock } from "$lib/chain-info";
-import figure from "$lib/dusk/test-helpers/figure";
+import { gqlBlock, gqlBlocks } from "#lib/mock-data/index.js";
+import { transformBlock } from "#lib/chain-info/index.js";
+import figure from "#lib/dusk/test-helpers/figure.js";
 
 import { BlocksTable } from "..";
 

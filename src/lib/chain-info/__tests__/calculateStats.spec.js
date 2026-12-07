@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hostProvisioners } from "$lib/mock-data";
+import { hostProvisioners } from "#lib/mock-data/index.js";
 
 import { calculateStats } from "..";
 

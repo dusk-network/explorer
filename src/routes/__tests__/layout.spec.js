@@ -2,9 +2,9 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
-import { apiNodeInfo } from "$lib/mock-data";
-import { duskAPI } from "$lib/services";
-import { appStore } from "$lib/stores";
+import { apiNodeInfo } from "#lib/mock-data/index.js";
+import { duskAPI } from "#lib/services/index.js";
+import { appStore } from "#lib/stores/index.js";
 
 import MainLayout from "../+layout.svelte";
 

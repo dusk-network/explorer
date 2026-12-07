@@ -3,7 +3,7 @@
 <script>
   import { Rerender } from "@duskit/components";
   import { makeClassName } from "@duskit/string";
-  import { getRelativeTimeString } from "$lib/dusk/string";
+  import { getRelativeTimeString } from "#lib/dusk/string/index.js";
 
   /** @type {boolean} */
   export let autoRefresh = false;

@@ -9,7 +9,7 @@ import {
 } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 
-import { createFakeNode } from "$lib/mock-data/fakeNode";
+import { createFakeNode } from "#lib/mock-data/fakeNode.js";
 
 import AccountPage from "../+page.svelte";
 
@@ -22,12 +22,12 @@ vi.mock("$app/state", async (importOriginal) => ({
   page: { url: new URL(`http://localhost/accounts/?key=${key}`) },
 }));
 
-vi.mock("$lib/contracts", async (importOriginal) => ({
+vi.mock("#lib/contracts/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getStakedDusk: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock("$lib/dusk-domains", async (importOriginal) => ({
+vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getPrimaryName: vi.fn().mockResolvedValue(null),
   getPrimaryNames: vi.fn().mockResolvedValue(new Map()),
@@ -69,8 +69,8 @@ describe("Account page, its transactions", () => {
 
   afterAll(() => {
     vi.doUnmock("$app/state");
-    vi.doUnmock("$lib/contracts");
-    vi.doUnmock("$lib/dusk-domains");
+    vi.doUnmock("#lib/contracts/index.js");
+    vi.doUnmock("#lib/dusk-domains/index.js");
   });
 
   /** The IDs of the transactions the node was asked for, request by request. */

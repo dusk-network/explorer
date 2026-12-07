@@ -4,7 +4,7 @@
   import { mdiAlertCircleOutline, mdiChevronRight } from "@mdi/js";
   import { createEventDispatcher } from "svelte";
 
-  import { AppAnchor } from "$lib/components";
+  import { AppAnchor } from "#lib/components/index.js";
   import { Button, Icon, Throbber } from "@duskit/components";
   import { makeClassName } from "@duskit/string";
 

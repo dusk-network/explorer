@@ -2,10 +2,10 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { encodeDepositArgs } from "@dusk-network/networks/duskevm";
 
-import { calculateStats } from "$lib/chain-info";
-import { bridgeDepositRecipient } from "$lib/contracts";
-import { formatDuskExact } from "$lib/dusk/currency";
-import { duskAPI } from "$lib/services";
+import { calculateStats } from "#lib/chain-info/index.js";
+import { bridgeDepositRecipient } from "#lib/contracts/index.js";
+import { formatDuskExact } from "#lib/dusk/currency/index.js";
+import { duskAPI } from "#lib/services/index.js";
 
 import {
   BlockDetails,
@@ -18,7 +18,7 @@ import {
   TransactionsTable,
 } from "..";
 
-vi.mock("$lib/dusk-domains", async (importOriginal) => ({
+vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getPrimaryName: vi.fn().mockResolvedValue(null),
 }));
@@ -129,7 +129,7 @@ describe("exact amounts", () => {
 
   afterAll(() => {
     fetchSpy.mockRestore();
-    vi.doUnmock("$lib/dusk-domains");
+    vi.doUnmock("#lib/dusk-domains/index.js");
   });
 
   it.each(CASES)(

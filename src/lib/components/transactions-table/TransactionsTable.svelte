@@ -7,24 +7,28 @@
     TableCell,
     TableHead,
     TableRow,
-  } from "$lib/components/table";
+  } from "#lib/components/table/index.js";
   import {
     AppAnchor,
     RelativeTime,
     TransactionIcon,
     TransactionParty,
     TransactionType,
-  } from "$lib/components";
+  } from "#lib/components/index.js";
   import {
     amountSign,
     directionOf,
     summarizeTransaction,
-  } from "$lib/chain-info";
+  } from "#lib/chain-info/index.js";
   import { CopyButton } from "@duskit/components";
-  import { formatDusk, formatDuskExact, formatFee } from "$lib/dusk/currency";
-  import { formatDateTime } from "$lib/dusk/date";
+  import {
+    formatDusk,
+    formatDuskExact,
+    formatFee,
+  } from "#lib/dusk/currency/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
   import { makeClassName } from "@duskit/string";
-  import { shortId } from "$lib/dusk/string";
+  import { shortId } from "#lib/dusk/string/index.js";
   import "./TransactionsTable.css";
 
   /** @type {string | Undefined} */
@@ -61,7 +65,7 @@
 
   /**
    * @param {Map<string, { name: string, url: string } | null>} found
-   * @param {import("$lib/chain-info/summarizeTransaction").TransactionParty | null} party
+   * @param {import("#lib/chain-info/summarizeTransaction.js").TransactionParty | null} party
    */
   const nameOf = (found, party) =>
     party?.kind === "account" ? found.get(party.address) : undefined;

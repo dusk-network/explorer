@@ -1,6 +1,6 @@
 <script>
   import { makeClassName } from "@duskit/string";
-  import { AppAnchor } from "$lib/components";
+  import { AppAnchor } from "#lib/components/index.js";
   import { Icon } from "@duskit/components";
   import "./NavList.css";
 

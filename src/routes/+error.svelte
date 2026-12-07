@@ -2,7 +2,7 @@
 
 <script>
   import { page } from "$app/state";
-  import { AppAnchorButton } from "$lib/components";
+  import { AppAnchorButton } from "#lib/components/index.js";
 
   const { error, status } = page;
 </script>

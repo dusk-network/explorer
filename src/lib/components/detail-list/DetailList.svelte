@@ -2,7 +2,7 @@
 
 <script>
   import { setContext } from "svelte";
-  import contexts from "$lib/contexts";
+  import contexts from "#lib/contexts/index.js";
   import { makeClassName } from "@duskit/string";
   import "./DetailList.css";
 

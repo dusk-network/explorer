@@ -11,11 +11,15 @@ import { resolve } from "$app/paths";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 
-import { apiMarketData, apiNodeInfo, gqlTransaction } from "$lib/mock-data";
-import { transformTransaction } from "$lib/chain-info";
-import { getPrimaryName } from "$lib/dusk-domains";
-import { appStore } from "$lib/stores";
-import figure from "$lib/dusk/test-helpers/figure";
+import {
+  apiMarketData,
+  apiNodeInfo,
+  gqlTransaction,
+} from "#lib/mock-data/index.js";
+import { transformTransaction } from "#lib/chain-info/index.js";
+import { getPrimaryName } from "#lib/dusk-domains/index.js";
+import { appStore } from "#lib/stores/index.js";
+import figure from "#lib/dusk/test-helpers/figure.js";
 
 import { TransactionDetails } from "..";
 
@@ -23,7 +27,7 @@ import { TransactionDetails } from "..";
 const readCss = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const base = resolve("/").replace(/\/$/, "");
 
-vi.mock("$lib/dusk-domains", async (importOriginal) => ({
+vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getPrimaryName: vi.fn().mockResolvedValue(null),
 }));

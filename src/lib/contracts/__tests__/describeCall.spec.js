@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { networks } from "@dusk-network/networks";
 
-import { STAKE_CONTRACT, TRANSFER_CONTRACT } from "$lib/network";
+import { STAKE_CONTRACT, TRANSFER_CONTRACT } from "#lib/network/index.js";
 
 import { describeCall } from "..";
 

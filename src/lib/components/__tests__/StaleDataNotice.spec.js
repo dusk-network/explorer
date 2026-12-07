@@ -2,15 +2,15 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
-import { apiMarketData, apiNodeInfo } from "$lib/mock-data";
-import { duskAPI } from "$lib/services";
-import { appStore } from "$lib/stores";
+import { apiMarketData, apiNodeInfo } from "#lib/mock-data/index.js";
+import { duskAPI } from "#lib/services/index.js";
+import { appStore } from "#lib/stores/index.js";
 
 import { StaleDataNotice } from "..";
 
 // The market data the store reads, as the test gives it.
-vi.mock("$lib/services", async (importOriginal) => {
-  /** @type {import("$lib/services")} */
+vi.mock("#lib/services/index.js", async (importOriginal) => {
+  /** @type {import("#lib/services/index.js")} */
   const original = await importOriginal();
 
   return {
@@ -26,7 +26,7 @@ describe("StaleDataNotice", () => {
   afterAll(() => {
     cleanup();
     vi.useRealTimers();
-    vi.doUnmock("$lib/services");
+    vi.doUnmock("#lib/services/index.js");
   });
 
   it("should warn once the market data is stale: not while it is fresh or read again, but once it got old or a read failed", async () => {

@@ -2,9 +2,9 @@
 
 <script>
   import { get } from "svelte/store";
-  import { BlocksList, BlocksTable, DataCard } from "$lib/components";
+  import { BlocksList, BlocksTable, DataCard } from "#lib/components/index.js";
   import { Button } from "@duskit/components";
-  import { appStore } from "$lib/stores";
+  import { appStore } from "#lib/stores/index.js";
 
   /** @type {Block[] | null}*/
   export let blocks;

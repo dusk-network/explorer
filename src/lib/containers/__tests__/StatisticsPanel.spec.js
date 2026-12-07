@@ -2,11 +2,15 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
-import * as mockData from "$lib/mock-data";
+import * as mockData from "#lib/mock-data/index.js";
 import { resolveAfter } from "@duskit/promise";
-import figure from "$lib/dusk/test-helpers/figure";
-import { duskAPI } from "$lib/services";
-import { appStore, chainHeadStore, chainStatsStore } from "$lib/stores";
+import figure from "#lib/dusk/test-helpers/figure.js";
+import { duskAPI } from "#lib/services/index.js";
+import {
+  appStore,
+  chainHeadStore,
+  chainStatsStore,
+} from "#lib/stores/index.js";
 
 import { StatisticsPanel } from "..";
 
@@ -21,18 +25,19 @@ const market = vi.hoisted(() => ({
   priceChange24h: /** @type {number | null} */ (null),
 }));
 // The numbers, without drawing the map's countries.
-vi.mock("$lib/components", async (importOriginal) => {
-  /** @type {import("$lib/components")} */
+vi.mock("#lib/components/index.js", async (importOriginal) => {
+  /** @type {import("#lib/components/index.js")} */
   const original = await importOriginal();
   const { default: WorldMapStub } =
     await import("./test-components/WorldMapStub.svelte");
 
   return { ...original, WorldMap: WorldMapStub };
 });
-vi.mock("$lib/services", async (importOriginal) => {
-  /** @type {import("$lib/services")} */
+vi.mock("#lib/services/index.js", async (importOriginal) => {
+  /** @type {import("#lib/services/index.js")} */
   const original = await importOriginal();
-  const { apiMarketData, nodeLocationsCount } = await import("$lib/mock-data");
+  const { apiMarketData, nodeLocationsCount } =
+    await import("#lib/mock-data/index.js");
   const {
     circulating_supply: circulatingSupply,
     current_price: currentPrice,
@@ -57,8 +62,8 @@ vi.mock("$lib/services", async (importOriginal) => {
   };
 });
 // The chain's newest block and the numbers, as the test gives them.
-vi.mock("$lib/stores", async (importOriginal) => {
-  /** @type {import("$lib/stores")} */
+vi.mock("#lib/stores/index.js", async (importOriginal) => {
+  /** @type {import("#lib/stores/index.js")} */
   const original = await importOriginal();
   const { writable } = await import("svelte/store");
 
@@ -113,9 +118,9 @@ describe("StatisticsPanel", () => {
 
   afterAll(() => {
     vi.useRealTimers();
-    vi.doUnmock("$lib/components");
-    vi.doUnmock("$lib/services");
-    vi.doUnmock("$lib/stores");
+    vi.doUnmock("#lib/components/index.js");
+    vi.doUnmock("#lib/services/index.js");
+    vi.doUnmock("#lib/stores/index.js");
   });
 
   /** @param {number} chainId */

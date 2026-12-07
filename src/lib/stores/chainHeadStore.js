@@ -1,6 +1,6 @@
 import { get } from "svelte/store";
 
-import { createChainHead, duskAPI } from "$lib/services";
+import { createChainHead, duskAPI } from "#lib/services/index.js";
 
 import appStore from "./appStore";
 

@@ -13,6 +13,9 @@
     "fsevents": false
   },
   "homepage": "https://github.com/dusk-network/explorer",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "license": "MPL-2.0",
   "name": "explorer",
   "private": true,

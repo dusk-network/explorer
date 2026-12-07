@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
 
-import { createFakeNode } from "$lib/mock-data/fakeNode";
+import { createFakeNode } from "#lib/mock-data/fakeNode.js";
 
 import { createChainHead, duskAPI } from "..";
 

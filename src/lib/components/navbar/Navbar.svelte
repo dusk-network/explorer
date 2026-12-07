@@ -15,17 +15,25 @@
     DUSK_WORDMARK_GLYPH,
     DUSK_WORDMARK_LETTERS,
     DUSK_WORDMARK_VIEW_BOX,
-  } from "$lib/dusk/icons";
-  import { AppAnchor, NavList, SearchNotification } from "$lib/components";
-  import { SearchField } from "$lib/containers";
-  import { isConnected, networkLabel, nodeAnswers } from "$lib/network";
+  } from "#lib/dusk/icons/index.js";
+  import {
+    AppAnchor,
+    NavList,
+    SearchNotification,
+  } from "#lib/components/index.js";
+  import { SearchField } from "#lib/containers/index.js";
+  import {
+    isConnected,
+    networkLabel,
+    nodeAnswers,
+  } from "#lib/network/index.js";
   import {
     currentPage,
     goto,
     searchPagePath,
     searchQueryOf,
-  } from "$lib/navigation";
-  import { appStore } from "$lib/stores";
+  } from "#lib/navigation/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./Navbar.css";
 

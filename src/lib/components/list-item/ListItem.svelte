@@ -8,7 +8,7 @@
   import { Icon } from "@duskit/components";
   import { mdiInformationOutline } from "@mdi/js";
   import { getContext, onMount } from "svelte";
-  import contexts from "$lib/contexts";
+  import contexts from "#lib/contexts/index.js";
 
   import "./ListItem.css";
 

@@ -4,9 +4,9 @@ import * as appNavigation from "$app/navigation";
 import { decodeBase58 } from "@dusk-network/networks/account";
 import { createLensReader } from "@duskdomains/sdk/lens-reader";
 
-import { apiNodeInfo, hostProvisioners } from "$lib/mock-data";
-import { duskAPI } from "$lib/services";
-import { appStore } from "$lib/stores";
+import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";
+import { duskAPI } from "#lib/services/index.js";
+import { appStore } from "#lib/stores/index.js";
 
 import { SearchField } from "..";
 

@@ -1,4 +1,4 @@
-import { createChainStats, duskAPI } from "$lib/services";
+import { createChainStats, duskAPI } from "#lib/services/index.js";
 
 import chainHeadStore from "./chainHeadStore";
 

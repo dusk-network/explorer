@@ -2,16 +2,16 @@ import { decodeBase58 } from "@dusk-network/networks/account";
 
 import { unixTsToDate } from "@duskit/date";
 import { failureToRejection } from "@duskit/http";
-import { parseJson } from "$lib/dusk/json";
-import { makeNodeUrl } from "$lib/url";
-import { STAKE_CONTRACT } from "$lib/network";
+import { parseJson } from "#lib/dusk/json/index.js";
+import { makeNodeUrl } from "#lib/url/index.js";
+import { STAKE_CONTRACT } from "#lib/network/index.js";
 
 import {
   addCountAndUnique,
   transformBlock,
   transformSearchResult,
   transformTransaction,
-} from "$lib/chain-info";
+} from "#lib/chain-info/index.js";
 
 import {
   getBlockDetailsQueryInfo,

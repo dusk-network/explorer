@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { networks } from "@dusk-network/networks";
 
-import { apiNodeInfo } from "$lib/mock-data";
+import { apiNodeInfo } from "#lib/mock-data/index.js";
 
 import {
   STAKE_CONTRACT,

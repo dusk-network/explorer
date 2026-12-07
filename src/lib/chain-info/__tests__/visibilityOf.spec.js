@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { gqlTransaction } from "$lib/mock-data";
-import { STAKE_CONTRACT } from "$lib/network";
+import { gqlTransaction } from "#lib/mock-data/index.js";
+import { STAKE_CONTRACT } from "#lib/network/index.js";
 
 import { transformTransaction, visibilityOf } from "..";
 

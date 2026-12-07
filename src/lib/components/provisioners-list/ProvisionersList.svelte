@@ -4,12 +4,12 @@
   import { formatContractId } from "@dusk-network/networks/format";
 
   import { CopyButton } from "@duskit/components";
-  import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
+  import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
-  import { shortId } from "$lib/dusk/string";
-  import { AppAnchor, DetailList, ListItem } from "$lib/components";
-  import { labelOf } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  import { shortId } from "#lib/dusk/string/index.js";
+  import { AppAnchor, DetailList, ListItem } from "#lib/components/index.js";
+  import { labelOf } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./ProvisionersList.css";
 

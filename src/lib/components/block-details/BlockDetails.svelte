@@ -12,12 +12,12 @@
     DataCard,
     FullValue,
     ListItem,
-  } from "$lib/components";
+  } from "#lib/components/index.js";
   import { CopyButton, Icon, ProgressBar, Switch } from "@duskit/components";
-  import { formatDuskExact } from "$lib/dusk/currency";
-  import { formatDateTime } from "$lib/dusk/date";
-  import { formatJson, parseJson } from "$lib/dusk/json";
-  import { createValueFormatter } from "$lib/dusk/value";
+  import { formatDuskExact } from "#lib/dusk/currency/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { formatJson, parseJson } from "#lib/dusk/json/index.js";
+  import { createValueFormatter } from "#lib/dusk/value/index.js";
   import "./BlockDetails.css";
 
   /** @type {Block} */

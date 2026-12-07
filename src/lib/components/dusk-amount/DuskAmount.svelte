@@ -1,5 +1,5 @@
 <script>
-  import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
+  import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
 
   /** @type {string | undefined} */

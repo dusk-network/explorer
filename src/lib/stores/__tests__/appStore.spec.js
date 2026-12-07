@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
-import { apiNodeInfo } from "$lib/mock-data";
+import { apiNodeInfo } from "#lib/mock-data/index.js";
 
 describe("appStore", () => {
   const originalTouchStart = window.ontouchstart;
