@@ -26,8 +26,8 @@ body {
 html {
   background-color: var(--calm-s0);
   color: var(--calm-text);
-  font-family: var(--main-font-family);
-  font-size: var(--main-font-size);
+  font-family: var(--sans-font-family);
+  font-size: 16px;
   font-synthesis: none;
   /* Numbers line up in columns. */
   font-variant-numeric: tabular-nums;
@@ -141,9 +141,81 @@ svg {
     padding-top: 1.25rem;
     padding-bottom: 2rem;
   }
+
+  /* Toasts above the pages bar. */
+  .dusk-toast-container.dusk-toast-container--placement--bottom-right {
+    inset-block-end: calc(
+      var(--tab-bar-height) + env(safe-area-inset-bottom) + 0.75rem
+    );
+  }
 }
 
 /* A value not known, or not there. */
 .data-guard__empty {
   color: var(--calm-subtle);
+}
+
+/* Copy: a quiet round button, as small as the words beside it. */
+.dusk-button.dusk-copy-button.dusk-icon-button {
+  width: 2rem;
+  height: 2rem;
+  min-block-size: 0;
+  padding: 0;
+  color: var(--calm-muted);
+  font-size: 1rem;
+}
+
+.dusk-button.dusk-copy-button.dusk-icon-button .dusk-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.dusk-button.dusk-copy-button.dusk-icon-button:enabled:hover {
+  background-color: var(--calm-s2);
+  color: var(--calm-text);
+  scale: 1;
+}
+
+/* A switch takes no more height in its row than its track. */
+.dusk-switch {
+  margin-block: calc(
+    (
+        var(--interactive-toggle-standard-indicator-size) -
+          var(--interactive-control-standard-min-block-size)
+      ) /
+      2
+  );
+}
+
+/* A tooltip: small words on a raised surface, with an edge. */
+.dusk-tooltip {
+  --display-label-text-size: 0.8125rem;
+  --display-box-compact-padding-block: 0.375rem;
+  --display-box-compact-padding-inline: 0.625rem;
+  --display-box-radius-slight-size: 0.5rem;
+
+  box-shadow: 0 0 0 1px var(--calm-line2);
+}
+
+/* A notice in the page, such as a transaction not confirmed yet: neutral. */
+.dusk-banner {
+  --feedback-surface-soft-info-bg-color: var(--calm-s1);
+  --feedback-surface-soft-info-text-color: var(--calm-text);
+  --feedback-box-border-width: 0;
+  --feedback-box-standard-padding-block: 1rem;
+  --feedback-box-standard-padding-inline: 1.25rem;
+  --feedback-box-radius-rounded-size: 1rem;
+  --feedback-box-standard-gap: 0.75rem;
+  --feedback-box-compact-gap: 0;
+  --feedback-message-text-size: 0.875rem;
+  --feedback-heading-text-size: 1rem;
+  --display-icon-prominent-size: 1.25rem;
+}
+
+.dusk-banner .dusk-banner__title {
+  font-weight: 500;
+}
+
+.dusk-banner .dusk-banner__icon {
+  color: var(--calm-muted);
 }

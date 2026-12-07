@@ -6,7 +6,7 @@ import { STAKE_CONTRACT } from "$lib/network";
 import { apiNodeInfo, gqlTransaction } from "$lib/mock-data";
 import { transformTransaction } from "$lib/chain-info";
 import { appStore } from "$lib/stores";
-import { Tooltip } from "$lib/dusk/components";
+import { Tooltip } from "@duskit/components";
 
 import { TransactionsTable } from "..";
 

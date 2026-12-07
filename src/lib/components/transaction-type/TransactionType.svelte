@@ -85,8 +85,7 @@
       data-tooltip-disabled={!displayTooltips}
       data-tooltip-id="main-tooltip"
       data-tooltip-text={visibility.seen}
-      data-tooltip-place="top"
-      data-tooltip-type="info">{visibility.label}</span
+      data-tooltip-place="top">{visibility.label}</span
     >
   {/if}
   <span class="transaction-type__call">

@@ -1,5 +1,3 @@
-import { pickIn } from "lamb";
-
 export default class MediaQueryListEvent extends Event {
   #matches;
 
@@ -10,7 +8,9 @@ export default class MediaQueryListEvent extends Event {
    * @param {MediaQueryListEventInit} options
    */
   constructor(type, options) {
-    super(type, pickIn(options, ["bubbles", "cancelable", "composed"]));
+    const { bubbles, cancelable, composed } = options;
+
+    super(type, { bubbles, cancelable, composed });
 
     this.#matches = options.matches;
     this.#media = options.media;

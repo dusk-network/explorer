@@ -1,4 +1,4 @@
-import { unixTsToDate } from "$lib/dusk/date";
+import { unixTsToDate } from "@duskit/date";
 import { parseJson } from "$lib/dusk/json";
 
 /** @type {(tx: GQLTransaction["tx"]) => string} */

@@ -3,7 +3,7 @@
 <script>
   import { get } from "svelte/store";
   import { BlocksList, BlocksTable, DataCard } from "$lib/components";
-  import { Button } from "$lib/dusk/components";
+  import { Button } from "@duskit/components";
   import { appStore } from "$lib/stores";
 
   /** @type {Block[] | null}*/

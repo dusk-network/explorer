@@ -1,5 +1,5 @@
 <script>
-  import { Anchor, CopyButton } from "$lib/dusk/components";
+  import { Anchor, CopyButton } from "@duskit/components";
   import { shortId } from "$lib/dusk/string";
   import { createValueFormatter } from "$lib/dusk/value";
   import {
@@ -153,7 +153,13 @@
   {/await}
   <div class="account-overview-panel__address-row">
     <FullValue value={accountAddress} />
-    <CopyButton name="Account" rawValue={accountAddress} variant="secondary" />
+    <CopyButton
+      data-tooltip-id="main-tooltip"
+      data-tooltip-text="Copy to clipboard"
+      name="account"
+      rawValue={accountAddress}
+      variant="secondary"
+    />
   </div>
 
   <div class="account-overview-panel__details">

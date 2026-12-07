@@ -5,8 +5,8 @@
   import { createEventDispatcher } from "svelte";
 
   import { AppAnchor } from "$lib/components";
-  import { Button, Card, Icon, Throbber } from "$lib/dusk/components";
-  import { makeClassName } from "$lib/dusk/string";
+  import { Button, Icon, Throbber } from "@duskit/components";
+  import { makeClassName } from "@duskit/string";
 
   import "./DataCard.css";
 
@@ -21,9 +21,6 @@
 
   /** @type {String}*/
   export let title;
-
-  /** @type {{action:(e: MouseEvent) => void, disabled: boolean, label: String, variant?: ButtonVariant } | undefined}*/
-  export let headerButtonDetails = undefined;
 
   /**
    * The link beside a section's head to the whole list, as "All blocks".
@@ -55,8 +52,12 @@
   $: loadingWords = `Loading ${variant === "detail" ? "the " : ""}${title.toLowerCase()}…`;
 </script>
 
-<Card className={classes}>
-  <header slot="header" class="data-card__header">
+<!--
+  On the page itself, with no box around it: not a Duskit Card, whose surface,
+  padding and rounding it would all take back.
+-->
+<div class={classes}>
+  <header class="data-card__header">
     <!--
       A page's title as written. A section's head, or the line above a
       detail page's summary, in the ledger's type between brackets that are
@@ -82,21 +83,11 @@
         /></AppAnchor
       >
     {/if}
-    {#if headerButtonDetails}
-      <Button
-        className="data-card__header-action"
-        disabled={headerButtonDetails.disabled}
-        on:click={headerButtonDetails.action}
-        size="small"
-        text={headerButtonDetails.label}
-        variant={headerButtonDetails.variant || "tertiary"}
-      />
-    {/if}
   </header>
   {#if loading && !data}
     <!-- What it waits for, with the throbber, from the first moment. -->
     <p class="data-card__loading">
-      <Throbber />
+      <Throbber aria-hidden="true" size={40} />
       <span>{loadingWords}</span>
     </p>
   {:else if error || hasEmptyData}
@@ -131,4 +122,4 @@
       </footer>
     {/if}
   {/if}
-</Card>
+</div>

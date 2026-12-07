@@ -5,14 +5,16 @@
   import { BlockDetails, LatestTransactionsCard } from "$lib/components";
   import { duskAPI } from "$lib/services";
   import { appStore } from "$lib/stores";
-  import { createDataStore } from "$lib/dusk/svelte-stores";
+  import { createDataStore } from "@duskit/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getBlock);
   const payloadStore = createDataStore(duskAPI.getBlockDetails);
 
   const getBlock = () => {
-    dataStore.getData(page.url.searchParams.get("id"));
-    payloadStore.getData(page.url.searchParams.get("id"));
+    const id = /** @type {string} */ (page.url.searchParams.get("id"));
+
+    dataStore.getData(id);
+    payloadStore.getData(id);
   };
 
   const navigation = toStore(() =>
@@ -34,8 +36,15 @@
     $navigation.complete?.then(getBlock);
   }
 
+  /** @type {Block} */
+  let data;
+
   $: ({ isSmallScreen } = $appStore);
-  $: ({ data, error, isLoading } = $dataStore);
+  $: ({ error, isLoading } = $dataStore);
+  // Null until it's here, while the card says it loads.
+  $: {
+    data = /** @type {Block} */ ($dataStore.data);
+  }
   $: ({ data: payloadData } = $payloadStore);
 </script>
 

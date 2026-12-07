@@ -87,7 +87,6 @@
         data-tooltip-id="main-tooltip"
         data-tooltip-text={`${marker.country} - ${marker.city} - ${marker.count} ${marker.count === 1 ? "node" : "nodes"}`}
         data-tooltip-place="top"
-        data-tooltip-type="info"
         transform={placeOf(marker)}
       >
         <circle

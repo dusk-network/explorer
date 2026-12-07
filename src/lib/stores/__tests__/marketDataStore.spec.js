@@ -9,7 +9,7 @@ import {
 } from "vitest";
 import { get } from "svelte/store";
 
-import { rejectAfter, resolveAfter } from "$lib/dusk/promise";
+import { rejectAfter, resolveAfter } from "@duskit/promise";
 import { duskAPI } from "$lib/services";
 
 /**
@@ -58,6 +58,7 @@ async function importStore(nodeInfo = { chain_id: 1 }) {
 describe("marketDataStore", async () => {
   const storeKey = "market-data";
   const { marketDataFetchInterval } = get(appStore);
+  /** @type {any} Not market data: only what the store passes on. */
   const fakeMarketDataB = { data: "B" };
 
   /** @type {MarketDataStore} */

@@ -1,6 +1,6 @@
 <script>
   import { mdiAlertOutline } from "@mdi/js";
-  import { Icon } from "$lib/dusk/components";
+  import { Icon } from "@duskit/components";
   import { formatDateTime } from "$lib/dusk/date";
   import { marketDataStore } from "$lib/stores";
 
@@ -10,11 +10,11 @@
 
 {#if isStaleData}
   <Icon
+    className="stale-data-notice"
     path={mdiAlertOutline}
     size="default"
     data-tooltip-id="main-tooltip"
     data-tooltip-text={tooltipText}
     data-tooltip-place="top"
-    data-tooltip-type="warning"
   />
 {/if}

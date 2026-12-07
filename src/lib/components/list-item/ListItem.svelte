@@ -5,7 +5,7 @@
 </script>
 
 <script>
-  import { Icon } from "$lib/dusk/components";
+  import { Icon } from "@duskit/components";
   import { mdiInformationOutline } from "@mdi/js";
   import { getContext, onMount } from "svelte";
   import contexts from "$lib/contexts";
@@ -64,7 +64,6 @@
         data-tooltip-id="main-tooltip"
         data-tooltip-place="top"
         data-tooltip-text={tooltipText}
-        data-tooltip-type="info"
         type="button"
       >
         <Icon path={mdiInformationOutline} size="default" />

@@ -82,6 +82,13 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       globalSetup: ["./vite-global-setup.js"],
       include: ["src/**/*.{test,spec}.{js,ts}"],
+      server: {
+        deps: {
+          // Duskit's modules import without file extensions, which only
+          // Vite resolves: Node, which would run them, doesn't.
+          inline: [/@duskit\//],
+        },
+      },
       setupFiles: ["./vite-setup.js"],
     },
   };

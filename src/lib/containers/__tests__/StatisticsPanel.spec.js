@@ -3,7 +3,7 @@ import { act, cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
 import * as mockData from "$lib/mock-data";
-import { resolveAfter } from "$lib/dusk/promise";
+import { resolveAfter } from "@duskit/promise";
 import figure from "$lib/dusk/test-helpers/figure";
 import { duskAPI } from "$lib/services";
 import { appStore, chainHeadStore, chainStatsStore } from "$lib/stores";
@@ -278,9 +278,7 @@ describe("StatisticsPanel", () => {
 
     const { container } = render(StatisticsPanel);
     const warned = (/** @type {RegExp} */ label) =>
-      cardOf(container, label)?.querySelector(
-        "[data-tooltip-type='warning']",
-      ) != null;
+      cardOf(container, label)?.querySelector(".stale-data-notice") != null;
 
     await nextRead();
 

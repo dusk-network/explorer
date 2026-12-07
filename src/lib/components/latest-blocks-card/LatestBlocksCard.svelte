@@ -2,7 +2,7 @@
 
 <script>
   import { BlocksList, BlocksTable, DataCard } from "$lib/components";
-  import { makeClassName } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
 
   /** @type {string | Undefined} */
   export let className = undefined;

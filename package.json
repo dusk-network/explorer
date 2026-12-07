@@ -39,14 +39,20 @@
   "type": "module",
   "version": "2.0.0",
   "dependencies": {
-    "@dusk-network/app-core": "0.6.0",
+    "@dusk-network/app-core": "0.20.0",
     "@dusk-network/networks": "0.3.2",
     "@duskdomains/sdk": "npm:@jsr/duskdomains__sdk@0.6.1",
-    "@duskit/css": "1.0.0",
+    "@duskit/components": "5.0.0",
+    "@duskit/css": "2.0.0",
+    "@duskit/date": "0.1.2",
+    "@duskit/http": "0.1.1",
+    "@duskit/icons": "0.0.3",
+    "@duskit/promise": "0.0.3",
+    "@duskit/string": "0.0.4",
+    "@duskit/svelte-stores": "0.5.0",
     "@floating-ui/dom": "1.7.6",
     "@hdauven/dusk-multicall": "npm:@jsr/hdauven__dusk-multicall@0.1.0",
-    "@mdi/js": "7.4.47",
-    "lamb": "0.61.1"
+    "@mdi/js": "7.4.47"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
@@ -62,7 +68,6 @@
     "eslint-plugin-svelte": "3.19.0",
     "globals": "17.6.0",
     "jsdom": "29.1.1",
-    "lamb-types": "0.61.16",
     "prettier": "3.8.4",
     "prettier-plugin-svelte": "4.1.1",
     "svelte": "5.60.2",

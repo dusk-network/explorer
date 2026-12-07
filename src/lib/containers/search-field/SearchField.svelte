@@ -3,7 +3,7 @@
   import { createEventDispatcher, onMount } from "svelte";
   import { page } from "$app/state";
 
-  import { Button, Textbox } from "$lib/dusk/components";
+  import { Button, Textbox } from "@duskit/components";
   import { isDuskName, resolveDuskName } from "$lib/dusk-domains";
   import { goto, searchQueryOf } from "$lib/navigation";
   import { duskAPI } from "$lib/services";
@@ -14,7 +14,7 @@
   /** @type {String}*/
   let value = "";
 
-  /** @type {Textbox} */
+  /** @type {Textbox<any>} */
   let field;
 
   /** The field's width: fixed from 1280 px, the row's below. */
@@ -160,7 +160,7 @@
     <Button
       aria-label="Search"
       type="submit"
-      icon={{ path: mdiMagnify, position: "after", size: "default" }}
+      icon={{ path: mdiMagnify, position: "after" }}
       size="default"
       variant="primary"
     />

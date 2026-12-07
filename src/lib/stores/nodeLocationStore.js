@@ -1,4 +1,4 @@
-import { createDataStore } from "$lib/dusk/svelte-stores";
+import { createDataStore } from "@duskit/svelte-stores";
 import { duskAPI } from "$lib/services";
 
 const locationsDataStore = createDataStore(duskAPI.getNodeLocations);

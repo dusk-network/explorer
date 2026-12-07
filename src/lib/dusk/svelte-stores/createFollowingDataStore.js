@@ -1,6 +1,6 @@
 import { derived, get } from "svelte/store";
 
-import { createDataStore } from ".";
+import { createDataStore } from "@duskit/svelte-stores";
 
 /**
  * A data store read again each time the chain has a new newest block,
@@ -11,7 +11,7 @@ import { createDataStore } from ".";
  *
  * @param {(...args: any) => Promise<any>} dataRetriever
  * @param {import("svelte/store").Readable<{ head: { hash: string } | null }>} head
- * @returns {PollingDataStore}
+ * @returns {ReturnType<typeof import("@duskit/svelte-stores").createPollingDataStore<(...args: any) => Promise<any>>>}
  */
 const createFollowingDataStore = (dataRetriever, head) => {
   const dataStore = createDataStore(dataRetriever);

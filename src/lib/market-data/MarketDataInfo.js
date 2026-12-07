@@ -1,11 +1,3 @@
-import { compose, updateKey } from "lamb";
-
-/** @returns {MarketData} */
-const jsonToMarketData = compose(
-  updateKey("lastUpdate", (v) => new Date(v)),
-  JSON.parse,
-);
-
 class MarketDataInfo {
   /** @type {MarketData} */
   #data;
@@ -15,9 +7,9 @@ class MarketDataInfo {
 
   /** @param {string} json */
   static parse(json) {
-    const { data, lastUpdate } = jsonToMarketData(json);
+    const { data, lastUpdate } = JSON.parse(json);
 
-    return new MarketDataInfo(data, lastUpdate);
+    return new MarketDataInfo(data, new Date(lastUpdate));
   }
 
   /**

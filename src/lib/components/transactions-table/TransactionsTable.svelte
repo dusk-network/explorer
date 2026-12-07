@@ -10,6 +10,7 @@
   } from "$lib/components/table";
   import {
     AppAnchor,
+    RelativeTime,
     TransactionIcon,
     TransactionParty,
     TransactionType,
@@ -19,10 +20,11 @@
     directionOf,
     summarizeTransaction,
   } from "$lib/chain-info";
-  import { CopyButton, RelativeTime } from "$lib/dusk/components";
+  import { CopyButton } from "@duskit/components";
   import { formatDusk, formatDuskExact, formatFee } from "$lib/dusk/currency";
   import { formatDateTime } from "$lib/dusk/date";
-  import { makeClassName, shortId } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
+  import { shortId } from "$lib/dusk/string";
   import "./TransactionsTable.css";
 
   /** @type {string | Undefined} */
@@ -115,8 +117,7 @@
                 >{#if failed}<span
                     class="row-failed transaction__failed"
                     data-tooltip-id="main-tooltip"
-                    data-tooltip-text={transaction.txerror}
-                    data-tooltip-type="error">Failed</span
+                    data-tooltip-text={transaction.txerror}>Failed</span
                   >
                   <span aria-hidden="true">·</span>
                 {/if}
@@ -139,7 +140,12 @@
               >{shortId(transaction.txid)}</AppAnchor
             >
             {#if isFull}
-              <CopyButton name="Transaction ID" rawValue={transaction.txid} />
+              <CopyButton
+                data-tooltip-id="main-tooltip"
+                data-tooltip-text="Copy to clipboard"
+                name="transaction ID"
+                rawValue={transaction.txid}
+              />
             {/if}
           </div>
         </TableCell>

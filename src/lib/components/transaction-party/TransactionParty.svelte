@@ -8,7 +8,7 @@
 
   import { AppAnchor } from "$lib/components";
   import { bridgeDepositRecipient, describeCall } from "$lib/contracts";
-  import { Anchor } from "$lib/dusk/components";
+  import { Anchor } from "@duskit/components";
   import { shortId } from "$lib/dusk/string";
   import { duskEvmAddressUrl, labelOf } from "$lib/network";
   import { appStore } from "$lib/stores";

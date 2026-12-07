@@ -11,13 +11,12 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
 
-  import { NavList } from "$lib/dusk/components";
   import {
     DUSK_WORDMARK_GLYPH,
     DUSK_WORDMARK_LETTERS,
     DUSK_WORDMARK_VIEW_BOX,
   } from "$lib/dusk/icons";
-  import { AppAnchor, SearchNotification } from "$lib/components";
+  import { AppAnchor, NavList, SearchNotification } from "$lib/components";
   import { SearchField } from "$lib/containers";
   import { isConnected, networkLabel, nodeAnswers } from "$lib/network";
   import {
