@@ -1,5 +1,4 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { skip, updatePathIn } from "lamb";
 
 import * as mockData from "$lib/mock-data";
 
@@ -66,13 +65,16 @@ describe("duskAPI", () => {
 
     fetchSpy
       .mockResolvedValueOnce(
-        makeOKResponse(
-          updatePathIn(
-            mockData.gqlBlock,
-            "block.header",
-            skip(["nextBlockHash"]),
-          ),
-        ),
+        // Without its next block's hash: `undefined` doesn't survive JSON.
+        makeOKResponse({
+          block: {
+            ...mockData.gqlBlock.block,
+            header: {
+              ...mockData.gqlBlock.block.header,
+              nextBlockHash: undefined,
+            },
+          },
+        }),
       )
       .mockResolvedValueOnce(
         makeOKResponse({

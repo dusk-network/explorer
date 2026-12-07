@@ -13,8 +13,7 @@
     "strict": true,
     "types": [
       "$app/types",
-      "./node_modules/@testing-library/jest-dom/types/vitest.d.ts",
-      "lamb-types"
+      "./node_modules/@testing-library/jest-dom/types/vitest.d.ts"
     ]
   },
   "include": [

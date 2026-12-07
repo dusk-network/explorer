@@ -1,7 +1,6 @@
 <svelte:options immutable={true} />
 
 <script>
-  import { RelativeTime } from "$lib/dusk/components";
   import { shortId } from "$lib/dusk/string";
   import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
   import { formatDateTime } from "$lib/dusk/date";
@@ -12,6 +11,7 @@
   } from "$lib/chain-info";
   import {
     AppAnchor,
+    RelativeTime,
     TransactionIcon,
     TransactionParty,
     TransactionType,

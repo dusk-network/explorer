@@ -21,6 +21,7 @@
   width: 100%;
   max-width: 26rem;
   height: 2.375rem;
+  min-block-size: 0;
   padding: 0 0.875rem;
   border: 0 none;
   border-radius: 0.625rem;
@@ -28,7 +29,13 @@
   font-size: 0.875rem;
 }
 
+.provisioners-card__search .dusk-textbox::placeholder {
+  color: var(--calm-subtle);
+  opacity: 1;
+}
+
 .provisioners-card__search .dusk-textbox:read-write:enabled:focus {
+  outline: 0 none;
   box-shadow:
     0 0 0 1px var(--calm-focus),
     0 0 0 3px var(--calm-focus-ring);

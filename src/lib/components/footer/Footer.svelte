@@ -4,7 +4,7 @@
   import { networks } from "@dusk-network/networks";
 
   import { AppAnchor, AppImage } from "$lib/components";
-  import { Anchor } from "$lib/dusk/components";
+  import { Anchor } from "@duskit/components";
   import { networkOf } from "$lib/network";
   import { appStore } from "$lib/stores";
   import "./Footer.css";
@@ -33,19 +33,13 @@
   </div>
   <div class="footer__explorers-links-container">
     {#each otherExplorers as { label, url } (url)}
-      <Anchor onSurface={false} href={url} className="footer__link"
-        >{label}</Anchor
-      >
+      <Anchor href={url} className="footer__link">{label}</Anchor>
     {/each}
   </div>
 
   <div class="footer__misc-links-container">
-    <Anchor onSurface={false} href={privacyUrl} className="footer__link"
-      >Privacy</Anchor
-    >
-    <Anchor onSurface={false} href={termsUrl} className="footer__link"
-      >Terms</Anchor
-    >
+    <Anchor href={privacyUrl} className="footer__link">Privacy</Anchor>
+    <Anchor href={termsUrl} className="footer__link">Terms</Anchor>
   </div>
 
   <AppAnchor href="https://dusk.network" className="footer__logo">

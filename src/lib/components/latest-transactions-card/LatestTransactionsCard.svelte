@@ -6,7 +6,7 @@
     TransactionsList,
     TransactionsTable,
   } from "$lib/components";
-  import { makeClassName } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
   import createNamesStore from "$lib/stores/createNamesStore";
 
   /** @type {string | Undefined} */

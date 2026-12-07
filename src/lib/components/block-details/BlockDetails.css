@@ -8,6 +8,7 @@
 .block-details__nav .dusk-anchor-button.dusk-icon-button {
   width: 2.375rem;
   height: 2.375rem;
+  min-block-size: 0;
   padding: 0;
 }
 
@@ -16,11 +17,18 @@
   height: 1.125rem;
 }
 
-.block-details__nav .dusk-anchor-button--disabled {
+.block-details__nav .dusk-anchor-button[aria-disabled="true"] {
+  background-color: var(--calm-s1);
+  color: var(--calm-subtle);
   opacity: 0.4;
 }
 
 .block-details__gas-used.dusk-progress-bar {
   width: 5rem;
   height: 0.25rem;
+  border-radius: 999px;
+}
+
+.block-details__gas-used .dusk-progress-bar__filler {
+  border-radius: inherit;
 }

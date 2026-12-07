@@ -1,8 +1,9 @@
 <script>
-  import { Button, Card } from "$lib/dusk/components";
+  import { Button, Card } from "@duskit/components";
   import { mdiClose } from "@mdi/js";
   import { createEventDispatcher } from "svelte";
-  import { makeClassName, shortId } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
+  import { shortId } from "$lib/dusk/string";
   import "./SearchNotification.css";
 
   /** @type {{ query: string, res: Error, suggestion?: string }} */
@@ -23,7 +24,7 @@
 </script>
 
 <Card className={classes}>
-  <header slot="header" class="search-notification__header">
+  <div slot="header" class="search-notification__header">
     <span class="search-notification__header-text"
       >Nothing found for <span class="search-notification__content-query"
         >{shownQuery}</span
@@ -33,14 +34,10 @@
       aria-label="Close"
       className="search-notification__header-action"
       on:click={() => dispatch("close")}
-      icon={{
-        path: mdiClose,
-        position: "after",
-        size: "default",
-      }}
+      icon={{ path: mdiClose, position: "after" }}
       variant="tertiary"
     />
-  </header>
+  </div>
   <div aria-live="polite" class="search-notification__body">
     <!-- No empty line before a suggestion: it would take the body's gap. -->
     {#if data.res.message}

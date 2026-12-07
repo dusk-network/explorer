@@ -1,8 +1,9 @@
 <svelte:options immutable={true} />
 
 <script>
-  import { Rerender } from "..";
-  import { getRelativeTimeString, makeClassName } from "$lib/dusk/string";
+  import { Rerender } from "@duskit/components";
+  import { makeClassName } from "@duskit/string";
+  import { getRelativeTimeString } from "$lib/dusk/string";
 
   /** @type {boolean} */
   export let autoRefresh = false;
@@ -16,6 +17,10 @@
   $: classes = makeClassName(["dusk-relative-time", className]);
 </script>
 
+<!--
+  The explorer's compact form, "18 s ago": Duskit's RelativeTime writes the
+  long one, "18 seconds ago", which the lists' columns have no room for.
+-->
 <time {...$$restProps} class={classes} datetime={date.toISOString()}>
   {#if autoRefresh}
     <Rerender

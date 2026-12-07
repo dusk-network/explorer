@@ -7,7 +7,7 @@
     ProvisionersList,
     ProvisionersTable,
   } from "$lib/components";
-  import { Button, Switch, Textbox } from "$lib/dusk/components";
+  import { Button, Switch, Textbox } from "@duskit/components";
   import { isDuskName, resolveDuskName } from "$lib/dusk-domains";
   import { compareValues } from "$lib/dusk/value";
   import { appStore } from "$lib/stores";
@@ -166,7 +166,7 @@
       <span class="provisioners-card__no-stake">
         <Switch
           aria-label="Show provisioners with no stake"
-          bind:value={showNoStake}
+          bind:checked={showNoStake}
         />
         Show {withNoStake.length} with no stake
       </span>

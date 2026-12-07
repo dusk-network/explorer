@@ -23,12 +23,18 @@
   width: 100%;
   min-width: 0;
   height: 100%;
+  min-block-size: 0;
   padding: 0;
   border: 0 none;
   border-radius: 0;
   background-color: transparent;
   color: var(--calm-text);
   font-size: 0.875rem;
+}
+
+.dusk-textbox.textbox-button__input::placeholder {
+  color: var(--calm-subtle);
+  opacity: 1;
 }
 
 .dusk-textbox.textbox-button__input:read-write:enabled:focus {
@@ -42,6 +48,7 @@
   flex: 0 0 auto;
   width: 2rem;
   height: 2rem;
+  min-block-size: 0;
   padding: 0;
   border-radius: 50%;
   background-color: transparent;

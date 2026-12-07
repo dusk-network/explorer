@@ -11,7 +11,7 @@
     mdiSync,
   } from "@mdi/js";
 
-  import { Icon } from "$lib/dusk/components";
+  import { Icon } from "@duskit/components";
   import { transactionKind } from "$lib/contracts";
   import { appStore } from "$lib/stores";
 

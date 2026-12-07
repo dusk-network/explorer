@@ -2,28 +2,26 @@
   /*
    * The calm look, as in the Dusk web wallet: one neutral surface family,
    * text in three strengths, and colour only where it carries meaning
-   * (pending, failed, online, focus, a test network). The light values are
-   * the default; the dark ones follow under `.dark`.
+   * (pending, failed, online, focus, a test network). Most of it is
+   * Duskit's own, under the names the app's styles use; the rest is the
+   * explorer's. The light values are the default; the dark ones follow
+   * under `.dark`.
    */
-  --calm-s0: #f6f5f2;
-  --calm-s1: #eeede9;
-  --calm-s2: #e5e3de;
-  --calm-s3: #dad8d2;
+  --calm-s0: var(--background-color);
+  --calm-s1: var(--surface-color);
+  --calm-s2: var(--surface-layer-color);
+  --calm-s3: var(--neutral-subtle-color);
   --calm-panel: #f1f0ec;
-  --calm-field: #fff;
-  --calm-text: #141416;
-  --calm-muted: #5b5862;
+  --calm-text: var(--on-background-color);
+  --calm-muted: var(--on-neutral-subtle-color);
   --calm-subtle: #6a6771;
   --calm-line: rgb(20 20 22 / 0.09);
   --calm-line2: rgb(20 20 22 / 0.15);
-  --calm-pending: #8a5a00;
-  --calm-danger: #b42318;
+  --calm-pending: var(--status-warning-color);
+  --calm-danger: var(--status-error-color);
   --calm-online: #1e8e4e;
   /* The online green as words: darker on the light page, to read at 5.5:1. */
-  --calm-online-text: #18723d;
-  --calm-pill: #141416;
-  --calm-on-pill: #f6f5f2;
-  --calm-scrim: rgb(20 20 22 / 0.4);
+  --calm-online-text: var(--status-success-color);
 
   /*
    * The chain's blue, the one accent: links to blocks, transactions and
@@ -31,10 +29,10 @@
    * (#71b1ff) in the dark theme, 8.5:1 on the page; the same hue darker in
    * the light one, 5.5:1 on the page and 5:1 on a hovered row.
    */
-  --chain-blue: #005ed1;
+  --chain-blue: var(--text-accent-primary-color);
   /* The map's rings breathe out to this lighter blue, and back. */
   --chain-blue-glow: #5a9be6;
-  --calm-focus: var(--chain-blue);
+  --calm-focus: var(--focus-ring-color);
   --calm-focus-ring: rgb(0 94 209 / 0.3);
 
   /*
@@ -46,14 +44,12 @@
 
   /*
    * Motion, as in every Dusk app: fast for feedback and every exit, base
-   * for anything that arrives or opens, and never farther than the shift.
-   * $lib/dusk/motion has the same numbers for Svelte's transitions.
+   * for anything that arrives or opens.
    */
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --motion-ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
-  --motion-shift: 4px;
 
   /* Violet is a test network, as on the bridge and in the wallets. */
   --calm-test: #5b4bc4;
@@ -68,145 +64,44 @@
     "Soehne Mono", ui-monospace, "SF Mono", menlo, consolas, monospace;
 
   /*
-   * Compatibility bridge for app-local components that still consume the
-   * pre-Duskit token names, mapped onto the calm look.
+   * Duskit's components as the explorer draws them. Links read as the text
+   * around them and underline on hover; the focus ring stands off what has
+   * the focus; icons are as big as the words beside them; a button keeps
+   * its room at the sides, and a small one its 30px; a switch is a filled
+   * track with no edge; a tooltip is a raised surface.
    */
-
-  --granite-grey: #636167;
-  --jet: #2e2d30;
-  --smokey-black: #101010;
-
-  --light-grey: #e2dfe9;
-  --magnolia: #edeaf3;
-  --silver-metallic: #a8a5af;
-  --taupe-grey: #908e94;
-
-  --page-background-color: var(--calm-s0);
-  --background-color: var(--calm-s0);
-  --background-color-alt: var(--calm-s1);
-  --primary-color: var(--calm-text);
-  --secondary-color: var(--calm-text);
-  --secondary-color-variant-dark: var(--calm-text);
-  --secondary-color-variant-light: var(--calm-muted);
-  --surface-color: var(--calm-s1);
-  --danger-color: var(--calm-danger);
-  --error-color: var(--calm-danger);
-  --error-color-variant-dark: var(--calm-danger);
-  --info-color: var(--calm-text);
-  --info-color-variant-dark: var(--calm-text);
-  --success-color: var(--calm-online);
-  --success-color-variant-dark: var(--calm-online);
-  --warning-color: var(--calm-pending);
-  --warning-color-variant-dark: var(--calm-pending);
-
-  --on-background-color: var(--calm-text);
-  --on-primary-color: var(--calm-on-pill);
-  --on-secondary-color: var(--calm-on-pill);
-  --on-surface-color: var(--calm-text);
-  --on-danger-color: #fff;
-  --on-error-color: var(--calm-on-pill);
-  /* Text on the info, success and warning fills (tooltips): the info fill is
-   * the text colour itself, so its text takes the pill's; success keeps dark
-   * text in both themes, warning flips with the pill. */
-  --on-info-color: var(--calm-on-pill);
-  --on-success-color: #141416;
-  --on-warning-color: var(--calm-on-pill);
-
-  --main-font-family: var(--sans-font-family);
-  --main-font-size: 16px;
-
-  --small-gap: 0.5em;
-  --default-gap: 1em;
-  --large-gap: 2em;
-
-  --mobile-grid-template-columns: 1fr;
-  --tablet-grid-template-columns: 1fr 1fr;
-  --desktop-grid-template-columns: 1fr 1fr 1fr;
-
-  --control-border-radius-size: 0.75rem;
-  --control-border-size: 0.0625em;
-  --control-font-size: 1em;
-  --control-icon-size: 2em;
-  --control-padding: 0.75em 1.25em;
-  --control-small-font-size: 0.875em;
-  --control-small-padding: 0.5em 0.875em;
-
-  --non-button-control-bg-color: var(--calm-field);
-  --non-button-control-text-color: var(--calm-text);
-
-  --control-bg-color: var(--calm-pill);
-  --control-bg-color-hover: var(--calm-pill);
-  --control-border-color: transparent;
-  --control-border-color-hover: transparent;
-  --control-text-color: var(--calm-on-pill);
-  --control-text-color-hover: var(--calm-on-pill);
-
-  --control-secondary-bg-color: var(--calm-s2);
-  --control-secondary-bg-color-hover: var(--calm-s3);
-  --control-secondary-border-color: transparent;
-  --control-secondary-border-color-hover: transparent;
-  --control-secondary-text-color: var(--calm-text);
-
-  --control-tertiary-bg-color: transparent;
-  --control-tertiary-bg-color-hover: var(--calm-s2);
-  --control-tertiary-border-color: transparent;
-  --control-tertiary-border-color-hover: transparent;
-  --control-tertiary-text-color: var(--calm-text);
-
-  --anchor-color-on-surface: var(--calm-text);
-  --anchor-color: var(--calm-text);
-  --anchor-color-visited: var(--calm-text);
-  --anchor-color-hover: var(--calm-text);
-  --anchor-color-active: var(--calm-muted);
-
-  --progress-bar-height: 0.375em;
-  --progress-bg-color: var(--calm-s3);
-  --progress-filler-color: var(--calm-text);
-
-  --checkbox-control-size: 1.2em;
-  --checkbox-control-border-radius: 20%;
-  --checkbox-control-border-width: 0.2em;
-  --checkbox-control-border-color: var(--calm-text);
-  --checkbox-control-checked-bg-color: var(--calm-text);
-
-  --divider-color-primary: var(--calm-line2);
-  --banner-info-color: var(--calm-muted);
-  --banner-warning-color: var(--calm-pending);
-  --banner-error-color: var(--calm-danger);
+  --interactive-anchor-text-color: var(--calm-text);
+  --interactive-anchor-text-hover-color: var(--calm-text);
+  --interactive-anchor-text-visited-color: var(--calm-text);
+  --interactive-anchor-text-active-color: var(--calm-text);
+  --interactive-anchor-decoration-line: none;
+  --interactive-anchor-decoration-offset: 3px;
+  --interactive-anchor-decoration-hover-offset: 3px;
+  --interactive-anchor-decoration-thickness: 1px;
+  --focus-ring-offset: 2px;
+  --display-icon-compact-size: 0.8em;
+  --display-icon-standard-size: 1.2em;
+  --display-icon-prominent-size: 1.8em;
+  --interactive-control-standard-padding-inline: 1.25rem;
+  --interactive-control-compact-min-block-size: 1.875rem;
+  --interactive-toggle-off-color: var(--calm-s3);
+  --interactive-toggle-off-border-color: transparent;
+  --interactive-toggle-off-mark-color: var(--surface-embedded-color);
+  --interactive-toggle-on-border-color: transparent;
+  --interactive-toggle-on-mark-color: var(--calm-s0);
+  --display-tooltip-bg-color: var(--calm-s2);
+  --display-tooltip-text-color: var(--calm-text);
 }
 
 :root.dark {
-  --calm-s0: #101010;
-  --calm-s1: #18181b;
-  --calm-s2: #232327;
-  --calm-s3: #2c2c31;
   --calm-panel: #141416;
-  --calm-field: #0c0c0d;
-  --calm-text: #f2f0eb;
-  --calm-muted: #a8a5af;
   --calm-subtle: #8d8a94;
   --calm-line: rgb(242 240 235 / 0.08);
   --calm-line2: rgb(242 240 235 / 0.14);
-  --calm-pending: #e8b96a;
-  --calm-danger: #e37a7a;
   --calm-online: #3fb871;
-  --calm-online-text: var(--calm-online);
-  --calm-pill: #f2f0eb;
-  --calm-on-pill: #141416;
-  --chain-blue: #71b1ff;
   --chain-blue-glow: #b9d9ff;
   --calm-focus-ring: rgb(113 177 255 / 0.35);
-  --calm-scrim: rgb(5 5 6 / 0.66);
   --calm-test: #b9aeff;
   --calm-test-bg: #1b1830;
   --calm-test-line: rgb(185 174 255 / 0.28);
-
-  color-scheme: dark;
-}
-
-/* Less motion: nothing travels or changes size; opacity and colour may. */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-shift: 0px;
-  }
 }

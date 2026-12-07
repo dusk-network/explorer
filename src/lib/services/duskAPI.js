@@ -1,8 +1,7 @@
 import { decodeBase58 } from "@dusk-network/networks/account";
-import { getKey, getPath, mapWith, setPathIn } from "lamb";
 
-import { unixTsToDate } from "$lib/dusk/date";
-import { failureToRejection } from "$lib/dusk/http";
+import { unixTsToDate } from "@duskit/date";
+import { failureToRejection } from "@duskit/http";
 import { parseJson } from "$lib/dusk/json";
 import { makeNodeUrl } from "$lib/url";
 import { STAKE_CONTRACT } from "$lib/network";
@@ -32,10 +31,11 @@ import {
 import { createAccountHistory } from "./accountHistory";
 
 /** @type {(blocks: GQLBlock[]) => Block[]} */
-const transformBlocks = mapWith(transformBlock);
+const transformBlocks = (blocks) => blocks.map(transformBlock);
 
 /** @type {(transactions: GQLTransaction[]) => Transaction[]} */
-const transformTransactions = mapWith(transformTransaction);
+const transformTransactions = (transactions) =>
+  transactions.map(transformTransaction);
 
 /**
  * A query on one line: each run of white space outside its strings as one
@@ -148,11 +148,15 @@ const duskAPI = {
           throw new Error("There's no such block.");
         }
 
-        return setPathIn(
-          block,
-          "header.nextBlockHash",
-          await duskAPI.getBlockHashByHeight(block.header.height + 1),
-        );
+        return {
+          ...block,
+          header: {
+            ...block.header,
+            nextBlockHash: await duskAPI.getBlockHashByHeight(
+              block.header.height + 1,
+            ),
+          },
+        };
       })
       .then(transformBlock);
   },
@@ -163,7 +167,7 @@ const duskAPI = {
    */
   getBlockDetails(id) {
     return gqlGet(getBlockDetailsQueryInfo(id)).then(
-      getPath("block.header.json"),
+      ({ block }) => block?.header?.json,
     );
   },
 
@@ -183,7 +187,7 @@ const duskAPI = {
    */
   getBlocks(amount) {
     return gqlGet(getBlocksQueryInfo(amount))
-      .then(getKey("blocks"))
+      .then(({ blocks }) => blocks)
       .then(transformBlocks);
   },
 
@@ -270,7 +274,7 @@ const duskAPI = {
         })
           .then(failureToRejection)
           .then((res) => res.json())
-          .then(getKey("market_data")),
+          .then(({ market_data }) => market_data),
         fetch("https://supply.dusk.network/")
           .then(failureToRejection)
           .then((res) => res.text())
@@ -341,9 +345,7 @@ const duskAPI = {
     return nodeInfoRequest;
   },
 
-  /**
-   * @returns {Promise<{ lat: number, lon: number}[]>}
-   */
+  /** @returns {Promise<NodeLocation[]>} */
   getNodeLocations() {
     return nodePost("/on/network/peers_location").then((data) =>
       addCountAndUnique(data),
@@ -404,11 +406,11 @@ const duskAPI = {
    */
   getTransaction(id) {
     return gqlGet(getTransactionQueryInfo(id))
-      .then(getKey("tx"))
+      .then(({ tx }) => tx)
       .then((tx) => {
         if (tx === null) {
           return gqlGet(getMempoolTx(id))
-            .then(getKey("mempoolTx"))
+            .then(({ mempoolTx }) => mempoolTx)
             .then((mempoolTx) => {
               if (mempoolTx) {
                 return "Its details show once it's in a block.";
@@ -428,7 +430,7 @@ const duskAPI = {
    */
   getTransactions(amount) {
     return gqlGet(getTransactionsQueryInfo(amount))
-      .then(getKey("transactions"))
+      .then(({ transactions }) => transactions)
       .then(transformTransactions);
   },
 

@@ -3,7 +3,7 @@
 <script>
   import { mdiAlertCircleOutline, mdiCheck, mdiChevronDown } from "@mdi/js";
 
-  import { Anchor, CopyButton, Icon, Switch } from "$lib/dusk/components";
+  import { Anchor, CopyButton, Icon, Switch } from "@duskit/components";
   import { createValueFormatter } from "$lib/dusk/value";
   import {
     createFiatFormatter,
@@ -188,7 +188,6 @@
           class:transaction-details__outcome--failed={!!data.txerror}
           data-tooltip-id={data.txerror ? "main-tooltip" : undefined}
           data-tooltip-text={data.txerror || undefined}
-          data-tooltip-type="error"
           ><Icon
             path={data.txerror ? mdiAlertCircleOutline : mdiCheck}
           />{data.txerror ? "Failed" : "Completed"}</span
@@ -210,7 +209,9 @@
           <FullValue value={data.txid} />
         </span>
         <CopyButton
-          name="Transaction ID"
+          data-tooltip-id="main-tooltip"
+          data-tooltip-text="Copy to clipboard"
+          name="transaction ID"
           rawValue={data.txid}
           variant="secondary"
         />
@@ -238,7 +239,9 @@
               >
             </span>
             <CopyButton
-              name="Sender's account"
+              data-tooltip-id="main-tooltip"
+              data-tooltip-text="Copy to clipboard"
+              name="sender's account"
               rawValue={from.address}
               variant="secondary"
             />
@@ -261,6 +264,8 @@
             )} on DuskEVM</span
           >
           <CopyButton
+            data-tooltip-id="main-tooltip"
+            data-tooltip-text="Copy to clipboard"
             name="DuskEVM address"
             rawValue={duskEvmRecipient}
             variant="secondary"
@@ -280,6 +285,8 @@
               )}</span
             >
             <CopyButton
+              data-tooltip-id="main-tooltip"
+              data-tooltip-text="Copy to clipboard"
               name="DuskEVM transaction"
               rawValue={hash}
               variant="secondary"
@@ -308,7 +315,9 @@
             >
           </span>
           <CopyButton
-            name="Receiver's account"
+            data-tooltip-id="main-tooltip"
+            data-tooltip-text="Copy to clipboard"
+            name="receiver's account"
             rawValue={to.address}
             variant="secondary"
           />
@@ -340,7 +349,9 @@
             >
           </span>
           <CopyButton
-            name="Contract ID"
+            data-tooltip-id="main-tooltip"
+            data-tooltip-text="Copy to clipboard"
+            name="contract ID"
             rawValue={data.contract}
             variant="secondary"
           />
@@ -415,11 +426,7 @@
           {#if memoText !== null}
             <span class="transaction-details__memo-toggle">
               <span aria-hidden="true">Hex</span>
-              <Switch
-                aria-label="Show memo as hex"
-                onSurface={true}
-                bind:value={isMemoHex}
-              />
+              <Switch aria-label="Show memo as hex" bind:checked={isMemoHex} />
             </span>
           {/if}
         </svelte:fragment>
@@ -486,8 +493,7 @@
               <Switch
                 aria-label="Show payload"
                 className="transaction-details__payload-switch"
-                onSurface={true}
-                bind:value={isPayloadToggled}
+                bind:checked={isPayloadToggled}
               />
             </span>
           </svelte:fragment>
@@ -512,7 +518,9 @@
                 <li class="transaction-details__blob-hash">
                   <FullValue value={blobHash} />
                   <CopyButton
-                    name="Blob hash"
+                    data-tooltip-id="main-tooltip"
+                    data-tooltip-text="Copy to clipboard"
+                    name="blob hash"
                     rawValue={blobHash}
                     variant="secondary"
                   />

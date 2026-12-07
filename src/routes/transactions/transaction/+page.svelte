@@ -3,14 +3,14 @@
   import { toStore } from "svelte/store";
   import { navigating, page } from "$app/state";
   import { TransactionDetails } from "$lib/components/";
-  import { Banner } from "$lib/dusk/components/";
+  import { Banner } from "@duskit/components";
   import { duskAPI } from "$lib/services";
   import { marketDataStore } from "$lib/stores";
-  import { createDataStore } from "$lib/dusk/svelte-stores";
+  import { createDataStore } from "@duskit/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getTransaction);
   const getTransaction = async () => {
-    const id = page.url.searchParams.get("id");
+    const id = /** @type {string} */ (page.url.searchParams.get("id"));
     await dataStore.getData(id);
   };
 
@@ -32,7 +32,14 @@
   ) {
     $navigation.complete?.then(getTransaction);
   }
-  $: ({ data, error, isLoading } = $dataStore);
+  /** @type {Transaction | string} */
+  let data;
+
+  $: ({ error, isLoading } = $dataStore);
+  // Null until it's here, while the card says it loads.
+  $: {
+    data = /** @type {Transaction | string} */ ($dataStore.data);
+  }
   $: ({ data: marketData } = $marketDataStore);
 </script>
 

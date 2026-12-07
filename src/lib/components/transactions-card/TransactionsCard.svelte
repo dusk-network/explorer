@@ -7,7 +7,7 @@
     TransactionsList,
     TransactionsTable,
   } from "$lib/components";
-  import { Button } from "$lib/dusk/components";
+  import { Button } from "@duskit/components";
   import { appStore } from "$lib/stores";
   import createNamesStore from "$lib/stores/createNamesStore";
 

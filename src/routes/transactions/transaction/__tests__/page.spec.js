@@ -58,11 +58,13 @@ describe("Transaction page", () => {
     const { container } = render(TransactionPage);
 
     await vi.waitFor(() =>
-      expect(container.querySelector(".dusk-banner--info")).not.toBeNull(),
+      expect(
+        container.querySelector(".dusk-banner--variant--info"),
+      ).not.toBeNull(),
     );
 
     const banner = /** @type {Element} */ (
-      container.querySelector(".dusk-banner--info")?.cloneNode(true)
+      container.querySelector(".dusk-banner--variant--info")?.cloneNode(true)
     );
 
     const title = banner.querySelector(".dusk-banner__title");

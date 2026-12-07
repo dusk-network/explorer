@@ -1,6 +1,6 @@
 import { derived, get } from "svelte/store";
 
-import { createPollingDataStore } from "$lib/dusk/svelte-stores";
+import { createPollingDataStore } from "@duskit/svelte-stores";
 import { MarketDataInfo } from "$lib/market-data";
 import { isMainnet } from "$lib/network";
 import { duskAPI } from "$lib/services";
@@ -71,7 +71,7 @@ const marketDataStore = derived(
     if (hasNewData) {
       setStorage(
         new MarketDataInfo(
-          newStore.data,
+          /** @type {MarketData} */ (newStore.data),
           /** @type {Date}*/ (newStore.lastUpdate),
         ),
       );

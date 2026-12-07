@@ -1,7 +1,11 @@
 <script>
   import { onMount } from "svelte";
 
-  import { Toast, Tooltip } from "$lib/dusk/components";
+  import {
+    NotificationProvider,
+    ToastContainer,
+    Tooltip,
+  } from "@duskit/components";
   import { Footer, Navbar, TestnetStrip } from "$lib/components";
   import { appStore } from "$lib/stores";
   import { nodeAnswers } from "$lib/network";
@@ -84,4 +88,7 @@
 </footer>
 
 <Tooltip defaultDelayShow={hasTouchSupport ? 0 : undefined} id="main-tooltip" />
-<Toast />
+<!-- Where a copy that failed says so. -->
+<NotificationProvider>
+  <ToastContainer placement="bottom-right" tooltipId="main-tooltip" />
+</NotificationProvider>

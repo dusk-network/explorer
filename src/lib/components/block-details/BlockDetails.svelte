@@ -13,7 +13,7 @@
     FullValue,
     ListItem,
   } from "$lib/components";
-  import { CopyButton, Icon, ProgressBar, Switch } from "$lib/dusk/components";
+  import { CopyButton, Icon, ProgressBar, Switch } from "@duskit/components";
   import { formatDuskExact } from "$lib/dusk/currency";
   import { formatDateTime } from "$lib/dusk/date";
   import { formatJson, parseJson } from "$lib/dusk/json";
@@ -95,7 +95,9 @@
       <svelte:fragment slot="definition">
         <FullValue value={data.header.hash} />
         <CopyButton
-          name="Block hash"
+          data-tooltip-id="main-tooltip"
+          data-tooltip-text="Copy to clipboard"
+          name="block hash"
           rawValue={data.header.hash}
           variant="secondary"
         />
@@ -126,11 +128,11 @@
       <svelte:fragment slot="definition">
         {formatter(gasUsed)} of {formatter(gasLimit)}
         <ProgressBar
-          currentPercentage={gasLimit === 0
+          aria-label="Gas Used"
+          className="block-details__gas-used"
+          value={gasLimit === 0
             ? 0
             : (Number(gasUsed) / Number(gasLimit)) * 100}
-          className="block-details__gas-used"
-          ariaLabel="Gas Used"
         />
       </svelte:fragment>
     </ListItem>
@@ -157,7 +159,9 @@
         <svelte:fragment slot="definition">
           <FullValue value={data.header.statehash} />
           <CopyButton
-            name="State root hash"
+            data-tooltip-id="main-tooltip"
+            data-tooltip-text="Copy to clipboard"
+            name="state root hash"
             rawValue={data.header.statehash}
             variant="secondary"
           />
@@ -171,8 +175,7 @@
             <Switch
               aria-label="Show block header"
               className="block-details__payload-switch"
-              onSurface={true}
-              bind:value={isPayloadToggled}
+              bind:checked={isPayloadToggled}
             />
           </span>
         </svelte:fragment>

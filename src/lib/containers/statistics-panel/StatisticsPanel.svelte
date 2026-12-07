@@ -17,8 +17,8 @@
   import { createCompactFormatter } from "$lib/dusk/value";
   import { formatDateTime } from "$lib/dusk/date";
   import { getRelativeTimeString } from "$lib/dusk/string";
-  import { duskIcon } from "$lib/dusk/icons";
-  import { Icon } from "$lib/dusk/components";
+  import { logo } from "@duskit/icons";
+  import { Icon } from "@duskit/components";
   import { DataGuard, StaleDataNotice, WorldMap } from "$lib/components";
   import { isMainnet } from "$lib/network";
   import {
@@ -165,9 +165,8 @@
         "data-tooltip-id": "main-tooltip",
         "data-tooltip-place": "top",
         "data-tooltip-text": lux ? `${formatDuskExact(lux)} DUSK` : "--- DUSK",
-        "data-tooltip-type": "info",
       },
-      icon: duskIcon,
+      icon: logo,
       unit: "DUSK",
     });
 

@@ -1,7 +1,7 @@
 <script>
-  import { makeClassName } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
   import { AppAnchor } from "$lib/components";
-  import { Icon } from "$lib/dusk/components";
+  import { Icon } from "@duskit/components";
   import "./NavList.css";
 
   /** @type {String | Undefined} */
@@ -25,7 +25,6 @@
     {#each navigation as item, index (`${item.title}-${index}`)}
       <AppAnchor
         aria-current={item.link === current ? "page" : undefined}
-        onSurface={false}
         className={makeClassName([
           "dusk-nav-list__link",
           item.link === current ? "dusk-nav-list__link--current" : "",

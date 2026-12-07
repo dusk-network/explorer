@@ -11,7 +11,7 @@ import {
   decodeU64,
 } from "@dusk-network/networks/sozu";
 
-import { failureToRejection } from "$lib/dusk/http";
+import { failureToRejection } from "@duskit/http";
 import { hexToBytes } from "$lib/dusk/string";
 import { networkOf } from "$lib/network";
 import { makeNodeUrl } from "$lib/url";

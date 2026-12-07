@@ -11,9 +11,10 @@
     TableRow,
   } from "$lib/components/table";
   import { AppAnchor } from "$lib/components";
-  import { CopyButton } from "$lib/dusk/components";
+  import { CopyButton } from "@duskit/components";
   import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
-  import { makeClassName, shortId } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
+  import { shortId } from "$lib/dusk/string";
   import { compareValues, createValueFormatter } from "$lib/dusk/value";
   import { labelOf } from "$lib/network";
   import { appStore } from "$lib/stores";
@@ -214,7 +215,12 @@
               href="/accounts/?key={consensusAddress}"
               >{shortId(consensusAddress)}</AppAnchor
             >
-            <CopyButton name="Staking account" rawValue={consensusAddress} />
+            <CopyButton
+              data-tooltip-id="main-tooltip"
+              data-tooltip-text="Copy to clipboard"
+              name="staking account"
+              rawValue={consensusAddress}
+            />
           </div>
         </TableCell>
 

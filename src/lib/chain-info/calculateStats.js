@@ -1,12 +1,10 @@
-import { filterWith, partition } from "lamb";
-
 /**
  * We take into account only provisioners with
  * the minimum stake amount of 1000 Dusk (1e12 Lux).
  *
- * @type {(provisioners: HostProvisioner[]) => HostProvisioner[]}
+ * @param {HostProvisioner} provisioner
  */
-const getValidProvisioners = filterWith((p) => p.amount >= 1e12);
+const isValid = (provisioner) => provisioner.amount >= 1e12;
 
 /**
  * Sums the provisioners' amounts, exactly: added as numbers, a total past
@@ -24,10 +22,11 @@ const sumByAmount = (provisioners) =>
  * @returns {Stats}
  */
 function calculateStats(provisioners, lastHeight) {
-  const [activeProvisioners, waitingProvisioners] = partition(
-    getValidProvisioners(provisioners),
-    (p) => p.eligibility <= lastHeight,
-  );
+  /** @param {HostProvisioner} p */
+  const isActive = (p) => p.eligibility <= lastHeight;
+  const valid = provisioners.filter(isValid);
+  const activeProvisioners = valid.filter(isActive);
+  const waitingProvisioners = valid.filter((p) => !isActive(p));
 
   return {
     activeProvisioners: activeProvisioners.length,

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { setPathIn, skip, updateIn } from "lamb";
 
 import { gqlBlock } from "$lib/mock-data";
 
@@ -87,32 +86,40 @@ describe("transformBlock", () => {
   });
 
   it("should set zero as the average gas price if the gas spent isn't greater than zero", () => {
-    expect(transformBlock({ ...blockData, gasSpent: 0 })).toStrictEqual(
-      setPathIn(expectedBlock, "transactions.stats", {
-        ...expectedBlock.transactions.stats,
-        averageGasPrice: 0,
-        gasUsed: 0,
-      }),
-    );
+    expect(transformBlock({ ...blockData, gasSpent: 0 })).toStrictEqual({
+      ...expectedBlock,
+      transactions: {
+        ...expectedBlock.transactions,
+        stats: {
+          ...expectedBlock.transactions.stats,
+          averageGasPrice: 0,
+          gasUsed: 0,
+        },
+      },
+    });
   });
 
   it("should set an empty string to the `generator` if the node gives none", () => {
     expect(
-      transformBlock(
-        updateIn(blockData, "header", skip(["generatorBlsPubkey"])),
-      ),
-    ).toStrictEqual(setPathIn(expectedBlock, "header.generator", ""));
+      transformBlock({
+        ...blockData,
+        header: { ...blockData.header, generatorBlsPubkey: undefined },
+      }),
+    ).toStrictEqual({
+      ...expectedBlock,
+      header: { ...expectedBlock.header, generator: "" },
+    });
   });
 
   it("should set an empty string to the `nextblockhash` if it's missing", () => {
-    const blockWithoutNextHash = updateIn(
-      blockData,
-      "header",
-      skip(["nextBlockHash"]),
-    );
+    const blockWithoutNextHash = {
+      ...blockData,
+      header: { ...blockData.header, nextBlockHash: undefined },
+    };
 
-    expect(transformBlock(blockWithoutNextHash)).toStrictEqual(
-      setPathIn(expectedBlock, "header.nextblockhash", ""),
-    );
+    expect(transformBlock(blockWithoutNextHash)).toStrictEqual({
+      ...expectedBlock,
+      header: { ...expectedBlock.header, nextblockhash: "" },
+    });
   });
 });

@@ -7,7 +7,7 @@
   import { getStakedDusk } from "$lib/contracts";
   import { duskAPI } from "$lib/services";
   import { appStore } from "$lib/stores";
-  import { createDataStore } from "$lib/dusk/svelte-stores";
+  import { createDataStore } from "@duskit/svelte-stores";
 
   /**
    * The account's history, read a page at a time, and the transactions

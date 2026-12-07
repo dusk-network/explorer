@@ -45,8 +45,7 @@ describe("StaleDataNotice", () => {
       .mockReturnValueOnce(/** @type {any} */ (next.promise));
 
     const { container } = render(StaleDataNotice);
-    const warned = () =>
-      container.querySelector("[data-tooltip-type='warning']") !== null;
+    const warned = () => container.querySelector(".stale-data-notice") !== null;
 
     // On mainnet, the store reads the market data: fresh.
     await act(() => appStore.setNodeInfo({ ...apiNodeInfo, chain_id: 1 }));

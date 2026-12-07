@@ -3,9 +3,10 @@
 <script>
   import { formatContractId } from "@dusk-network/networks/format";
 
-  import { CopyButton } from "$lib/dusk/components";
+  import { CopyButton } from "@duskit/components";
   import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
-  import { makeClassName, shortId } from "$lib/dusk/string";
+  import { makeClassName } from "@duskit/string";
+  import { shortId } from "$lib/dusk/string";
   import { AppAnchor, DetailList, ListItem } from "$lib/components";
   import { labelOf } from "$lib/network";
   import { appStore } from "$lib/stores";
@@ -29,7 +30,12 @@
         className="provisioners-list__staking-address chain-link"
         href="/accounts/?key={data.key}">{shortId(data.key)}</AppAnchor
       >
-      <CopyButton name="Staking account" rawValue={data.key} />
+      <CopyButton
+        data-tooltip-id="main-tooltip"
+        data-tooltip-text="Copy to clipboard"
+        name="staking account"
+        rawValue={data.key}
+      />
     </svelte:fragment>
   </ListItem>
 
