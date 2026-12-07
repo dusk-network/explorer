@@ -6,10 +6,10 @@
     DataCard,
     TransactionsList,
     TransactionsTable,
-  } from "$lib/components";
+  } from "#lib/components/index.js";
   import { Button } from "@duskit/components";
-  import { appStore } from "$lib/stores";
-  import createNamesStore from "$lib/stores/createNamesStore";
+  import { appStore } from "#lib/stores/index.js";
+  import createNamesStore from "#lib/stores/createNamesStore.js";
 
   /** @type {Transaction[] | null}*/
   export let txns;

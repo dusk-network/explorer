@@ -1,21 +1,21 @@
 <svelte:options immutable={true} />
 
 <script>
-  import { shortId } from "$lib/dusk/string";
-  import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
-  import { formatDateTime } from "$lib/dusk/date";
+  import { shortId } from "#lib/dusk/string/index.js";
+  import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
   import {
     amountSign,
     directionOf,
     summarizeTransaction,
-  } from "$lib/chain-info";
+  } from "#lib/chain-info/index.js";
   import {
     AppAnchor,
     RelativeTime,
     TransactionIcon,
     TransactionParty,
     TransactionType,
-  } from "$lib/components";
+  } from "#lib/components/index.js";
 
   import "./TransactionsList.css";
 
@@ -45,7 +45,7 @@
 
   /**
    * @param {Map<string, { name: string, url: string } | null>} found
-   * @param {import("$lib/chain-info/summarizeTransaction").TransactionParty | null} party
+   * @param {import("#lib/chain-info/summarizeTransaction.js").TransactionParty | null} party
    */
   const nameOf = (found, party) =>
     party?.kind === "account" ? found.get(party.address) : undefined;

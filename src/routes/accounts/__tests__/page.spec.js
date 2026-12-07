@@ -1,11 +1,11 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/svelte";
 
-import { getStakedDusk } from "$lib/contracts";
-import { apiNodeInfo } from "$lib/mock-data";
-import { duskAPI } from "$lib/services";
-import { appStore } from "$lib/stores";
-import figure from "$lib/dusk/test-helpers/figure";
+import { getStakedDusk } from "#lib/contracts/index.js";
+import { apiNodeInfo } from "#lib/mock-data/index.js";
+import { duskAPI } from "#lib/services/index.js";
+import { appStore } from "#lib/stores/index.js";
+import figure from "#lib/dusk/test-helpers/figure.js";
 
 import AccountPage from "../+page.svelte";
 
@@ -36,19 +36,19 @@ vi.mock("$app/state", async (importOriginal) => {
   };
 });
 
-vi.mock("$lib/contracts", async (importOriginal) => ({
+vi.mock("#lib/contracts/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getStakedDusk: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock("$lib/dusk-domains", async (importOriginal) => ({
+vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getPrimaryName: vi.fn().mockResolvedValue(null),
   getSearchedName: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock("$lib/services", async (importOriginal) => {
-  /** @type {import("$lib/services")} */
+vi.mock("#lib/services/index.js", async (importOriginal) => {
+  /** @type {import("#lib/services/index.js")} */
   const original = await importOriginal();
 
   return {
@@ -130,9 +130,9 @@ describe("Account page", () => {
 
   afterAll(() => {
     vi.doUnmock("$app/state");
-    vi.doUnmock("$lib/contracts");
-    vi.doUnmock("$lib/dusk-domains");
-    vi.doUnmock("$lib/services");
+    vi.doUnmock("#lib/contracts/index.js");
+    vi.doUnmock("#lib/dusk-domains/index.js");
+    vi.doUnmock("#lib/services/index.js");
   });
 
   it("should show the public balance, the stake and its rewards from one stake read", async () => {

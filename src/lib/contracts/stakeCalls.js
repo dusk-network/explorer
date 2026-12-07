@@ -1,4 +1,4 @@
-import { STAKE_CONTRACT } from "$lib/network";
+import { STAKE_CONTRACT } from "#lib/network/index.js";
 
 /**
  * @typedef {{

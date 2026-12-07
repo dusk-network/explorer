@@ -1,7 +1,7 @@
 <script>
-  import { visibilityOf } from "$lib/chain-info";
-  import { describeCall } from "$lib/contracts";
-  import { appStore } from "$lib/stores";
+  import { visibilityOf } from "#lib/chain-info/index.js";
+  import { describeCall } from "#lib/contracts/index.js";
+  import { appStore } from "#lib/stores/index.js";
   import "./TransactionType.css";
 
   export let data;

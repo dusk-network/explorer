@@ -1,6 +1,6 @@
 import { duskEvmContracts } from "@dusk-network/networks/duskevm";
 
-import { STAKE_CONTRACT, labelOf, networkOf } from "$lib/network";
+import { STAKE_CONTRACT, labelOf, networkOf } from "#lib/network/index.js";
 
 import { stakeCallLabels } from "./stakeCalls";
 

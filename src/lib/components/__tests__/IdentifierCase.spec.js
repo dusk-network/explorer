@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 import { globSync, readFileSync } from "node:fs";
 
-import { gqlTransaction, hostProvisioners } from "$lib/mock-data";
-import { transformTransaction } from "$lib/chain-info";
+import { gqlTransaction, hostProvisioners } from "#lib/mock-data/index.js";
+import { transformTransaction } from "#lib/chain-info/index.js";
 
 import { ProvisionersList, TransactionsList } from "..";
 

@@ -1,11 +1,14 @@
 <script>
   import { onMount } from "svelte";
 
-  import { LatestBlocksCard, LatestTransactionsCard } from "$lib/components";
-  import { StatisticsPanel } from "$lib/containers";
-  import { duskAPI, followChainInfo } from "$lib/services";
-  import { appStore, chainHeadStore } from "$lib/stores";
-  import { createFollowingDataStore } from "$lib/dusk/svelte-stores";
+  import {
+    LatestBlocksCard,
+    LatestTransactionsCard,
+  } from "#lib/components/index.js";
+  import { StatisticsPanel } from "#lib/containers/index.js";
+  import { duskAPI, followChainInfo } from "#lib/services/index.js";
+  import { appStore, chainHeadStore } from "#lib/stores/index.js";
+  import { createFollowingDataStore } from "#lib/dusk/svelte-stores/index.js";
 
   // Read again at each new block.
   const pollingDataStore = createFollowingDataStore(

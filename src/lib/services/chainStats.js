@@ -1,4 +1,4 @@
-import { calculateStats } from "$lib/chain-info";
+import { calculateStats } from "#lib/chain-info/index.js";
 
 /** Blocks in an epoch: a stake counts from the start of one. */
 export const EPOCH = 2160;

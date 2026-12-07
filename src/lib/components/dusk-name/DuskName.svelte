@@ -1,5 +1,5 @@
 <script>
-  import { AppAnchor } from "$lib/components";
+  import { AppAnchor } from "#lib/components/index.js";
   import { Anchor } from "@duskit/components";
 
   import "./DuskName.css";

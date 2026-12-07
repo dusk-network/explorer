@@ -12,8 +12,8 @@
   } from "@mdi/js";
 
   import { Icon } from "@duskit/components";
-  import { transactionKind } from "$lib/contracts";
-  import { appStore } from "$lib/stores";
+  import { transactionKind } from "#lib/contracts/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   /** @type {Transaction} */
   export let transaction;
@@ -30,7 +30,7 @@
    * The icon of each kind of transaction: what it did, never who it was
    * with, as in the web wallet's History.
    *
-   * @type {Record<import("$lib/contracts/transactionKind").TransactionKind, string>}
+   * @type {Record<import("#lib/contracts/transactionKind.js").TransactionKind, string>}
    */
   const ICONS = {
     bridge: mdiSwapHorizontal,

@@ -4,7 +4,7 @@
 // page, and links a payment only when it is surely this deposit's. The
 // package loads on a deposit's page only.
 
-import { networkOf } from "$lib/network";
+import { networkOf } from "#lib/network/index.js";
 
 import { bridgeDepositOf } from "./bridgeDeposit";
 

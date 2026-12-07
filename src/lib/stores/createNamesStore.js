@@ -1,7 +1,7 @@
 import { writable } from "svelte/store";
 
-import { accountsOf } from "$lib/chain-info";
-import { getPrimaryNames } from "$lib/dusk-domains";
+import { accountsOf } from "#lib/chain-info/index.js";
+import { getPrimaryNames } from "#lib/dusk-domains/index.js";
 
 /**
  * The verified primary names of the accounts a list of transactions shows,

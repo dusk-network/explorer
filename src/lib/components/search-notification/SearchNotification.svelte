@@ -3,7 +3,7 @@
   import { mdiClose } from "@mdi/js";
   import { createEventDispatcher } from "svelte";
   import { makeClassName } from "@duskit/string";
-  import { shortId } from "$lib/dusk/string";
+  import { shortId } from "#lib/dusk/string/index.js";
   import "./SearchNotification.css";
 
   /** @type {{ query: string, res: Error, suggestion?: string }} */

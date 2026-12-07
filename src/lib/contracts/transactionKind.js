@@ -1,6 +1,6 @@
 import { isBridgeContract } from "@dusk-network/networks/duskevm";
 
-import { STAKE_CONTRACT, networkOf } from "$lib/network";
+import { STAKE_CONTRACT, networkOf } from "#lib/network/index.js";
 
 /**
  * @typedef {"bridge" | "call" | "shielded" | "staking" | "transfer"} TransactionKind

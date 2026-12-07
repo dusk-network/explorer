@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { gqlBlock } from "$lib/mock-data";
+import { gqlBlock } from "#lib/mock-data/index.js";
 
 import { transformBlock } from "..";
 

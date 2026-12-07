@@ -1,19 +1,19 @@
 <script>
   import { Anchor, CopyButton } from "@duskit/components";
-  import { shortId } from "$lib/dusk/string";
-  import { createValueFormatter } from "$lib/dusk/value";
+  import { shortId } from "#lib/dusk/string/index.js";
+  import { createValueFormatter } from "#lib/dusk/value/index.js";
   import {
     DuskAmount,
     DuskName,
     FullValue,
     ListItem,
     OverviewPanelDetailsItem,
-  } from "$lib/components";
-  import { getPrimaryName, getSearchedName } from "$lib/dusk-domains";
-  import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
-  import { formatDateTime } from "$lib/dusk/date";
-  import { labelOf } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  } from "#lib/components/index.js";
+  import { getPrimaryName, getSearchedName } from "#lib/dusk-domains/index.js";
+  import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { labelOf } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./AccountOverview.css";
 

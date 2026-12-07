@@ -3,10 +3,10 @@
   import { decodeBase58 } from "@dusk-network/networks/account";
 
   import { page } from "$app/state";
-  import { AccountOverview, TransactionsCard } from "$lib/components/";
-  import { getStakedDusk } from "$lib/contracts";
-  import { duskAPI } from "$lib/services";
-  import { appStore } from "$lib/stores";
+  import { AccountOverview, TransactionsCard } from "#lib/components/index.js";
+  import { getStakedDusk } from "#lib/contracts/index.js";
+  import { duskAPI } from "#lib/services/index.js";
+  import { appStore } from "#lib/stores/index.js";
   import { createDataStore } from "@duskit/svelte-stores";
 
   /**

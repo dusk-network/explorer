@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 
-import { gqlBlock } from "$lib/mock-data";
-import { transformBlock } from "$lib/chain-info";
+import { gqlBlock } from "#lib/mock-data/index.js";
+import { transformBlock } from "#lib/chain-info/index.js";
 
 import { BlocksList } from "..";
 

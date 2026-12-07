@@ -1,13 +1,13 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import * as mockData from "$lib/mock-data";
+import * as mockData from "#lib/mock-data/index.js";
 
 import {
   addCountAndUnique,
   transformBlock,
   transformSearchResult,
   transformTransaction,
-} from "$lib/chain-info";
+} from "#lib/chain-info/index.js";
 
 import { duskAPI } from "..";
 

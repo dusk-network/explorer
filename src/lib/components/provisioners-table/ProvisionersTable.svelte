@@ -9,15 +9,18 @@
     TableCell,
     TableHead,
     TableRow,
-  } from "$lib/components/table";
-  import { AppAnchor } from "$lib/components";
+  } from "#lib/components/table/index.js";
+  import { AppAnchor } from "#lib/components/index.js";
   import { CopyButton } from "@duskit/components";
-  import { formatDusk, formatDuskExact } from "$lib/dusk/currency";
+  import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
-  import { shortId } from "$lib/dusk/string";
-  import { compareValues, createValueFormatter } from "$lib/dusk/value";
-  import { labelOf } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  import { shortId } from "#lib/dusk/string/index.js";
+  import {
+    compareValues,
+    createValueFormatter,
+  } from "#lib/dusk/value/index.js";
+  import { labelOf } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./ProvisionersTable.css";
 

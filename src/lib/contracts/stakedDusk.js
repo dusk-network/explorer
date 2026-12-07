@@ -12,9 +12,9 @@ import {
 } from "@dusk-network/networks/sozu";
 
 import { failureToRejection } from "@duskit/http";
-import { hexToBytes } from "$lib/dusk/string";
-import { networkOf } from "$lib/network";
-import { makeNodeUrl } from "$lib/url";
+import { hexToBytes } from "#lib/dusk/string/index.js";
+import { networkOf } from "#lib/network/index.js";
+import { makeNodeUrl } from "#lib/url/index.js";
 
 /**
  * The batched fetch of each node and multicall, kept so it learns the

@@ -1,6 +1,6 @@
 <script>
-  import { isTestNetwork } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  import { isTestNetwork } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./TestnetStrip.css";
 

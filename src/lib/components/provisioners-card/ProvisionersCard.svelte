@@ -6,11 +6,11 @@
     DataCard,
     ProvisionersList,
     ProvisionersTable,
-  } from "$lib/components";
+  } from "#lib/components/index.js";
   import { Button, Switch, Textbox } from "@duskit/components";
-  import { isDuskName, resolveDuskName } from "$lib/dusk-domains";
-  import { compareValues } from "$lib/dusk/value";
-  import { appStore } from "$lib/stores";
+  import { isDuskName, resolveDuskName } from "#lib/dusk-domains/index.js";
+  import { compareValues } from "#lib/dusk/value/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./ProvisionersCard.css";
 

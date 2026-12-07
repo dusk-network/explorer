@@ -2,9 +2,9 @@
   import { onDestroy, onMount } from "svelte";
 
   import { Tooltip } from "@duskit/components";
-  import { ProvisionersCard } from "$lib/components";
-  import { duskAPI } from "$lib/services";
-  import { appStore } from "$lib/stores";
+  import { ProvisionersCard } from "#lib/components/index.js";
+  import { duskAPI } from "#lib/services/index.js";
+  import { appStore } from "#lib/stores/index.js";
   import { createPollingDataStore } from "@duskit/svelte-stores";
 
   const pollingDataStore = createPollingDataStore(

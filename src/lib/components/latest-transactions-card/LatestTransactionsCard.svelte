@@ -5,9 +5,9 @@
     DataCard,
     TransactionsList,
     TransactionsTable,
-  } from "$lib/components";
+  } from "#lib/components/index.js";
   import { makeClassName } from "@duskit/string";
-  import createNamesStore from "$lib/stores/createNamesStore";
+  import createNamesStore from "#lib/stores/createNamesStore.js";
 
   /** @type {string | Undefined} */
   export let className = undefined;

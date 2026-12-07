@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiNodeLocations } from "$lib/mock-data";
+import { apiNodeLocations } from "#lib/mock-data/index.js";
 import { addCountAndUnique } from "..";
 
 describe("addCountAndUnique", () => {

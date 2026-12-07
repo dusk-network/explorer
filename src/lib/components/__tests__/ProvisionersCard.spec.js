@@ -2,11 +2,11 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 
-import { hostProvisioners } from "$lib/mock-data";
-import { resolveDuskName } from "$lib/dusk-domains";
+import { hostProvisioners } from "#lib/mock-data/index.js";
+import { resolveDuskName } from "#lib/dusk-domains/index.js";
 import { ProvisionersCard } from "..";
 
-vi.mock("$lib/dusk-domains", async (importOriginal) => ({
+vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   resolveDuskName: vi.fn(),
 }));
@@ -25,7 +25,7 @@ describe("Provisioners Card", () => {
   afterEach(cleanup);
 
   afterAll(() => {
-    vi.doUnmock("$lib/dusk-domains");
+    vi.doUnmock("#lib/dusk-domains/index.js");
   });
 
   /** @param {HTMLElement} container */

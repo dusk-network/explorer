@@ -3,9 +3,9 @@ import { decodeBase58 } from "@dusk-network/networks/account";
 import { nameProblem, toDuskName } from "@duskdomains/sdk/names";
 import { get } from "svelte/store";
 
-import { duskAPI } from "$lib/services";
-import { appStore } from "$lib/stores";
-import { makeNodeUrl } from "$lib/url";
+import { duskAPI } from "#lib/services/index.js";
+import { appStore } from "#lib/stores/index.js";
+import { makeNodeUrl } from "#lib/url/index.js";
 
 /** @typedef {import("@duskdomains/sdk/releases").PinnedRelease} Release */
 

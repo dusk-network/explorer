@@ -13,21 +13,25 @@
     createCurrencyFormatter,
     formatDuskExact,
     luxToDusk,
-  } from "$lib/dusk/currency";
-  import { createCompactFormatter } from "$lib/dusk/value";
-  import { formatDateTime } from "$lib/dusk/date";
-  import { getRelativeTimeString } from "$lib/dusk/string";
+  } from "#lib/dusk/currency/index.js";
+  import { createCompactFormatter } from "#lib/dusk/value/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { getRelativeTimeString } from "#lib/dusk/string/index.js";
   import { logo } from "@duskit/icons";
   import { Icon } from "@duskit/components";
-  import { DataGuard, StaleDataNotice, WorldMap } from "$lib/components";
-  import { isMainnet } from "$lib/network";
+  import {
+    DataGuard,
+    StaleDataNotice,
+    WorldMap,
+  } from "#lib/components/index.js";
+  import { isMainnet } from "#lib/network/index.js";
   import {
     appStore,
     chainHeadStore,
     chainStatsStore,
     marketDataStore,
     nodeLocationStore,
-  } from "$lib/stores";
+  } from "#lib/stores/index.js";
 
   import "./StatisticsPanel.css";
 

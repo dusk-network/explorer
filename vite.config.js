@@ -15,8 +15,6 @@ export default defineConfig(({ mode }) => {
     sveltekit({
       // A host serves it for a page that isn't there, and the app says so.
       adapter: adapter({ fallback: "404.html" }),
-      // Kit 3 dropped the built-in $lib alias; keep it so existing imports work.
-      alias: { $lib: "src/lib" },
       paths: {
         base: /** @type {"" | `/${string}` | undefined} */ (env.VITE_BASE_PATH),
         relative: false,

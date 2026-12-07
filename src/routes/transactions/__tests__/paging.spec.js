@@ -1,13 +1,13 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 
-import { createFakeNode } from "$lib/mock-data/fakeNode";
+import { createFakeNode } from "#lib/mock-data/fakeNode.js";
 
 import Transactions from "../+page.svelte";
 
 // No new block comes while the list is read.
-vi.mock("$lib/stores", async (importOriginal) => {
-  /** @type {import("$lib/stores")} */
+vi.mock("#lib/stores/index.js", async (importOriginal) => {
+  /** @type {import("#lib/stores/index.js")} */
   const original = await importOriginal();
   const { writable } = await import("svelte/store");
 
@@ -17,7 +17,7 @@ vi.mock("$lib/stores", async (importOriginal) => {
   };
 });
 
-vi.mock("$lib/dusk-domains", async (importOriginal) => ({
+vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   getPrimaryNames: vi.fn().mockResolvedValue(new Map()),
 }));
@@ -29,8 +29,8 @@ describe("Transactions page, a page at a time", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("$lib/stores");
-    vi.doUnmock("$lib/dusk-domains");
+    vi.doUnmock("#lib/stores/index.js");
+    vi.doUnmock("#lib/dusk-domains/index.js");
   });
 
   it("should read 25 transactions, then only older ones as the list shows more, newest first and each once", async () => {

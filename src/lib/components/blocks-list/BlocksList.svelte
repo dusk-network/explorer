@@ -3,11 +3,19 @@
 <script>
   import { mdiCubeOutline } from "@mdi/js";
 
-  import { AppAnchor, RelativeTime, TransactionParty } from "$lib/components";
+  import {
+    AppAnchor,
+    RelativeTime,
+    TransactionParty,
+  } from "#lib/components/index.js";
   import { Icon } from "@duskit/components";
-  import { createValueFormatter } from "$lib/dusk/value";
-  import { formatDusk, formatDuskExact, formatFee } from "$lib/dusk/currency";
-  import { formatDateTime } from "$lib/dusk/date";
+  import { createValueFormatter } from "#lib/dusk/value/index.js";
+  import {
+    formatDusk,
+    formatDuskExact,
+    formatFee,
+  } from "#lib/dusk/currency/index.js";
+  import { formatDateTime } from "#lib/dusk/date/index.js";
   import "./BlocksList.css";
 
   /** @type {Block} */

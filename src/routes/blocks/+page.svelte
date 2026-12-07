@@ -1,8 +1,8 @@
 <script>
-  import { BlocksCard } from "$lib/components";
-  import { duskAPI, followBlocks } from "$lib/services";
-  import { appStore, chainHeadStore } from "$lib/stores";
-  import { createFollowingDataStore } from "$lib/dusk/svelte-stores";
+  import { BlocksCard } from "#lib/components/index.js";
+  import { duskAPI, followBlocks } from "#lib/services/index.js";
+  import { appStore, chainHeadStore } from "#lib/stores/index.js";
+  import { createFollowingDataStore } from "#lib/dusk/svelte-stores/index.js";
   import { onDestroy, onMount } from "svelte";
 
   // Read again at each new block.

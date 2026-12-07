@@ -3,10 +3,10 @@
 <script>
   import { networks } from "@dusk-network/networks";
 
-  import { AppAnchor, AppImage } from "$lib/components";
+  import { AppAnchor, AppImage } from "#lib/components/index.js";
   import { Anchor } from "@duskit/components";
-  import { networkOf } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  import { networkOf } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
   import "./Footer.css";
 
   const currentYear = new Date().getFullYear();

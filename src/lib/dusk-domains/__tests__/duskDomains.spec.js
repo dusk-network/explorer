@@ -3,7 +3,7 @@ import { networks } from "@dusk-network/networks";
 import { decodeBase58 } from "@dusk-network/networks/account";
 import { PINNED_RELEASES as releases } from "@duskdomains/sdk/releases";
 
-import { apiNodeInfo, hostProvisioners } from "$lib/mock-data";
+import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";
 
 vi.mock("@duskdomains/sdk/lens-reader", () => ({ createLensReader: vi.fn() }));
 
@@ -54,7 +54,7 @@ function countCalls(body) {
 async function setup(chainId) {
   vi.resetModules();
 
-  const { appStore } = await import("$lib/stores");
+  const { appStore } = await import("#lib/stores/index.js");
   const { createLensReader } = await import("@duskdomains/sdk/lens-reader");
   const reader = { resolve: vi.fn(), verifyPrimary: vi.fn() };
   const createReader = vi
@@ -268,7 +268,7 @@ describe("getPrimaryName", () => {
 
   it("should ask the node for its network before the layout has", async () => {
     const { reader, getPrimaryName } = await setup(undefined);
-    const { duskAPI } = await import("$lib/services");
+    const { duskAPI } = await import("#lib/services/index.js");
 
     vi.spyOn(duskAPI, "getNodeInfo").mockResolvedValue(apiNodeInfo);
     reader.verifyPrimary.mockResolvedValue({

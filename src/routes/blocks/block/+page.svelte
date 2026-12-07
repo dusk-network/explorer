@@ -2,9 +2,12 @@
   import { onMount } from "svelte";
   import { toStore } from "svelte/store";
   import { navigating, page } from "$app/state";
-  import { BlockDetails, LatestTransactionsCard } from "$lib/components";
-  import { duskAPI } from "$lib/services";
-  import { appStore } from "$lib/stores";
+  import {
+    BlockDetails,
+    LatestTransactionsCard,
+  } from "#lib/components/index.js";
+  import { duskAPI } from "#lib/services/index.js";
+  import { appStore } from "#lib/stores/index.js";
   import { createDataStore } from "@duskit/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getBlock);

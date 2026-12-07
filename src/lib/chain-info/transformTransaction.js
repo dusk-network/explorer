@@ -1,5 +1,5 @@
 import { unixTsToDate } from "@duskit/date";
-import { parseJson } from "$lib/dusk/json";
+import { parseJson } from "#lib/dusk/json/index.js";
 
 /** @type {(tx: GQLTransaction["tx"]) => string} */
 const getTransactionMethod = (tx) =>

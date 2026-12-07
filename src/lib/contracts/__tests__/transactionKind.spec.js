@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { STAKE_CONTRACT, TRANSFER_CONTRACT } from "$lib/network";
-import { gqlTransaction } from "$lib/mock-data";
-import { transformTransaction } from "$lib/chain-info";
+import { STAKE_CONTRACT, TRANSFER_CONTRACT } from "#lib/network/index.js";
+import { gqlTransaction } from "#lib/mock-data/index.js";
+import { transformTransaction } from "#lib/chain-info/index.js";
 
 import { transactionKind } from "..";
 

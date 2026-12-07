@@ -2,10 +2,10 @@
   import { onMount } from "svelte";
   import { toStore } from "svelte/store";
   import { navigating, page } from "$app/state";
-  import { TransactionDetails } from "$lib/components/";
+  import { TransactionDetails } from "#lib/components/index.js";
   import { Banner } from "@duskit/components";
-  import { duskAPI } from "$lib/services";
-  import { marketDataStore } from "$lib/stores";
+  import { duskAPI } from "#lib/services/index.js";
+  import { marketDataStore } from "#lib/stores/index.js";
   import { createDataStore } from "@duskit/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getTransaction);

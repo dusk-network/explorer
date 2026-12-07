@@ -1,4 +1,4 @@
-import { makeNodeUrl } from "$lib/url";
+import { makeNodeUrl } from "#lib/url/index.js";
 
 /**
  * A block the node accepted, as its event gives it.

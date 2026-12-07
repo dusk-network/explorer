@@ -2,10 +2,10 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 
-import { STAKE_CONTRACT } from "$lib/network";
-import { apiNodeInfo, gqlTransaction } from "$lib/mock-data";
-import { transformTransaction } from "$lib/chain-info";
-import { appStore } from "$lib/stores";
+import { STAKE_CONTRACT } from "#lib/network/index.js";
+import { apiNodeInfo, gqlTransaction } from "#lib/mock-data/index.js";
+import { transformTransaction } from "#lib/chain-info/index.js";
+import { appStore } from "#lib/stores/index.js";
 import { Tooltip } from "@duskit/components";
 
 import { TransactionsList } from "..";

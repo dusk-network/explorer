@@ -4,9 +4,9 @@
   import { page } from "$app/state";
 
   import { Button, Textbox } from "@duskit/components";
-  import { isDuskName, resolveDuskName } from "$lib/dusk-domains";
-  import { goto, searchQueryOf } from "$lib/navigation";
-  import { duskAPI } from "$lib/services";
+  import { isDuskName, resolveDuskName } from "#lib/dusk-domains/index.js";
+  import { goto, searchQueryOf } from "#lib/navigation/index.js";
+  import { duskAPI } from "#lib/services/index.js";
 
   import explainSearchMiss from "./explainSearchMiss";
   import "./SearchField.css";

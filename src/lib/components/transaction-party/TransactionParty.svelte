@@ -6,19 +6,22 @@
     formatEvmAddress,
   } from "@dusk-network/networks/format";
 
-  import { AppAnchor } from "$lib/components";
-  import { bridgeDepositRecipient, describeCall } from "$lib/contracts";
+  import { AppAnchor } from "#lib/components/index.js";
+  import {
+    bridgeDepositRecipient,
+    describeCall,
+  } from "#lib/contracts/index.js";
   import { Anchor } from "@duskit/components";
-  import { shortId } from "$lib/dusk/string";
-  import { duskEvmAddressUrl, labelOf } from "$lib/network";
-  import { appStore } from "$lib/stores";
+  import { shortId } from "#lib/dusk/string/index.js";
+  import { duskEvmAddressUrl, labelOf } from "#lib/network/index.js";
+  import { appStore } from "#lib/stores/index.js";
 
   import "./TransactionParty.css";
 
   /**
    * A transaction's sender or receiver, as `summarizeTransaction` gives it.
    *
-   * @type {import("$lib/chain-info/summarizeTransaction").TransactionParty | null}
+   * @type {import("#lib/chain-info/summarizeTransaction.js").TransactionParty | null}
    */
   export let party;
 
