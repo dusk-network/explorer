@@ -21,11 +21,6 @@ type GQLCallData = {
   fnName: string;
 };
 
-type GQLChainInfo = {
-  blocks: GQLBlock[];
-  transactions: GQLTransaction[];
-};
-
 type GQLSearchResult = {
   block?: {
     header: {

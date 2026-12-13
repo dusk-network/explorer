@@ -66,17 +66,8 @@ const setNodeInfo = (nodeInfo) => {
   });
 };
 
-/** @param {boolean} darkMode */
-const setTheme = (darkMode) => {
-  set({
-    ...get(store),
-    darkMode,
-  });
-};
-
 /** @type {AppStore} */
 export default {
   setNodeInfo,
-  setTheme,
   subscribe,
 };

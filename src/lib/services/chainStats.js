@@ -4,7 +4,7 @@ import { calculateStats } from "#lib/chain-info/index.js";
 export const EPOCH = 2160;
 
 /** How long the provisioners read stay the ones counted. */
-export const PROVISIONERS_MS = 5 * 60_000;
+const PROVISIONERS_MS = 5 * 60_000;
 
 /**
  * @typedef {{

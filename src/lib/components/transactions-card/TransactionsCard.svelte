@@ -107,7 +107,6 @@
     <TransactionsTable
       {account}
       data={displayedTxns}
-      displayTooltips={true}
       mode="full"
       names={$names}
     />

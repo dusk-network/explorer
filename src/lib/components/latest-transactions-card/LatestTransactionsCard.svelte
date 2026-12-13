@@ -24,9 +24,6 @@
   /** @type {Boolean} */
   export let isOnHomeScreen = true;
 
-  /** @type {Boolean} */
-  export let displayTooltips = false;
-
   /** @type {boolean} */
   export let isSmallScreen;
 
@@ -52,18 +49,12 @@
 >
   {#if isSmallScreen}
     {#each txns as txn (txn)}
-      <TransactionsList
-        autoRefreshTime
-        data={txn}
-        {displayTooltips}
-        names={$names}
-      />
+      <TransactionsList autoRefreshTime data={txn} names={$names} />
     {/each}
   {:else}
     <TransactionsTable
       data={txns}
       className="latest-transactions-card__table"
-      {displayTooltips}
       mode={isOnHomeScreen ? "compact" : "full"}
       names={$names}
     />

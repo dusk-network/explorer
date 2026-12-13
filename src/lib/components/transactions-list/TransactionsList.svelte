@@ -25,9 +25,6 @@
   /** @type {Transaction}*/
   export let data;
 
-  /** @type {Boolean} */
-  export let displayTooltips = false;
-
   /**
    * The verified primary names of the listed accounts, looked up together.
    *
@@ -98,9 +95,7 @@
       <TransactionType
         {data}
         {direction}
-        {displayTooltips}
         nameContract={to?.kind !== "contract"}
-        showPrivacy={false}
       /></span
     >
   </div>

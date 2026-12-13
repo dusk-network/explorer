@@ -9,7 +9,7 @@
  *
  * @param {string} value
  */
-export const gqlString = (value) => JSON.stringify(String(value));
+const gqlString = (value) => JSON.stringify(String(value));
 
 /**
  * A number as GraphQL writes it. Anything but a finite number is refused,
@@ -17,7 +17,7 @@ export const gqlString = (value) => JSON.stringify(String(value));
  *
  * @param {number} value
  */
-export function gqlNumber(value) {
+function gqlNumber(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     throw new TypeError(`Not a number for a query: ${value}`);
   }
@@ -25,7 +25,7 @@ export function gqlNumber(value) {
   return String(value);
 }
 
-export const transactionFragment = `
+const transactionFragment = `
 fragment TransactionInfo on SpentTransaction {
 	blockHash,
 	blockHeight,

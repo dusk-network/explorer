@@ -1,15 +1,11 @@
 <svelte:options immutable={true} />
 
 <script>
-  import { setContext } from "svelte";
-  import contexts from "#lib/contexts/index.js";
   import { makeClassName } from "@duskit/string";
   import "./DetailList.css";
 
   /** @type {string | Undefined} */
   export let className = undefined;
-
-  setContext("DUSK:list-item:context", contexts.LIST_ITEM.DETAIL_LIST);
 
   $: classes = makeClassName(["detail-list", className]);
 </script>

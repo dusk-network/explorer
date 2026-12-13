@@ -1,5 +1,5 @@
 <script>
-  import { createEventDispatcher, onDestroy, tick } from "svelte";
+  import { createEventDispatcher } from "svelte";
   import {
     mdiAccountGroupOutline,
     mdiCubeOutline,
@@ -36,9 +36,6 @@
   import { appStore } from "#lib/stores/index.js";
 
   import "./Navbar.css";
-
-  /** @type {number} */
-  let offset;
 
   /**
    * The search that found nothing, whose notice shows until it is closed.
@@ -114,56 +111,8 @@
 
   const dispatch = createEventDispatcher();
 
-  /** @type {ResizeObserver | undefined} */
-  let notificationObserver;
-
-  const getNotification = () =>
-    document.getElementsByClassName(
-      "dusk-navbar__menu--search-notification",
-    )[0];
-
-  /**
-   * Room below the navbar for the search notification, where it floats
-   * over the page (wide screens).
-   */
-  function updateOffset() {
-    const notification = getNotification();
-
-    offset =
-      notification && getComputedStyle(notification).position === "absolute"
-        ? notification.clientHeight
-        : 0;
-  }
-
-  /**
-   * Makes that room, and keeps it right while the notification shows: its
-   * size can change, and so can the viewport, across the width where the
-   * notification starts floating.
-   */
-  async function createEmptySpace() {
-    await tick();
-
-    const notification = getNotification();
-
-    notificationObserver?.disconnect();
-
-    if (notification) {
-      notificationObserver = new ResizeObserver(updateOffset);
-      notificationObserver.observe(notification);
-      notificationObserver.observe(document.documentElement);
-    }
-
-    updateOffset();
-  }
-
-  $: if (!notificationData) {
-    notificationObserver?.disconnect();
-  }
-
   // A search that found nothing replaces the page below until it is closed.
   $: dispatch("searchMiss", !!notificationData);
-
-  onDestroy(() => notificationObserver?.disconnect());
 
   /**
    * The query of the search page a search that found nothing is opening,
@@ -185,7 +134,6 @@
     const shown = searchQueryOf(page.url);
 
     notificationData = miss;
-    createEmptySpace();
 
     if (shown !== miss.query) {
       opening = miss.query;
@@ -265,11 +213,7 @@
   on:keydown={handleKeydown}
 />
 
-<nav
-  style={notificationData ? `margin-bottom: ${offset}px` : "margin-bottom: 0"}
-  class="dusk-navbar"
-  class:dusk-navbar--typing={typing}
->
+<nav class="dusk-navbar" class:dusk-navbar--typing={typing}>
   <AppAnchor
     aria-label="Dusk Explorer, home"
     className="dusk-navbar__brand"

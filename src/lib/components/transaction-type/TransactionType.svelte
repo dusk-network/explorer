@@ -1,5 +1,4 @@
 <script>
-  import { visibilityOf } from "#lib/chain-info/index.js";
   import { describeCall } from "#lib/contracts/index.js";
   import { appStore } from "#lib/stores/index.js";
   import "./TransactionType.css";
@@ -14,17 +13,6 @@
    */
   export let direction = undefined;
 
-  /** @type {boolean} */
-  export let displayTooltips = false;
-
-  /**
-   * Whether to say "Public" or "Shielded". Tables leave it out: their
-   * From / To column already shows what a shielded transaction hides.
-   *
-   * @type {boolean}
-   */
-  export let showPrivacy = true;
-
   /**
    * Whether a call with no plain words for it is named by its contract, or
    * "Contract call" for one with no name. A row whose receiver already is
@@ -33,14 +21,6 @@
    * @type {boolean}
    */
   export let nameContract = true;
-
-  /**
-   * Whether to name the function a call ran. The transaction page has its
-   * own row for it.
-   *
-   * @type {boolean}
-   */
-  export let showMethod = true;
 
   /**
    * Plain words for a transaction that calls no contract.
@@ -60,7 +40,6 @@
     self: "Sent to itself",
   };
 
-  $: visibility = visibilityOf(data);
   $: transferDirection =
     !data.contract && data.method === "transfer" ? direction : undefined;
 
@@ -79,15 +58,6 @@
 </script>
 
 <div class="transaction-type">
-  {#if showPrivacy}
-    <span
-      class="transaction-type__privacy"
-      data-tooltip-disabled={!displayTooltips}
-      data-tooltip-id="main-tooltip"
-      data-tooltip-text={visibility.seen}
-      data-tooltip-place="top">{visibility.label}</span
-    >
-  {/if}
   <span class="transaction-type__call">
     {#if transferDirection}
       <span class="transaction-type__label transaction-type__direction"
@@ -98,7 +68,7 @@
         {#if text}
           <span class="transaction-type__label">{text}</span>
         {/if}
-        {#if showMethod && data.contract && data.method && data.method.toLowerCase() !== text.toLowerCase()}
+        {#if data.contract && data.method && data.method.toLowerCase() !== text.toLowerCase()}
           {#if text}<span aria-hidden="true">·</span>{/if}
           <code class="transaction-type__method">{data.method}</code>
         {:else if !text && data.contract}

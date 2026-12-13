@@ -13,10 +13,10 @@
 import { getMoonlightHistoryQueryInfo } from "./gql-queries";
 
 /** The transfers each way one read gives: the archive's page. */
-export const PAGE = 50;
+const PAGE = 50;
 
 /** The first window under the last block: about a day of blocks. */
-export const FIRST_WINDOW = 8_640;
+const FIRST_WINDOW = 8_640;
 
 /** @typedef {{ height: number, origin: string }} Entry */
 

@@ -37,9 +37,6 @@
   /** @type {Transaction[]}*/
   export let data;
 
-  /** @type {boolean} */
-  export let displayTooltips = false;
-
   /**
    * The compact table, on the home page, leaves out the fee and gives the
    * time under the amount.
@@ -128,9 +125,7 @@
                 <TransactionType
                   data={transaction}
                   {direction}
-                  {displayTooltips}
                   nameContract={to?.kind !== "contract"}
-                  showPrivacy={false}
                 /></span
               >
             </div>
