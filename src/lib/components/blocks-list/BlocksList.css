@@ -9,24 +9,9 @@
   border-bottom: 1px solid var(--calm-line);
 }
 
-.block-row__main,
-.block-row__end {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
 .block-row__end {
   align-items: flex-end;
   font-size: 0.875rem;
-}
-
-/* The height in Söhne Mono, in the chain's blue: the link to the block. */
-.block-row__link {
-  font-family: var(--mono-font-family);
-  font-size: 0.8125rem;
-  font-weight: 500;
 }
 
 /* The whole row opens the block. */
@@ -44,22 +29,4 @@
 .block-row__link:focus-visible::after {
   outline: 2px solid var(--calm-focus);
   outline-offset: -2px;
-}
-
-/* The generator stays a link of its own, to its account. */
-.block-row .transaction-party {
-  position: relative;
-  z-index: 1;
-}
-
-/*
- * With a mouse, the exact reward and the full time show on hover. On a
- * touch screen a tap there opens the block, as anywhere in the row.
- */
-@media (hover: hover) {
-  .block-row .row-amount [title],
-  .block-row .dusk-relative-time {
-    position: relative;
-    z-index: 1;
-  }
 }

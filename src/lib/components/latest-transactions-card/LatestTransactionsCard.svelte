@@ -49,7 +49,7 @@
 >
   {#if isSmallScreen}
     {#each txns as txn (txn)}
-      <TransactionsList autoRefreshTime data={txn} names={$names} />
+      <TransactionsList data={txn} names={$names} />
     {/each}
   {:else}
     <TransactionsTable

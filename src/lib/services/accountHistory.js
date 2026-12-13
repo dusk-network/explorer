@@ -10,7 +10,7 @@
  * narrower where a page fills. Each page's transactions come in one query.
  */
 
-import { getMoonlightHistoryQueryInfo } from "./gql-queries";
+import { moonlightHistoryQuery } from "./gql-queries";
 
 /** The transfers each way one read gives: the archive's page. */
 const PAGE = 50;
@@ -32,7 +32,7 @@ const FIRST_WINDOW = 8_640;
 
 /**
  * @typedef {{
- *   query: (queryInfo: { query: string }) => Promise<any>,
+ *   query: (query: string) => Promise<any>,
  *   getTransactionsById: (ids: string[]) => Promise<Transaction[]>,
  * }} HistoryReader
  */
@@ -160,7 +160,7 @@ export function createAccountHistory(api, address) {
 
   /** @param {{ from: number, page?: number, tip?: boolean, to?: number }} range */
   const read = (range) =>
-    api.query(getMoonlightHistoryQueryInfo(address, { count: PAGE, ...range }));
+    api.query(moonlightHistoryQuery(address, { count: PAGE, ...range }));
 
   /**
    * Gives entries, and moves the cursor under them.

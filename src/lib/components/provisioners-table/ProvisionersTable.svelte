@@ -10,8 +10,11 @@
     TableHead,
     TableRow,
   } from "#lib/components/table/index.js";
-  import { AppAnchor } from "#lib/components/index.js";
-  import { CopyButton } from "@duskit/components";
+  import {
+    AppAnchor,
+    AppCopyButton,
+    RowAmount,
+  } from "#lib/components/index.js";
   import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
   import { shortId } from "#lib/dusk/string/index.js";
@@ -32,178 +35,74 @@
 
   const numberFormatter = createValueFormatter("en");
 
-  /** @typedef {"asc" | "desc"} SortDirection */
+  /** @typedef {(a: EnrichedProvisioner, b: EnrichedProvisioner) => number} Order */
 
-  const SortColumn = {
-    OWNER: "owner",
-    REWARD: "reward",
-    SLASHES: "slashes",
-    STAKE: "stake",
-    STAKING_ADDRESS: "stakingAddress",
-  };
-
-  /** @type {{ column: string, direction: SortDirection }} */
-  let sort = {
-    column: SortColumn.STAKE,
-    direction: "desc", // highest stake first
-  };
-
-  /** @param {SortDirection} direction @returns {SortDirection} */
-  const flipDirection = (direction) => (direction === "asc" ? "desc" : "asc");
-
-  /**
-   * @param {string} column
-   */
-  function toggleSort(column) {
-    sort = {
-      column,
-      direction:
-        sort.column === column ? flipDirection(sort.direction) : "desc",
-    };
-  }
-
-  /** @param {EnrichedProvisioner} p @returns {number} */
+  /** @param {EnrichedProvisioner} p */
   const slashes = (p) => (p.faults ?? 0) + (p.hard_faults ?? 0);
 
-  /**
-   * Map from column -> comparator
-   * @type {Record<string, (a: EnrichedProvisioner, b: EnrichedProvisioner) => number>}
-   */
-  const columnComparators = {
-    [SortColumn.STAKING_ADDRESS]: (a, b) => a.key.localeCompare(b.key),
-    [SortColumn.OWNER]: (a, b) => a.ownerAddress.localeCompare(b.ownerAddress),
-    [SortColumn.STAKE]: (a, b) => compareValues(a.amount, b.amount),
-    [SortColumn.REWARD]: (a, b) => compareValues(a.reward, b.reward),
-    [SortColumn.SLASHES]: (a, b) => slashes(a) - slashes(b),
-  };
-
-  const defaultComparator = () => 0;
+  /** @type {Order} */
+  const byStake = (a, b) => compareValues(a.amount, b.amount);
 
   /**
-   * @param {EnrichedProvisioner} a
-   * @param {EnrichedProvisioner} b
-   * @param {string} column
-   * @param {SortDirection} direction
-   * @returns {number}
+   * Each column's header, and the order a click on it sorts by, ascending.
+   *
+   * @type {[string, Order][]}
    */
-  function compare(a, b, column, direction) {
-    const comparator = columnComparators[column] ?? defaultComparator;
-    const result = comparator(a, b);
+  const headers = [
+    ["#", byStake],
+    ["Staking account", (a, b) => a.key.localeCompare(b.key)],
+    ["Owner", (a, b) => a.ownerAddress.localeCompare(b.ownerAddress)],
+    ["Stake (DUSK)", byStake],
+    ["Rewards (DUSK)", (a, b) => compareValues(a.reward, b.reward)],
+    ["Slashes (soft/hard)", (a, b) => slashes(a) - slashes(b)],
+  ];
 
-    return direction === "asc" ? result : -result;
+  let sort = { descending: true, order: byStake }; // highest stake first
+
+  /**
+   * Descending first; the other way round when it sorts by that already.
+   *
+   * @param {Order} order
+   */
+  function toggleSort(order) {
+    sort = {
+      descending: sort.order !== order || !sort.descending,
+      order,
+    };
   }
 
   $: chainId = $appStore.nodeInfo.chain_id;
   $: classes = makeClassName(["provisioners-table", className]);
 
-  $: sortArrow = sort.direction === "asc" ? "↑" : "↓";
-
   $: sortedData = data.toSorted((a, b) =>
-    compare(a, b, sort.column, sort.direction),
+    sort.descending ? -sort.order(a, b) : sort.order(a, b),
   );
 </script>
 
 <Table className={classes}>
   <TableHead>
     <TableRow>
-      <TableCell type="th">
-        <button
-          type="button"
-          class="provisioners-table__header-button"
-          on:click={() => toggleSort(SortColumn.STAKE)}
-        >
-          <span>#</span>
-          {#if sort.column === SortColumn.STAKE}
-            <span class="provisioners-table__header-sort-indicator">
-              {sortArrow}
-            </span>
-          {/if}
-        </button>
-      </TableCell>
-
-      <TableCell type="th">
-        <button
-          type="button"
-          class="provisioners-table__header-button"
-          on:click={() => toggleSort(SortColumn.STAKING_ADDRESS)}
-        >
-          <span>Staking account</span>
-          {#if sort.column === SortColumn.STAKING_ADDRESS}
-            <span class="provisioners-table__header-sort-indicator">
-              {sortArrow}
-            </span>
-          {/if}
-        </button>
-      </TableCell>
-
-      <TableCell type="th">
-        <button
-          type="button"
-          class="provisioners-table__header-button"
-          on:click={() => toggleSort(SortColumn.OWNER)}
-        >
-          <span>Owner</span>
-          {#if sort.column === SortColumn.OWNER}
-            <span class="provisioners-table__header-sort-indicator">
-              {sortArrow}
-            </span>
-          {/if}
-        </button>
-      </TableCell>
-
-      <TableCell type="th">
-        <button
-          type="button"
-          class="provisioners-table__header-button"
-          on:click={() => toggleSort(SortColumn.STAKE)}
-        >
-          <span>Stake (DUSK)</span>
-          {#if sort.column === SortColumn.STAKE}
-            <span class="provisioners-table__header-sort-indicator">
-              {sortArrow}
-            </span>
-          {/if}
-        </button>
-      </TableCell>
-
-      <TableCell type="th">
-        <button
-          type="button"
-          class="provisioners-table__header-button"
-          on:click={() => toggleSort(SortColumn.REWARD)}
-        >
-          <span>Rewards (DUSK)</span>
-          {#if sort.column === SortColumn.REWARD}
-            <span class="provisioners-table__header-sort-indicator">
-              {sortArrow}
-            </span>
-          {/if}
-        </button>
-      </TableCell>
-
-      <TableCell type="th">
-        <button
-          type="button"
-          class="provisioners-table__header-button"
-          on:click={() => toggleSort(SortColumn.SLASHES)}
-        >
-          <span>Slashes (soft/hard)</span>
-          {#if sort.column === SortColumn.SLASHES}
-            <span class="provisioners-table__header-sort-indicator">
-              {sortArrow}
-            </span>
-          {/if}
-        </button>
-      </TableCell>
+      {#each headers as [label, order] (label)}
+        <TableCell type="th">
+          <button
+            type="button"
+            class="provisioners-table__header-button"
+            on:click={() => toggleSort(order)}
+          >
+            <span>{label}</span>
+            {#if sort.order === order}
+              <span class="provisioners-table__header-sort-indicator">
+                {sort.descending ? "↓" : "↑"}
+              </span>
+            {/if}
+          </button>
+        </TableCell>
+      {/each}
     </TableRow>
   </TableHead>
 
   <TableBody>
     {#each sortedData as provisioner (provisioner.key)}
-      {@const consensusAddress = provisioner.key}
-      {@const slashCount =
-        (provisioner.faults ?? 0) + (provisioner.hard_faults ?? 0)}
-
       <TableRow>
         <TableCell
           ><span class="provisioners-table__rank"
@@ -215,15 +114,10 @@
           <div class="provisioners-table__staking-address-wrapper">
             <AppAnchor
               className="provisioners-table__address chain-link"
-              href="/accounts/?key={consensusAddress}"
-              >{shortId(consensusAddress)}</AppAnchor
+              href="/accounts/?key={provisioner.key}"
+              >{shortId(provisioner.key)}</AppAnchor
             >
-            <CopyButton
-              data-tooltip-id="main-tooltip"
-              data-tooltip-text="Copy to clipboard"
-              name="staking account"
-              rawValue={consensusAddress}
-            />
+            <AppCopyButton name="staking account" rawValue={provisioner.key} />
           </div>
         </TableCell>
 
@@ -246,11 +140,7 @@
         </TableCell>
 
         <TableCell align="right">
-          <span class="row-amount"
-            ><span title="{formatDuskExact(provisioner.amount)} DUSK"
-              >{formatDusk(provisioner.amount)}</span
-            ></span
-          >
+          <RowAmount lux={provisioner.amount} />
           <span class="row-line provisioners-table__stake-line">
             {#if provisioner.locked_amt}
               <span title="{formatDuskExact(provisioner.locked_amt)} DUSK"
@@ -271,15 +161,11 @@
         </TableCell>
 
         <TableCell align="right">
-          <span class="row-amount"
-            ><span title="{formatDuskExact(provisioner.reward)} DUSK"
-              >{formatDusk(provisioner.reward)}</span
-            ></span
-          >
+          <RowAmount lux={provisioner.reward} />
         </TableCell>
 
         <TableCell align="right">
-          <span class:provisioners-table__muted={!slashCount}
+          <span class:provisioners-table__muted={!slashes(provisioner)}
             >{numberFormatter(provisioner.faults)}/{numberFormatter(
               provisioner.hard_faults,
             )}</span

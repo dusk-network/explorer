@@ -9,11 +9,12 @@
   } from "@mdi/js";
   import {
     AppAnchorButton,
+    AppCopyButton,
     DataCard,
     FullValue,
     ListItem,
   } from "#lib/components/index.js";
-  import { CopyButton, Icon, ProgressBar, Switch } from "@duskit/components";
+  import { Icon, ProgressBar, Switch } from "@duskit/components";
   import { formatDuskExact } from "#lib/dusk/currency/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { formatJson, parseJson } from "#lib/dusk/json/index.js";
@@ -94,9 +95,7 @@
       <svelte:fragment slot="term">Hash</svelte:fragment>
       <svelte:fragment slot="definition">
         <FullValue value={data.header.hash} />
-        <CopyButton
-          data-tooltip-id="main-tooltip"
-          data-tooltip-text="Copy to clipboard"
+        <AppCopyButton
           name="block hash"
           rawValue={data.header.hash}
           variant="secondary"
@@ -158,9 +157,7 @@
         <svelte:fragment slot="term">State root hash</svelte:fragment>
         <svelte:fragment slot="definition">
           <FullValue value={data.header.statehash} />
-          <CopyButton
-            data-tooltip-id="main-tooltip"
-            data-tooltip-text="Copy to clipboard"
+          <AppCopyButton
             name="state root hash"
             rawValue={data.header.statehash}
             variant="secondary"

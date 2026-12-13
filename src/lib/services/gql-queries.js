@@ -72,12 +72,15 @@ fragment BlockInfo on Block {
 }
 `;
 
+/**
+ * @param {string} fields
+ * @param {string} [fragment] What `fields` spreads
+ */
+const query = (fields, fragment = "") => `${fragment} query { ${fields} }`;
+
 /** @param {number} height */
-export const getBlockHashQueryInfo = (height) => ({
-  query: `
-    query { block(height: ${gqlNumber(height)}) { header { hash } } }
-  `,
-});
+export const blockHashQuery = (height) =>
+  query(`block(height: ${gqlNumber(height)}) { header { hash } }`);
 
 /**
  * What the node finds a block by: all digits, its height; else its hash.
@@ -90,25 +93,16 @@ const blockBy = (id) =>
     : `hash: ${gqlString(id)}`;
 
 /** @param {string} id A block's hash, or its height */
-export const getBlockQueryInfo = (id) => ({
-  query: `
-    ${blockFragment}
-    query { block(${blockBy(id)}) {...BlockInfo} }
-  `,
-});
+export const blockQuery = (id) =>
+  query(`block(${blockBy(id)}) {...BlockInfo}`, blockFragment);
 
 /** @param {string} id A block's hash, or its height */
-export const getBlockDetailsQueryInfo = (id) => ({
-  query: `query { block(${blockBy(id)}) { header { json } } }`,
-});
+export const blockDetailsQuery = (id) =>
+  query(`block(${blockBy(id)}) { header { json } }`);
 
 /** @param {number} amount */
-export const getBlocksQueryInfo = (amount) => ({
-  query: `
-    ${blockFragment}
-    query { blocks(last: ${gqlNumber(amount)}) {...BlockInfo} }
-  `,
-});
+export const blocksQuery = (amount) =>
+  query(`blocks(last: ${gqlNumber(amount)}) {...BlockInfo}`, blockFragment);
 
 /**
  * The hash of the block at height `from`, and the blocks after it up to
@@ -117,31 +111,29 @@ export const getBlocksQueryInfo = (amount) => ({
  * @param {number} from
  * @param {number} to
  */
-export const getBlocksAfterQueryInfo = (from, to) => ({
-  query: `
-    ${blockFragment}
-    query {
-      anchor: block(height: ${gqlNumber(from)}) { header { hash } },
-      blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}]) {...BlockInfo}
-    }
-  `,
-});
+export const blocksAfterQuery = (from, to) =>
+  query(
+    `anchor: block(height: ${gqlNumber(from)}) { header { hash } },
+    blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}]) {...BlockInfo}`,
+    blockFragment,
+  );
+
+/** The last block's height, hash and time, and its transactions' IDs. */
+export const chainTipQuery = query(
+  "block(height: -1) { header { hash height timestamp } transactions { id } }",
+);
 
 /** @param {number} amount */
-export const getLatestChainQueryInfo = (amount) => ({
-  query: `
-    ${blockFragment}
-    query {
-      blocks(last: ${gqlNumber(amount)}) {...BlockInfo},
-      transactions(last: ${gqlNumber(amount)}) {...TransactionInfo}
-    }
-  `,
-});
+export const latestChainQuery = (amount) =>
+  query(
+    `blocks(last: ${gqlNumber(amount)}) {...BlockInfo},
+    transactions(last: ${gqlNumber(amount)}) {...TransactionInfo}`,
+    blockFragment,
+  );
 
 /** @param {string} id */
-export const getMempoolTx = (id) => ({
-  query: `query { mempoolTx(hash: ${gqlString(id)}) { isDeploy } }`,
-});
+export const mempoolTxQuery = (id) =>
+  query(`mempoolTx(hash: ${gqlString(id)}) { isDeploy }`);
 
 /**
  * An account's public transfers from the archive, both ways: the first
@@ -152,7 +144,7 @@ export const getMempoolTx = (id) => ({
  * @param {string} address
  * @param {{ count: number, from: number, page?: number, tip?: boolean, to?: number }} range
  */
-export const getMoonlightHistoryQueryInfo = (
+export const moonlightHistoryQuery = (
   address,
   { count, from, page = 1, tip = false, to },
 ) => {
@@ -163,15 +155,11 @@ export const getMoonlightHistoryQueryInfo = (
     ...(page > 1 ? [`pageCount: ${gqlNumber(page)}`] : []),
   ].join(", ");
 
-  return {
-    query: `
-      query {
-        ${tip ? "tip: block(height: -1) { header { height } }," : ""}
-        sent: moonlightHistory(sender: ${gqlString(address)}, ${range}) { json },
-        received: moonlightHistory(receiver: ${gqlString(address)}, ${range}) { json }
-      }
-    `,
-  };
+  return query(
+    `${tip ? "tip: block(height: -1) { header { height } }," : ""}
+    sent: moonlightHistory(sender: ${gqlString(address)}, ${range}) { json },
+    received: moonlightHistory(receiver: ${gqlString(address)}, ${range}) { json }`,
+  );
 };
 
 /**
@@ -182,18 +170,15 @@ export const getMoonlightHistoryQueryInfo = (
  * @param {number} from
  * @param {number} to
  */
-export const getTransactionsAfterQueryInfo = (from, to) => ({
-  query: `
-    ${transactionFragment}
-    query {
-      anchor: block(height: ${gqlNumber(from)}) { header { hash } },
-      blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}]) {
-        header { hash, height, prevBlockHash },
-        transactions {...TransactionInfo}
-      }
-    }
-  `,
-});
+export const transactionsAfterQuery = (from, to) =>
+  query(
+    `anchor: block(height: ${gqlNumber(from)}) { header { hash } },
+    blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}]) {
+      header { hash, height, prevBlockHash },
+      transactions {...TransactionInfo}
+    }`,
+    transactionFragment,
+  );
 
 /**
  * The transactions of ranges of blocks, each range under the alias
@@ -201,58 +186,49 @@ export const getTransactionsAfterQueryInfo = (from, to) => ({
  *
  * @param {number[][]} ranges Each `[from, to]`, both in
  */
-export const getTransactionsInQueryInfo = (ranges) => ({
-  query: `
-    ${transactionFragment}
-    query {
-      ${ranges.map(([from, to], n) => `r${n}: blockTxs(range: [${gqlNumber(from)}, ${gqlNumber(to)}]) {...TransactionInfo}`).join("\n")}
-    }
-  `,
-});
+export const transactionsInQuery = (ranges) =>
+  query(
+    ranges
+      .map(
+        ([from, to], n) =>
+          `r${n}: blockTxs(range: [${gqlNumber(from)}, ${gqlNumber(to)}]) {...TransactionInfo}`,
+      )
+      .join(" "),
+    transactionFragment,
+  );
 
 /**
  * Transactions by their IDs, each under the alias `tx<n>` of its place.
  *
  * @param {string[]} ids
  */
-export const getTransactionsByIdQueryInfo = (ids) => ({
-  query: `
-    ${transactionFragment}
-    query {
-      ${ids.map((id, n) => `tx${n}: tx(hash: ${gqlString(id)}) { ...TransactionInfo }`).join("\n")}
-    }
-  `,
-});
+export const transactionsByIdQuery = (ids) =>
+  query(
+    ids
+      .map(
+        (id, n) => `tx${n}: tx(hash: ${gqlString(id)}) { ...TransactionInfo }`,
+      )
+      .join(" "),
+    transactionFragment,
+  );
 
 /** @param {number} amount */
-export const getTransactionsQueryInfo = (amount) => ({
-  query: `
-    ${transactionFragment}
-    query { transactions(last: ${gqlNumber(amount)}) {...TransactionInfo} }
-  `,
-});
+export const transactionsQuery = (amount) =>
+  query(
+    `transactions(last: ${gqlNumber(amount)}) {...TransactionInfo}`,
+    transactionFragment,
+  );
 
 /** @param {string} id */
-export const getTransactionQueryInfo = (id) => ({
-  query: `
-    ${transactionFragment}
-    query {
-      tx(hash: ${gqlString(id)}) {
-        ...TransactionInfo
-        tx {
-          json
-        }
-      }
-    }
-  `,
-});
+export const transactionQuery = (id) =>
+  query(
+    `tx(hash: ${gqlString(id)}) { ...TransactionInfo tx { json } }`,
+    transactionFragment,
+  );
 
 /** @param {string} id */
-export const searchByHashQueryInfo = (id) => ({
-  query: `
-    query {
-      block(hash: ${gqlString(id)}) { header { hash } },
-      tx(hash: ${gqlString(id)}) { id }
-    }
-  `,
-});
+export const searchByHashQuery = (id) =>
+  query(
+    `block(hash: ${gqlString(id)}) { header { hash } },
+    tx(hash: ${gqlString(id)}) { id }`,
+  );

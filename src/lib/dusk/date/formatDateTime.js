@@ -9,20 +9,14 @@ import { formatTime } from "@dusk-network/networks/format";
  * an estimate a day is precise enough for is the date alone, "26 Oct 2026".
  *
  * @param {Date} date
- * @param {{ seconds?: boolean, time?: boolean, locale?: string, timeZone?: string }} [options]
- *   `locale` and `timeZone` are other than the viewer's
+ * @param {{ seconds?: boolean, time?: boolean }} [options]
  * @returns {string}
  */
-const formatDateTime = (
-  date,
-  { seconds = true, time = true, locale, timeZone } = {},
-) => {
-  const written = formatTime(date, {
-    date: "full",
-    locale,
-    seconds,
-    timeZone,
-  }).replace(/^\p{L}+\.?,?\s+/u, "");
+const formatDateTime = (date, { seconds = true, time = true } = {}) => {
+  const written = formatTime(date, { date: "full", seconds }).replace(
+    /^\p{L}+\.?,?\s+/u,
+    "",
+  );
 
   return time ? written : written.slice(0, written.indexOf(","));
 };

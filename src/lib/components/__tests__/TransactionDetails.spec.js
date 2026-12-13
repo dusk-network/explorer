@@ -196,6 +196,31 @@ describe("Transaction Details", () => {
     expect(valueOf(container, /^fee/i)).toBe("0.000290766 DUSK");
   });
 
+  it("should copy the ID and each account whole, each button saying which", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+
+    Object.assign(navigator, { clipboard: { writeText } });
+
+    const { container } = render(TransactionDetails, props);
+    const buttons = [...container.querySelectorAll(".dusk-copy-button")];
+
+    for (const button of buttons) {
+      await fireEvent.click(button);
+    }
+
+    expect(
+      buttons.map((button, n) => [
+        button.getAttribute("aria-label"),
+        button.getAttribute("data-tooltip-text"),
+        writeText.mock.calls[n][0],
+      ]),
+    ).toStrictEqual([
+      ["Copy transaction ID", "Copy to clipboard", transaction.txid],
+      ["Copy sender's account", "Copy to clipboard", sender],
+      ["Copy receiver's account", "Copy to clipboard", receiver],
+    ]);
+  });
+
   it("should give amounts in DUSK alone while there is no price, and add the dollars once it comes", async () => {
     const { container, rerender } = render(TransactionDetails, {
       ...props,

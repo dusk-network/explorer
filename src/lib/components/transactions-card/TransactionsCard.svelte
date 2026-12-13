@@ -100,7 +100,7 @@
   {#if isSmallScreen}
     <div class="data-card__list">
       {#each displayedTxns as txn (txn)}
-        <TransactionsList {account} autoRefreshTime data={txn} names={$names} />
+        <TransactionsList {account} data={txn} names={$names} />
       {/each}
     </div>
   {:else}

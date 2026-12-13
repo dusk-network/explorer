@@ -14,19 +14,20 @@ import {
 } from "#lib/chain-info/index.js";
 
 import {
-  getBlockDetailsQueryInfo,
-  getBlockHashQueryInfo,
-  getBlockQueryInfo,
-  getBlocksAfterQueryInfo,
-  getBlocksQueryInfo,
-  getLatestChainQueryInfo,
-  getMempoolTx,
-  getTransactionQueryInfo,
-  getTransactionsAfterQueryInfo,
-  getTransactionsByIdQueryInfo,
-  getTransactionsInQueryInfo,
-  getTransactionsQueryInfo,
-  searchByHashQueryInfo,
+  blockDetailsQuery,
+  blockHashQuery,
+  blockQuery,
+  blocksAfterQuery,
+  blocksQuery,
+  chainTipQuery,
+  latestChainQuery,
+  mempoolTxQuery,
+  searchByHashQuery,
+  transactionQuery,
+  transactionsAfterQuery,
+  transactionsByIdQuery,
+  transactionsInQuery,
+  transactionsQuery,
 } from "./gql-queries";
 import { createAccountHistory } from "./accountHistory";
 
@@ -62,55 +63,55 @@ const readExact = (res) => res.text().then(parseJson);
  * headers of its own: a request a browser sends without asking the node
  * first whether it may.
  *
- * @param {{ query: string }} queryInfo
+ * @param {string} query
  */
-const gqlGet = (queryInfo) =>
+const gqlGet = (query) =>
   fetch(makeNodeUrl("/on/graphql/query"), {
-    body: oneLine(queryInfo.query),
+    body: oneLine(query),
     headers: { "Content-Type": "text/plain" },
     method: "POST",
   })
     .then(failureToRejection)
     .then(readExact);
 
+const JSON_HEADERS = {
+  Accept: "application/json",
+  "Accept-Charset": "utf-8",
+  Connection: "Keep-Alive",
+};
+
 /**
  * @param {string} endpoint
- * @returns {Promise<Response>}
+ * @param {RequestInit} [options]
  */
-const nodeAsk = (endpoint, options = {}) =>
+const nodeAsk = (endpoint, options) =>
   fetch(makeNodeUrl(endpoint), {
-    headers: {
-      Accept: "application/json",
-      "Accept-Charset": "utf-8",
-      Connection: "Keep-Alive",
-    },
+    headers: JSON_HEADERS,
     method: "POST",
     ...options,
   }).then(failureToRejection);
 
+/** @param {string} endpoint */
+const nodePost = (endpoint) => nodeAsk(endpoint).then(readExact);
+
 /**
- * @param {string} endpoint
- * @returns {Promise<any>}
+ * A request which callers at the same time share.
+ *
+ * @template T
+ * @param {() => Promise<T>} request
  */
-const nodePost = (endpoint, options = {}) =>
-  nodeAsk(endpoint, options).then(readExact);
+function shared(request) {
+  /** @type {Promise<T> | null} */
+  let inFlight = null;
+
+  return () =>
+    (inFlight ??= request().finally(() => {
+      inFlight = null;
+    }));
+}
 
 /** How long the node gets to answer what it is, in ms. */
 const NODE_INFO_TIMEOUT = 20_000;
-
-/**
- * The node info request in flight, which callers at the same time share.
- *
- * @type {Promise<NodeInfo> | null}
- */
-let nodeInfoRequest = null;
-
-/**
- * The last block's request in flight, which callers at the same time share.
- *
- * @type {Promise<{ date: Date, hash: string, height: number, transactions: number }> | null}
- */
-let chainTipRequest = null;
 
 const duskAPI = {
   /**
@@ -141,24 +142,22 @@ const duskAPI = {
    * @param {string} id A block's hash, or its height
    * @returns {Promise<Block>}
    */
-  getBlock(id) {
-    return gqlGet(getBlockQueryInfo(id))
-      .then(async ({ block }) => {
-        if (!block) {
-          throw new Error("There's no such block.");
-        }
+  async getBlock(id) {
+    const { block } = await gqlGet(blockQuery(id));
 
-        return {
-          ...block,
-          header: {
-            ...block.header,
-            nextBlockHash: await duskAPI.getBlockHashByHeight(
-              block.header.height + 1,
-            ),
-          },
-        };
-      })
-      .then(transformBlock);
+    if (!block) {
+      throw new Error("There's no such block.");
+    }
+
+    return transformBlock({
+      ...block,
+      header: {
+        ...block.header,
+        nextBlockHash: await duskAPI.getBlockHashByHeight(
+          block.header.height + 1,
+        ),
+      },
+    });
   },
 
   /**
@@ -166,7 +165,7 @@ const duskAPI = {
    * @returns {Promise<string>}
    */
   getBlockDetails(id) {
-    return gqlGet(getBlockDetailsQueryInfo(id)).then(
+    return gqlGet(blockDetailsQuery(id)).then(
       ({ block }) => block?.header?.json,
     );
   },
@@ -176,7 +175,7 @@ const duskAPI = {
    * @returns {Promise<string>}
    */
   getBlockHashByHeight(height) {
-    return gqlGet(getBlockHashQueryInfo(height)).then(({ block }) =>
+    return gqlGet(blockHashQuery(height)).then(({ block }) =>
       block ? block.header.hash : "",
     );
   },
@@ -186,9 +185,9 @@ const duskAPI = {
    * @returns {Promise<Block[]>}
    */
   getBlocks(amount) {
-    return gqlGet(getBlocksQueryInfo(amount))
-      .then(({ blocks }) => blocks)
-      .then(transformBlocks);
+    return gqlGet(blocksQuery(amount)).then(({ blocks }) =>
+      transformBlocks(blocks),
+    );
   },
 
   /**
@@ -202,46 +201,35 @@ const duskAPI = {
    * @returns {Promise<{ anchor: string | null, blocks: Block[] }>}
    */
   getBlocksAfter(from, to) {
-    return gqlGet(getBlocksAfterQueryInfo(from, to)).then(
-      ({ anchor, blocks }) => ({
-        anchor: anchor?.header.hash ?? null,
-        blocks: transformBlocks(blocks).reverse(),
-      }),
-    );
+    return gqlGet(blocksAfterQuery(from, to)).then(({ anchor, blocks }) => ({
+      anchor: anchor?.header.hash ?? null,
+      blocks: transformBlocks(blocks).reverse(),
+    }));
   },
 
   /**
    * The height, hash and time of the last block, and how many transactions
    * it holds, in one query. Callers at the same time share one request.
    *
-   * @returns {Promise<{ date: Date, hash: string, height: number, transactions: number }>}
+   * @type {() => Promise<{ date: Date, hash: string, height: number, transactions: number }>}
    */
-  getChainTip() {
-    chainTipRequest ??= gqlGet({
-      query:
-        "query { block(height: -1) { header { hash height timestamp } transactions { id } } }",
-    })
-      .then(({ block }) => ({
-        date: unixTsToDate(block.header.timestamp),
-        hash: block.header.hash,
-        height: block.header.height,
-        transactions: Array.isArray(block.transactions)
-          ? block.transactions.length
-          : 0,
-      }))
-      .finally(() => {
-        chainTipRequest = null;
-      });
-
-    return chainTipRequest;
-  },
+  getChainTip: shared(() =>
+    gqlGet(chainTipQuery).then(({ block }) => ({
+      date: unixTsToDate(block.header.timestamp),
+      hash: block.header.hash,
+      height: block.header.height,
+      transactions: Array.isArray(block.transactions)
+        ? block.transactions.length
+        : 0,
+    })),
+  ),
 
   /**
    * @param {number} amount
    * @returns {Promise<ChainInfo>}
    */
   getLatestChainInfo(amount) {
-    return gqlGet(getLatestChainQueryInfo(amount)).then(
+    return gqlGet(latestChainQuery(amount)).then(
       ({ blocks, transactions }) => ({
         blocks: transformBlocks(blocks),
         transactions: transformTransactions(transactions),
@@ -262,62 +250,37 @@ const duskAPI = {
     );
 
     try {
-      // Fetch price data and circulating supply
-      const [coinGeckoData, circulatingSupply] = await Promise.all([
-        fetch(COINGECKO_MARKET_URL, {
-          headers: {
-            Accept: "application/json",
-            "Accept-Charset": "utf-8",
-            Connection: "Keep-Alive",
-          },
-          method: "GET",
-        })
+      // Dusk's own count of the DUSK in circulation, where it can be read.
+      const [{ market_data: market }, supply] = await Promise.all([
+        fetch(COINGECKO_MARKET_URL, { headers: JSON_HEADERS, method: "GET" })
           .then(failureToRejection)
-          .then((res) => res.json())
-          .then(({ market_data }) => market_data),
+          .then((res) => res.json()),
         fetch("https://supply.dusk.network/")
           .then(failureToRejection)
           .then((res) => res.text())
-          .then((supply) => parseFloat(supply))
-          .catch(() => null),
+          .then(parseFloat)
+          .catch(() => NaN),
       ]);
-
-      const currentPrice = coinGeckoData.current_price;
-
-      // Calculate market cap using circulating supply if available, fallback to CoinGecko
-      /** @type {Record<string, number>} */
-      let marketCap;
-      if (
-        circulatingSupply !== null &&
-        !isNaN(circulatingSupply) &&
-        currentPrice?.usd
-      ) {
-        marketCap = {
-          usd: circulatingSupply * currentPrice.usd,
-        };
-        // Add other currencies
-        Object.keys(currentPrice).forEach((currency) => {
-          if (currency !== "usd" && currentPrice[currency]) {
-            marketCap[currency] = circulatingSupply * currentPrice[currency];
-          }
-        });
-      } else {
-        // Fallback to CoinGecko's market cap
-        marketCap = coinGeckoData.market_cap;
-      }
+      const currentPrice = market.current_price;
+      const isSupplyKnown = !Number.isNaN(supply);
 
       return {
-        // The DUSK in circulation: Dusk's own count, else CoinGecko's.
-        circulatingSupply:
-          circulatingSupply !== null && !isNaN(circulatingSupply)
-            ? circulatingSupply
-            : (coinGeckoData.circulating_supply ?? null),
+        circulatingSupply: isSupplyKnown
+          ? supply
+          : (market.circulating_supply ?? null),
         currentPrice,
-        marketCap,
+        marketCap:
+          isSupplyKnown && currentPrice?.usd
+            ? Object.fromEntries(
+                Object.entries(currentPrice)
+                  .filter(([, price]) => price)
+                  .map(([currency, price]) => [currency, supply * price]),
+              )
+            : market.market_cap,
         // How much the price moved over the last 24 hours, in percent.
         priceChange24h:
-          coinGeckoData.price_change_percentage_24h_in_currency?.usd ??
-          coinGeckoData.price_change_percentage_24h ??
+          market.price_change_percentage_24h_in_currency?.usd ??
+          market.price_change_percentage_24h ??
           null,
       };
     } catch (/** @type {any} */ error) {
@@ -328,28 +291,21 @@ const duskAPI = {
   /**
    * Callers at the same time share one request.
    *
-   * @returns {Promise<NodeInfo>}
+   * As plain JSON: no amount in it, and the layout compares it as JSON
+   * text, which a bigint can't be written as. Its heights up to u64::MAX
+   * are never shown.
+   *
+   * @type {() => Promise<NodeInfo>}
    */
-  getNodeInfo() {
-    // As plain JSON: no amount in it, and the layout compares it as JSON
-    // text, which a bigint can't be written as. Its heights up to u64::MAX
-    // are never shown.
-    nodeInfoRequest ??= nodeAsk("/on/node/info", {
+  getNodeInfo: shared(() =>
+    nodeAsk("/on/node/info", {
       signal: AbortSignal.timeout(NODE_INFO_TIMEOUT),
-    })
-      .then((res) => res.json())
-      .finally(() => {
-        nodeInfoRequest = null;
-      });
-
-    return nodeInfoRequest;
-  },
+    }).then((res) => res.json()),
+  ),
 
   /** @returns {Promise<NodeLocation[]>} */
   getNodeLocations() {
-    return nodePost("/on/network/peers_location").then((data) =>
-      addCountAndUnique(data),
-    );
+    return nodePost("/on/network/peers_location").then(addCountAndUnique);
   },
 
   /** @returns {Promise<HostProvisioner[]>} */
@@ -367,15 +323,13 @@ const duskAPI = {
    * @returns {Promise<AccountStake | null>}
    */
   getStake(address) {
-    return fetch(makeNodeUrl(`/on/contracts:${STAKE_CONTRACT}/get_stake`), {
+    return nodeAsk(`/on/contracts:${STAKE_CONTRACT}/get_stake`, {
       body: JSON.stringify(address),
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      method: "POST",
     })
-      .then(failureToRejection)
       .then((res) => res.json())
       .then(
         /**
@@ -404,24 +358,20 @@ const duskAPI = {
    * @param {string} id
    * @returns {Promise<Transaction | string>}
    */
-  getTransaction(id) {
-    return gqlGet(getTransactionQueryInfo(id))
-      .then(({ tx }) => tx)
-      .then((tx) => {
-        if (tx === null) {
-          return gqlGet(getMempoolTx(id))
-            .then(({ mempoolTx }) => mempoolTx)
-            .then((mempoolTx) => {
-              if (mempoolTx) {
-                return "Its details show once it's in a block.";
-              } else {
-                throw new Error("No transaction with this ID");
-              }
-            });
-        } else {
-          return transformTransaction(tx);
-        }
-      });
+  async getTransaction(id) {
+    const { tx } = await gqlGet(transactionQuery(id));
+
+    if (tx !== null) {
+      return transformTransaction(tx);
+    }
+
+    const { mempoolTx } = await gqlGet(mempoolTxQuery(id));
+
+    if (!mempoolTx) {
+      throw new Error("No transaction with this ID");
+    }
+
+    return "Its details show once it's in a block.";
   },
 
   /**
@@ -429,9 +379,9 @@ const duskAPI = {
    * @returns {Promise<Transaction[]>}
    */
   getTransactions(amount) {
-    return gqlGet(getTransactionsQueryInfo(amount))
-      .then(({ transactions }) => transactions)
-      .then(transformTransactions);
+    return gqlGet(transactionsQuery(amount)).then(({ transactions }) =>
+      transformTransactions(transactions),
+    );
   },
 
   /**
@@ -445,7 +395,7 @@ const duskAPI = {
    * @returns {Promise<{ anchor: string | null, blocks: { hash: string, height: number, prevblockhash: string }[], transactions: Transaction[] }>}
    */
   getTransactionsAfter(from, to) {
-    return gqlGet(getTransactionsAfterQueryInfo(from, to)).then(
+    return gqlGet(transactionsAfterQuery(from, to)).then(
       ({ anchor, blocks }) => {
         /** @type {{ header: { hash: string, height: number, prevBlockHash: string }, transactions: GQLTransaction[] }[]} */
         const newestFirst = [...blocks].reverse();
@@ -474,7 +424,7 @@ const duskAPI = {
    */
   getTransactionsById(ids) {
     return ids.length
-      ? gqlGet(getTransactionsByIdQueryInfo(ids)).then((found) =>
+      ? gqlGet(transactionsByIdQuery(ids)).then((found) =>
           ids
             .map((_, n) => found?.[`tx${n}`])
             .filter(Boolean)
@@ -492,7 +442,7 @@ const duskAPI = {
    * @returns {Promise<Transaction[]>}
    */
   getTransactionsIn(ranges) {
-    return gqlGet(getTransactionsInQueryInfo(ranges)).then((found) =>
+    return gqlGet(transactionsInQuery(ranges)).then((found) =>
       transformTransactions(
         ranges
           .flatMap((_, n) => found?.[`r${n}`] ?? [])
@@ -518,32 +468,24 @@ const duskAPI = {
    * @returns {Promise<SearchResult|null>} - Promise resolving to transformed search result
    */
   async search(query) {
-    let searchPromise;
+    let entry = null;
 
     // Case 1: Handle 64-character hexadecimal strings (likely tx or block hashes)
     if (query.length === 64) {
-      searchPromise = gqlGet(searchByHashQueryInfo(query));
+      entry = await gqlGet(searchByHashQuery(query));
     }
 
     // Case 2: Handle numeric strings (likely block heights)
     else if (/^\d+$/.test(query)) {
-      searchPromise = gqlGet(getBlockHashQueryInfo(+query));
+      entry = await gqlGet(blockHashQuery(+query));
     }
 
-    // Case 3: Handle potential base58-encoded addresses
-    else {
-      const bytes = decodeBase58(query);
-      // If decoded length is 96 bytes, it's likely an address
-      if (bytes?.length === 96) {
-        searchPromise = Promise.resolve({ account: { id: query } });
-      } else {
-        searchPromise = Promise.resolve(null);
-      }
+    // Case 3: Handle base58-encoded strings of 96 bytes (likely addresses)
+    else if (decodeBase58(query)?.length === 96) {
+      entry = { account: { id: query } };
     }
 
-    const entry = await searchPromise;
-    const result = entry ? transformSearchResult(entry) : null;
-    return result;
+    return entry ? transformSearchResult(entry) : null;
   },
 };
 

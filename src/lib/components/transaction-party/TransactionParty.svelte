@@ -35,11 +35,11 @@
   export let narrow = false;
 
   /**
-   * The account's verified primary name, shown instead of its address.
+   * Accounts' verified primary names, each shown instead of its address.
    *
-   * @type {{ name: string, url: string } | null | undefined}
+   * @type {Map<string, { name: string, url: string } | null> | undefined}
    */
-  export let name = undefined;
+  export let names = undefined;
 
   /**
    * Whether a contract with no name says "Contract" before its ID. A phone's
@@ -65,7 +65,7 @@
   // primary name.
   $: shownName =
     party?.kind === "account"
-      ? (labelOf(chainId, party.address) ?? name?.name)
+      ? (labelOf(chainId, party.address) ?? names?.get(party.address)?.name)
       : undefined;
   $: contractName =
     party?.kind === "contract"

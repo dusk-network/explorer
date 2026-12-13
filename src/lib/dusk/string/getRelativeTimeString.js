@@ -1,19 +1,27 @@
 /**
- * @typedef {Object} TimeUnit
- * @property {Number} factor
- * @property {Intl.RelativeTimeFormatUnit} name
+ * Each unit, and how a list writes it: "18 s ago", "40 min ago". One day,
+ * week, month or year keeps its words: "yesterday", "last week".
+ *
+ * @typedef {{
+ *   factor: number,
+ *   name: Intl.RelativeTimeFormatUnit,
+ *   short: string,
+ *   words?: boolean,
+ * }} TimeUnit
  */
 
 /** @type {TimeUnit[]} */
 const units = [
-  { name: "year", factor: 1000 * 60 * 60 * 24 * 365 },
-  { name: "month", factor: 1000 * 60 * 60 * 24 * 30 },
-  { name: "week", factor: 1000 * 60 * 60 * 24 * 7 },
-  { name: "day", factor: 1000 * 60 * 60 * 24 },
-  { name: "hour", factor: 1000 * 60 * 60 },
-  { name: "minute", factor: 1000 * 60 },
-  { name: "second", factor: 1000 },
+  { name: "year", factor: 1000 * 60 * 60 * 24 * 365, short: "y", words: true },
+  { name: "month", factor: 1000 * 60 * 60 * 24 * 30, short: "mo", words: true },
+  { name: "week", factor: 1000 * 60 * 60 * 24 * 7, short: "wk", words: true },
+  { name: "day", factor: 1000 * 60 * 60 * 24, short: "d", words: true },
+  { name: "hour", factor: 1000 * 60 * 60, short: "h" },
+  { name: "minute", factor: 1000 * 60, short: "min" },
+  { name: "second", factor: 1000, short: "s" },
 ];
+
+const inWords = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 /**
  * The largest unit the difference holds one of, and how many of it, to the
@@ -43,49 +51,21 @@ function getCountAndUnit(diff) {
 }
 
 /**
- * Each unit as a list writes it, compact: "18 s ago", "40 min ago". One
- * day, week, month or year keeps its words: "yesterday", "last week".
- *
- * @type {Record<string, { short: string, words: boolean }>}
- */
-const compactUnits = {
-  day: { short: "d", words: true },
-  hour: { short: "h", words: false },
-  minute: { short: "min", words: false },
-  month: { short: "mo", words: true },
-  second: { short: "s", words: false },
-  week: { short: "wk", words: true },
-  year: { short: "y", words: true },
-};
-
-/**
- * How long ago, or how soon, in English. "compact" writes the units short,
- * "18 s ago" or "in 3 h", and keeps the words for one day, week, month or
- * year: "yesterday", "last week".
+ * How long ago, or how soon, in English, the units short: "18 s ago" or
+ * "in 3 h"; but one day, week, month or year in words: "yesterday",
+ * "last week".
  *
  * @param {Date} date
- * @param {"long" | "short" | "narrow" | "compact"} style
  * @return {String}
  */
-function getRelativeTimeString(date, style) {
-  const rtf = new Intl.RelativeTimeFormat("en", {
-    localeMatcher: "best fit",
-    numeric: "auto",
-    style: style === "compact" ? "long" : style,
-  });
+function getRelativeTimeString(date) {
   const [count, unit] = getCountAndUnit(date.getTime() - Date.now());
 
-  const compact = compactUnits[unit.name];
-
-  if (
-    style !== "compact" ||
-    count === 0 ||
-    (Math.abs(count) === 1 && compact.words)
-  ) {
-    return rtf.format(count, unit.name);
+  if (count === 0 || (Math.abs(count) === 1 && unit.words)) {
+    return inWords.format(count, unit.name);
   }
 
-  const amount = `${Math.abs(count)} ${compact.short}`;
+  const amount = `${Math.abs(count)} ${unit.short}`;
 
   return count < 0 ? `${amount} ago` : `in ${amount}`;
 }

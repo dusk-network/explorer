@@ -1,10 +1,5 @@
-/* Blocks as the web wallet's History rows: the height, when, and what it held. */
-.blocks-table .table__data-cell {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
 /*
+ * Blocks as the web wallet's History rows: the height, when, and what it held.
  * The block, then who made it, from a set place that new blocks don't move;
  * the numbers at the end.
  */
@@ -18,27 +13,6 @@
 
 .blocks-table .table__data-cell:nth-child(2) {
   width: 100%;
-}
-
-.block__main {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.375rem;
-}
-
-.block__who {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
-/* A block's height in Söhne Mono, in the chain's blue as a link to it. */
-.block__link {
-  font-family: var(--mono-font-family);
-  font-size: 0.8125rem;
-  font-weight: 500;
 }
 
 /* No transactions, or no generator: there, but quiet. */

@@ -19,6 +19,22 @@
   height: 0.9375rem;
 }
 
+/* In a table, the icon beside its two lines. */
+.row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.375rem;
+}
+
+/* Two lines, one under the other: who and what, or an amount and when. */
+.row-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
 .row-line {
   overflow: hidden;
   color: var(--calm-muted);
@@ -53,6 +69,40 @@
 .row-unit {
   color: var(--calm-muted);
   font-weight: 400;
+}
+
+.blocks-table .table__data-cell,
+.transactions-table .table__data-cell {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* A block's height in Söhne Mono, in the chain's blue: the link to it. */
+.row-height {
+  font-family: var(--mono-font-family);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/*
+ * A phone's row opens its block or transaction wherever it is tapped, but
+ * on an account, which stays a link of its own. With a mouse, the exact
+ * amount and the full time show on hover too.
+ */
+.block-row .transaction-party,
+.transaction-row .transaction-party {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .block-row .row-amount [title],
+  .block-row .dusk-relative-time,
+  .transaction-row .row-amount [title],
+  .transaction-row .dusk-relative-time {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 /* In a row, a DuskEVM receiver stays on its line, cut at its end if need be. */

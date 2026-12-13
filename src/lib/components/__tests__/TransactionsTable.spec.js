@@ -152,6 +152,26 @@ describe("Transactions Table", () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(transfer.txid);
   });
 
+  it("should give an account's verified name instead of its address", () => {
+    const { container } = render(TransactionsTable, {
+      props: {
+        data: [transfer],
+        mode: "full",
+        names: new Map([
+          [sender, null],
+          [receiver, { name: "domains.dusk", url: "" }],
+        ]),
+      },
+    });
+
+    expect(
+      Array.from(
+        container.querySelectorAll(".transaction__party a"),
+        (party) => party.textContent,
+      ),
+    ).toStrictEqual([short(sender), "domains.dusk"]);
+  });
+
   it("should sign each amount by which way it went for the account whose page it is", () => {
     const { container } = render(TransactionsTable, {
       props: {
