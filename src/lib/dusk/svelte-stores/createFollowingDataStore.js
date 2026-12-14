@@ -1,5 +1,3 @@
-import { derived, get } from "svelte/store";
-
 import { createDataStore } from "@duskit/svelte-stores";
 
 /**
@@ -16,107 +14,56 @@ import { createDataStore } from "@duskit/svelte-stores";
 const createFollowingDataStore = (dataRetriever, head) => {
   const dataStore = createDataStore(dataRetriever);
 
-  /** @type {Parameters<dataRetriever>} */
-  let args = /** @type {any} */ ([]);
-
-  /** @type {(() => void) | null} */
-  let unsubscribe = null;
-
-  /** Each start is a run of its own: a stopped one reads no more. */
+  /** @type {(()=>void)|undefined} */
+  let unsubscribe;
   let run = 0;
-
-  /** The run whose read is under way, if any. */
-  let busy = -1;
-
-  /** Whether a new block came during that read. */
-  let again = false;
-
-  async function read() {
-    if (busy === run) {
-      again = true;
-
-      return;
-    }
-
-    const mine = run;
-
-    busy = mine;
-
-    do {
-      again = false;
-
-      const store = await dataStore.getData(...args);
-
-      if (mine !== run) {
-        break;
-      }
-
-      if (store.error !== null) {
-        stop();
-        break;
-      }
-    } while (again);
-
-    if (busy === mine) {
-      busy = -1;
-    }
-  }
-
   function stop() {
-    run += 1;
-    again = false;
+    run++;
     unsubscribe?.();
-    unsubscribe = null;
+    unsubscribe = undefined;
   }
 
-  /** @type {(...args: Parameters<dataRetriever>) => void} */
-  function start(...startArgs) {
+  /** @type {(...args: Parameters<dataRetriever>)=>void} */
+  function start(...args) {
     stop();
-    args = startArgs;
-
-    /**
-     * The newest block the reads cover. The first read covers the one
-     * known as it begins; one heard while it is under way is read after it.
-     *
-     * @type {string | null}
-     */
-    let seen = null;
-    let subscribing = true;
-
-    unsubscribe = head.subscribe(({ head: newest }) => {
-      if (!newest || newest.hash === seen) {
+    const mine = run;
+    let busy = false;
+    let again = false;
+    async function read() {
+      if (busy) {
+        again = true;
         return;
       }
+      busy = true;
+      do {
+        again = false;
+        const { error } = await dataStore.getData(...args);
+        if (mine !== run) return;
+        if (error !== null) return stop();
+      } while (again);
+      busy = false;
+    }
 
-      seen = newest.hash;
-
-      if (!subscribing) {
-        read();
-      }
+    // The synchronous first emission is already covered by the initial read.
+    /** @type {string|undefined} */
+    let seen;
+    let starting = true;
+    unsubscribe = head.subscribe(({ head }) => {
+      if (!head || head.hash === seen || mine !== run) return;
+      seen = head.hash;
+      if (!starting) read();
     });
-    subscribing = false;
+    starting = false;
     read();
   }
-
-  const reset = () => {
-    stop();
-    dataStore.reset();
-  };
-
-  const followingDataStore = derived(
-    dataStore,
-    ($dataStore, set) => {
-      set($dataStore);
-    },
-    get(dataStore),
-  );
-
   return {
-    reset,
     start,
     stop,
-    subscribe: followingDataStore.subscribe,
+    subscribe: dataStore.subscribe,
+    reset() {
+      stop();
+      dataStore.reset();
+    },
   };
 };
-
 export default createFollowingDataStore;

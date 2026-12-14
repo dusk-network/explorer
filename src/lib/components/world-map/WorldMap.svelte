@@ -2,9 +2,8 @@
   import land from "./land.js";
 
   import "./WorldMap.css";
-
-  /** @type {NodeLocation[] | null}*/
-  export let nodes;
+  /** @type {{nodes:NodeLocation[] | null}} */
+  let { nodes } = $props();
 
   /*
    * Where each node goes: Natural Earth 1 at scale 195, centred on 0°, 8°N,

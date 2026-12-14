@@ -1,3 +1,4 @@
+import { openPage } from "#lib/dusk/test-helpers/page.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import * as appNavigation from "$app/navigation";
@@ -12,34 +13,10 @@ import { SearchField } from "..";
 
 vi.mock("@duskdomains/sdk/lens-reader", () => ({ createLensReader: vi.fn() }));
 
-const { pageStore } = vi.hoisted(() => ({
-  /** @type {{ at: (url: string) => void }} */
-  pageStore: { at: () => {} },
-}));
-
-// The page the search box is on.
-vi.mock("$app/state", async (importOriginal) => {
-  const { fromStore, writable } = await import("svelte/store");
-  const current = writable({ state: {}, url: new URL("http://localhost/") });
-  const reactive = fromStore(current);
-
-  pageStore.at = (url) => current.set({ state: {}, url: new URL(url) });
-
-  return {
-    .../** @type {object} */ (await importOriginal()),
-    page: {
-      get state() {
-        return reactive.current.state;
-      },
-      get url() {
-        return reactive.current.url;
-      },
-    },
-  };
-});
-
+vi.mock("$app/state", () => import("#lib/dusk/test-helpers/page.js"));
 describe("SearchField", () => {
   const account = hostProvisioners[0].key;
+  const path = `/some-base-path/accounts/?key=${account}`;
   const reader = { resolve: vi.fn() };
   // The lens's answer for a name whose `moonlight_address` is the account.
   const resolvesToAccount = {
@@ -59,87 +36,72 @@ describe("SearchField", () => {
   vi.mocked(createLensReader).mockResolvedValue(/** @type {any} */ (reader));
   appStore.setNodeInfo(apiNodeInfo);
 
-  /** @param {string} query */
-  async function search(query) {
+  function field() {
     const onInvalid = vi.fn();
-    const { getByRole } = render(SearchField, {
-      events: { invalid: onInvalid },
-    });
+    const { getByRole } = render(SearchField, { onInvalid });
     const input = getByRole("textbox");
-
-    await fireEvent.input(input, { target: { value: query } });
-    await fireEvent.submit(
-      /** @type {HTMLFormElement} */ (input.closest("form")),
-    );
-
-    return onInvalid;
-  }
-
-  /**
-   * The detail of the only `invalid` event, once it is sent.
-   *
-   * @param {import("vitest").Mock} onInvalid
-   */
-  async function getMiss(onInvalid) {
-    await vi.waitFor(() => expect(onInvalid).toHaveBeenCalledTimes(1));
-
-    return onInvalid.mock.calls[0][0].detail;
-  }
-
-  afterEach(() => {
-    cleanup();
-    vi.clearAllMocks();
-    pageStore.at("http://localhost/");
-  });
-
-  it("should open the account a .dusk name resolves to", async () => {
-    reader.resolve.mockResolvedValueOnce(resolvesToAccount);
-
-    await search("TDI.dusk");
-
-    await vi.waitFor(() =>
-      expect(gotoSpy).toHaveBeenCalledWith(
-        `/some-base-path/accounts/?key=${account}&name=tdi.dusk`,
-      ),
-    );
-    expect(reader.resolve).toHaveBeenCalledWith(
-      "tdi.dusk",
-      expect.arrayContaining(["moonlight_address"]),
-    );
-    expect(searchSpy).not.toHaveBeenCalled();
-  });
-
-  it("should show the search notification when a name has no account", async () => {
-    reader.resolve.mockResolvedValueOnce({
-      records: [null, null],
-      status: "Absent",
-      value: "Absent",
-    });
-
-    const onInvalid = await search("nobody.dusk");
-
-    await expect(getMiss(onInvalid)).resolves.toStrictEqual({
-      query: "nobody.dusk",
-      res: expect.any(Error),
-      suggestion: undefined,
-    });
-    expect(gotoSpy).not.toHaveBeenCalled();
-  });
-
-  it("should drop the answer of a search a newer one overtook", async () => {
-    const slow = Promise.withResolvers();
-    const onInvalid = vi.fn();
-    const { getByRole } = render(SearchField, {
-      events: { invalid: onInvalid },
-    });
-    const input = getByRole("textbox");
-    const submit = async (/** @type {string} */ query) => {
+    /** @param {string} query */
+    async function submit(query) {
       await fireEvent.input(input, { target: { value: query } });
       await fireEvent.submit(
         /** @type {HTMLFormElement} */ (input.closest("form")),
       );
-    };
+    }
+    return { submit, onInvalid, input };
+  }
+  /** @param {string} query */
+  const search = (query) => field().submit(query);
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    openPage("/");
+  });
 
+  it.each(["TDI.dusk", "alice.dusk"])(
+    "opens the account for %s",
+    async (query) => {
+      reader.resolve.mockResolvedValueOnce(resolvesToAccount);
+      if (query === "TDI.dusk") await search(query);
+      else render(SearchField).component.search(query);
+      await vi.waitFor(() =>
+        expect(gotoSpy).toHaveBeenCalledWith(
+          `${path}&name=${query.toLowerCase()}`,
+        ),
+      );
+      expect(reader.resolve).toHaveBeenCalledWith(
+        query.toLowerCase(),
+        expect.arrayContaining(["moonlight_address"]),
+      );
+      expect(searchSpy).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["nobody.dusk", "bad_name", "e5f314fb49a8a2f8", "Alice"])(
+    "keeps the failed query %s and offers only valid suggestions",
+    async (query) => {
+      if (query === "nobody.dusk")
+        reader.resolve.mockResolvedValueOnce({
+          records: [null, null],
+          status: "Absent",
+          value: "Absent",
+        });
+      const { submit, onInvalid, input } = field();
+      await submit(query);
+      await vi.waitFor(() =>
+        expect(onInvalid).toHaveBeenCalledExactlyOnceWith({
+          query,
+          res: expect.any(Error),
+          suggestion: query === "Alice" ? "alice.dusk" : undefined,
+        }),
+      );
+      expect(input).toHaveValue(query);
+      expect(gotoSpy).not.toHaveBeenCalled();
+      if (query === "bad_name") expect(searchSpy).not.toHaveBeenCalled();
+    },
+  );
+  it("ignores late results", async () => {
+    const slow = Promise.withResolvers();
+    const { submit, onInvalid } = field();
     searchSpy
       .mockReturnValueOnce(/** @type {any} */ (slow.promise))
       .mockResolvedValueOnce({ id: account, type: "account" });
@@ -147,9 +109,7 @@ describe("SearchField", () => {
     await submit("12345");
     await submit("67890");
     await vi.waitFor(() =>
-      expect(gotoSpy).toHaveBeenCalledExactlyOnceWith(
-        `/some-base-path/accounts/?key=${account}`,
-      ),
+      expect(gotoSpy).toHaveBeenCalledExactlyOnceWith(path),
     );
 
     // The first search finds nothing, after the second opened its page.
@@ -157,96 +117,23 @@ describe("SearchField", () => {
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(onInvalid).not.toHaveBeenCalled();
-    expect(gotoSpy).toHaveBeenCalledTimes(1);
+    expect(gotoSpy).toHaveBeenCalledOnce();
   });
 
-  it("should keep what was typed and say what didn't match", async () => {
-    const onInvalid = await search("e5f314fb49a8a2f8");
-
-    await expect(getMiss(onInvalid)).resolves.toStrictEqual({
-      query: "e5f314fb49a8a2f8",
-      res: expect.any(Error),
-      suggestion: undefined,
-    });
-    expect(document.querySelector("input")).toHaveValue("e5f314fb49a8a2f8");
-    expect(gotoSpy).not.toHaveBeenCalled();
-  });
-
-  it("should offer the .dusk name a word could be", async () => {
-    const onInvalid = await search("Alice");
-
-    await expect(getMiss(onInvalid)).resolves.toMatchObject({
-      query: "Alice",
-      suggestion: "alice.dusk",
-    });
-  });
-
-  it("should explain input it can't search for without asking the node", async () => {
-    const onInvalid = await search("bad_name");
-
-    await expect(getMiss(onInvalid)).resolves.toStrictEqual({
-      query: "bad_name",
-      res: expect.any(Error),
-      suggestion: undefined,
-    });
-    expect(searchSpy).not.toHaveBeenCalled();
-  });
-
-  it("should search for the text it is given, as if typed", async () => {
-    reader.resolve.mockResolvedValueOnce(resolvesToAccount);
-
-    const { component } = render(SearchField);
-
-    component.search("alice.dusk");
-
-    await vi.waitFor(() =>
-      expect(gotoSpy).toHaveBeenCalledWith(
-        `/some-base-path/accounts/?key=${account}&name=alice.dusk`,
-      ),
-    );
-  });
-
-  it("should open what a search on the search page finds in that page's place, and a page of its own from any other", async () => {
-    /**
-     * Types a search that finds the account, on the page at `url`, and
-     * gives how the found page opened.
-     *
-     * @param {string} url
-     */
-    const findFrom = async (url) => {
-      pageStore.at(url);
+  it.each(["search/?q=bad_name", "blocks/"])(
+    "replaces only a failed search in history from %s",
+    async (page) => {
+      openPage("/some-base-path/" + page);
       searchSpy.mockResolvedValueOnce({ id: account, type: "account" });
-
-      const { getByRole, unmount } = render(SearchField);
-      const input = getByRole("textbox");
-
-      await fireEvent.input(input, { target: { value: account } });
-      await fireEvent.submit(
-        /** @type {HTMLFormElement} */ (input.closest("form")),
-      );
+      await search(account);
       await vi.waitFor(() => expect(gotoSpy).toHaveBeenCalledOnce());
 
-      const opened = gotoSpy.mock.lastCall;
-
-      gotoSpy.mockClear();
-      unmount();
-
-      return opened;
-    };
-
-    // A correction on the page of a search that found nothing: Back skips it.
-    expect(
-      await findFrom("http://localhost/some-base-path/search/?q=bad_name"),
-    ).toStrictEqual([
-      `/some-base-path/accounts/?key=${account}`,
-      { replaceState: true },
-    ]);
-    expect(
-      await findFrom("http://localhost/some-base-path/blocks/"),
-    ).toStrictEqual([`/some-base-path/accounts/?key=${account}`]);
-  });
-
-  it("should search any other input as before", async () => {
+      expect(gotoSpy.mock.lastCall).toStrictEqual(
+        page === "blocks/" ? [path] : [path, { replaceState: true }],
+      );
+    },
+  );
+  it("uses node search for addresses", async () => {
     await search(account);
 
     expect(searchSpy).toHaveBeenCalledWith(account);

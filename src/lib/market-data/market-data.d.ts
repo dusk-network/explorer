@@ -6,8 +6,3 @@ type MarketData = {
   /** The price's change over 24 hours, in percent; as the supply. */
   priceChange24h?: number | null;
 };
-
-type MarketDataStorage = {
-  data: MarketData;
-  lastUpdate: Date;
-};

@@ -1,3 +1,4 @@
+import cached from "#lib/dusk/cached.js";
 import { networkFor } from "@dusk-network/networks";
 import { decodeBase58 } from "@dusk-network/networks/account";
 import { nameProblem, toDuskName } from "@duskdomains/sdk/names";
@@ -92,15 +93,12 @@ async function getRelease() {
  * @returns {Promise<LensReader>}
  */
 function getReader(release, kind = "batched") {
-  const cache = readers[kind];
-  let reader = cache.get(release.network);
-
-  if (!reader) {
+  return cached(readers[kind], release.network, () => {
     const nodeUrl = makeNodeUrl("/").href;
     const isLens = (/** @type {string} */ contractId) =>
       contractId === release.lens.contractId;
 
-    reader = Promise.all([
+    return Promise.all([
       import("@duskdomains/sdk/lens-reader"),
       kind === "batched" ? import("@hdauven/dusk-multicall") : null,
     ]).then(([{ createLensReader }, batching]) =>
@@ -129,11 +127,7 @@ function getReader(release, kind = "batched") {
           : {}),
       }),
     );
-    cache.set(release.network, reader);
-    reader.catch(() => cache.delete(release.network));
-  }
-
-  return reader;
+  });
 }
 
 /**
@@ -249,22 +243,9 @@ export async function getPrimaryName(address) {
     return null;
   }
 
-  const key = `${release.network}:${address}`;
-  let name = primaryNames.get(key);
-
-  if (!name) {
-    const lookup = lookUpPrimaryName(release, address);
-
-    primaryNames.set(key, lookup);
-    lookup.catch(() => {
-      if (primaryNames.get(key) === lookup) {
-        primaryNames.delete(key);
-      }
-    });
-    name = lookup;
-  }
-
-  return name;
+  return cached(primaryNames, `${release.network}:${address}`, () =>
+    lookUpPrimaryName(release, address),
+  );
 }
 
 /**
@@ -277,33 +258,17 @@ export async function getPrimaryName(address) {
  * @returns {Promise<Map<string, PrimaryName | null>>}
  */
 export async function getPrimaryNames(addresses) {
-  const unique = [
-    ...new Set(
-      addresses.filter(
-        /** @returns {address is string} */
-        (address) => typeof address === "string" && address !== "",
-      ),
-    ),
-  ];
-
-  if (!unique.length) {
-    return new Map();
-  }
-
+  const unique = [...new Set(addresses)]
+    .filter((a) => typeof a === "string")
+    .filter(Boolean);
   const lookups = await Promise.allSettled(unique.map(getPrimaryName));
-
   /** @type {Map<string, PrimaryName | null>} */
   const names = new Map();
-
-  lookups.forEach((lookup, i) => {
-    if (lookup.status === "fulfilled") {
-      names.set(unique[i], lookup.value);
-    }
-  });
-
+  for (const [i, result] of lookups.entries()) {
+    if (result.status === "fulfilled") names.set(unique[i], result.value);
+  }
   return names;
 }
-
 /**
  * The `.dusk` name someone searched for to reach an account, to show on
  * the account's page: the name in canonical form and its page on the Dusk

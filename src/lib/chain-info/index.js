@@ -9,3 +9,8 @@ export {
   accountsOf,
   default as summarizeTransaction,
 } from "./summarizeTransaction";
+export const plainTypes = new Map([
+  ["blob", "Data blob"],
+  ["deploy", "Contract deployed"],
+  ["transfer", "Transfer"],
+]);

@@ -1,34 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import { searchPagePath, searchQueryOf } from "..";
 
-describe("searchPagePath", () => {
-  it("should give the search page's address for a query, the query encoded", () => {
-    expect(searchPagePath("zz-nobody-123.dusk")).toBe(
-      "/search/?q=zz-nobody-123.dusk",
-    );
-    expect(searchPagePath("a b&c")).toBe("/search/?q=a%20b%26c");
-  });
-});
-
-describe("searchQueryOf", () => {
-  // The tests' base path is "/some-base-path".
-  it("should give the search page's query, trimmed", () => {
-    expect(
-      searchQueryOf(
-        new URL("http://localhost/some-base-path/search/?q=%20bad_name%20"),
-      ),
-    ).toBe("bad_name");
-    expect(
-      searchQueryOf(new URL("http://localhost/some-base-path/search/")),
-    ).toBe("");
-  });
-
-  it("should give nothing for any other page", () => {
-    expect(
-      searchQueryOf(new URL("http://localhost/some-base-path/accounts/?q=x")),
-    ).toBeNull();
-    expect(searchQueryOf(new URL("http://localhost/search/?q=x"))).toBeNull();
-    expect(searchQueryOf(undefined)).toBeNull();
-  });
-});
+it.each([
+  ["zz-nobody-123.dusk", "zz-nobody-123.dusk"],
+  ["a b&c", "a%20b%26c"],
+])("encodes %s", (name, encoded) =>
+  expect(searchPagePath(name)).toBe("/search/?q=" + encoded),
+);
+// The tests' base path is "/some-base-path".
+it.each([
+  ["/some-base-path/search/?q=%20bad_name%20", "bad_name"],
+  ["/some-base-path/search/", ""],
+  ["/some-base-path/accounts/?q=x", null],
+  ["/search/?q=x", null],
+  [undefined, null],
+])("extracts a trimmed search only on the search page (%s)", (path, expected) =>
+  expect(
+    searchQueryOf(path ? new URL(path, "http://localhost") : undefined),
+  ).toBe(expected),
+);

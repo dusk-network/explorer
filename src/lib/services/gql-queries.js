@@ -27,26 +27,11 @@ function gqlNumber(value) {
 
 const transactionFragment = `
 fragment TransactionInfo on SpentTransaction {
-	blockHash,
-	blockHeight,
-	blockTimestamp,
-  err,
-	gasSpent,
-	id,
+  blockHash, blockHeight, blockTimestamp, err, gasSpent, id,
   tx {
     ${import.meta.env.VITE_FEATURE_BLOB_HASHES === "true" ? "blobHashes," : ""}
-    callData {
-      contractId,
-      data,
-      fnName
-    },
-    gasLimit,
-    gasPrice,
-    id,
-    isDeploy,
-    memo,
-    txType,
-    json
+    callData { contractId, data, fnName },
+    gasLimit, gasPrice, id, isDeploy, memo, txType, json
   }
 }
 `;
@@ -55,19 +40,10 @@ const blockFragment = `
 ${transactionFragment}
 fragment BlockInfo on Block {
   header {
-    hash,
-    gasLimit,
-    generatorBlsPubkey,
-    height,
-    prevBlockHash,
-    seed,
-    stateHash,
-    timestamp,
-    version
+    hash, gasLimit, generatorBlsPubkey, height, prevBlockHash,
+    seed, stateHash, timestamp, version
   },
-  fees,
-  gasSpent,
-  reward,
+  fees, gasSpent, reward,
   transactions {...TransactionInfo}
 }
 `;
@@ -112,11 +88,13 @@ export const blocksQuery = (amount) =>
  * @param {number} to
  */
 export const blocksAfterQuery = (from, to) =>
-  query(
-    `anchor: block(height: ${gqlNumber(from)}) { header { hash } },
-    blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}]) {...BlockInfo}`,
-    blockFragment,
-  );
+  query(`${after(from, to)} {...BlockInfo}`, blockFragment);
+
+/** @param {number} from @param {number} to */
+function after(from, to) {
+  return `anchor: block(height: ${gqlNumber(from)}) { header { hash } },
+    blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}])`;
+}
 
 /** The last block's height, hash and time, and its transactions' IDs. */
 export const chainTipQuery = query(
@@ -172,8 +150,7 @@ export const moonlightHistoryQuery = (
  */
 export const transactionsAfterQuery = (from, to) =>
   query(
-    `anchor: block(height: ${gqlNumber(from)}) { header { hash } },
-    blocks(range: [${gqlNumber(from + 1)}, ${gqlNumber(to)}]) {
+    `${after(from, to)} {
       header { hash, height, prevBlockHash },
       transactions {...TransactionInfo}
     }`,

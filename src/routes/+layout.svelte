@@ -59,35 +59,37 @@
     };
   });
 
-  appStore.subscribe(({ darkMode }) => {
-    document.documentElement.classList.toggle("dark", darkMode);
+  /** @type {{children?:Children}} */
+  let { children } = $props();
+  $effect(() => {
+    document.documentElement.classList.toggle("dark", $appStore.darkMode);
   });
-
-  const { hasTouchSupport } = $appStore;
-
   /**
    * Whether the last search found nothing: its notice stands in for the
    * page, so the previous result can't pass for its answer.
    */
-  let hasSearchMissed = false;
+  let hasSearchMissed = $state(false);
 </script>
 
 <header>
   <TestnetStrip />
   <Navbar
-    on:searchMiss={(e) => {
-      hasSearchMissed = e.detail;
+    onSearchMiss={(miss) => {
+      hasSearchMissed = miss;
     }}
   />
 </header>
 <main hidden={hasSearchMissed} id="explorer">
-  <slot />
+  {@render children?.()}
 </main>
 <footer>
   <Footer />
 </footer>
 
-<Tooltip defaultDelayShow={hasTouchSupport ? 0 : undefined} id="main-tooltip" />
+<Tooltip
+  defaultDelayShow={$appStore.hasTouchSupport ? 0 : undefined}
+  id="main-tooltip"
+/>
 <!-- Where a copy that failed says so. -->
 <NotificationProvider>
   <ToastContainer placement="bottom-right" tooltipId="main-tooltip" />

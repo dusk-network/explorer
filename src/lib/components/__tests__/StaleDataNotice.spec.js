@@ -29,7 +29,7 @@ describe("StaleDataNotice", () => {
     vi.doUnmock("#lib/services/index.js");
   });
 
-  it("should warn once the market data is stale: not while it is fresh or read again, but once it got old or a read failed", async () => {
+  it("warns on expiry or failure and hides the warning during refresh", async () => {
     vi.useFakeTimers();
 
     const {

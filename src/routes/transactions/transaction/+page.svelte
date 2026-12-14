@@ -1,7 +1,5 @@
 <script>
-  import { onMount } from "svelte";
-  import { toStore } from "svelte/store";
-  import { navigating, page } from "$app/state";
+  import { page } from "$app/state";
   import { TransactionDetails } from "#lib/components/index.js";
   import { Banner } from "@duskit/components";
   import { duskAPI } from "#lib/services/index.js";
@@ -14,33 +12,12 @@
     await dataStore.getData(id);
   };
 
-  const navigation = toStore(() =>
-    navigating.from
-      ? {
-          complete: navigating.complete,
-          from: navigating.from,
-          to: navigating.to,
-        }
-      : null,
-  );
+  $effect(() => {
+    getTransaction();
+  });
+  const { data, error, isLoading } = $derived($dataStore);
 
-  onMount(getTransaction);
-
-  $: if (
-    $navigation &&
-    $navigation.from.route.id === $navigation.to?.route.id
-  ) {
-    $navigation.complete?.then(getTransaction);
-  }
-  /** @type {Transaction | string} */
-  let data;
-
-  $: ({ error, isLoading } = $dataStore);
-  // Null until it's here, while the card says it loads.
-  $: {
-    data = /** @type {Transaction | string} */ ($dataStore.data);
-  }
-  $: ({ data: marketData } = $marketDataStore);
+  const { data: marketData } = $derived($marketDataStore);
 </script>
 
 <section class="transaction">
@@ -50,7 +27,7 @@
     </Banner>
   {:else}
     <TransactionDetails
-      on:retry={getTransaction}
+      retry={getTransaction}
       {data}
       {error}
       loading={isLoading}

@@ -4,16 +4,16 @@
  * "Completed · date" stays on one line: only a date too long for the
  * screen wraps, inside itself, the status level with its first line.
  */
-.transaction-details__summary-meta.detail-summary__meta {
+.tx-summary-meta.summary-meta {
   flex-wrap: nowrap;
   align-items: flex-start;
 }
 
-.transaction-details__summary-meta > * {
+.tx-summary-meta > * {
   flex: none;
 }
 
-.transaction-details__summary-meta > .transaction-details__time {
+.tx-summary-meta > .tx-time {
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -23,53 +23,53 @@
  * so the date fits beside the status.
  */
 @media (max-width: 47.99rem) {
-  .transaction-details__summary.detail-summary {
+  .tx-summary.detail-summary {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     row-gap: 0.5rem;
   }
 
-  .transaction-details__summary-lines.detail-summary__lines {
+  .tx-summary-lines.summary-lines {
     display: contents;
   }
 
-  .transaction-details__summary-meta.detail-summary__meta {
+  .tx-summary-meta.summary-meta {
     grid-column: 1 / -1;
     font-size: 0.8125rem;
   }
 }
 
-.transaction-details__outcome {
+.tx-outcome {
   display: inline-flex;
   align-items: center;
   gap: 0.3125rem;
 }
 
-.transaction-details__outcome .dusk-icon {
+.tx-outcome .dusk-icon {
   width: 0.9375rem;
   height: 0.9375rem;
 }
 
-.transaction-details__outcome[data-tooltip-id] {
+.tx-outcome[data-tooltip-id] {
   cursor: help;
 }
 
 /* The outcome in its colour: green when it went through, red when it failed. */
-.transaction-details__outcome--completed {
+.tx-outcome--completed {
   color: var(--calm-online-text);
 }
 
-.transaction-details__outcome--failed {
+.tx-outcome--failed {
   color: var(--calm-danger);
 }
 
 /* An amount a failure would have sent: it didn't move. */
-.transaction-details__unsent {
+.tx-unsent {
   color: var(--calm-muted);
   text-decoration: line-through;
 }
 
-.transaction-details__value {
+.tx-value {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -77,61 +77,48 @@
 }
 
 /* The block's height in Söhne Mono. */
-.transaction-details__block-link {
+.tx-block-link {
   font-family: var(--mono-font-family);
   font-size: 0.8125rem;
 }
 
-.transaction-details__evm {
+.tx-evm {
   display: inline;
   color: var(--calm-muted);
 }
 
 /* After the address, a quiet arrow says it opens another site. */
-.transaction-details__evm-site {
+.tx-evm-site {
   margin-left: 0.25rem;
   color: var(--calm-muted);
   font-size: 0.8rem;
 }
 
 /* The function a call ran. */
-.transaction-details__function {
+.tx-function,
+.tx-error {
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
 /* A contract's name, and an account's when the network's labels name it. */
-.transaction-details__contract-name,
-.transaction-details__label {
+.tx-contract-name,
+.tx-label {
   font-weight: 500;
 }
 
-.transaction-details__hidden {
+.tx-error,
+.tx-hidden {
   color: var(--calm-muted);
 }
 
-/* Public or shielded. */
-.transaction-details__visibility {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.125rem;
-}
-
-/* Wide screens: at the start of the value's column, as every value. */
-@media (min-width: 64rem) {
-  .transaction-details__visibility {
-    align-items: flex-start;
-  }
-}
-
-.transaction-details__memo {
+.tx-memo {
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.transaction-details__memo-toggle {
+.tx-memo-toggle {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -140,7 +127,7 @@
   font-size: 0.75rem;
 }
 
-.transaction-details__blob-hashes {
+.tx-blob-hashes {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -150,15 +137,9 @@
   list-style-type: none;
 }
 
-.transaction-details__blob-hash {
+.tx-blob-hash {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
-}
-
-.transaction-details__error {
-  color: var(--calm-muted);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
 }

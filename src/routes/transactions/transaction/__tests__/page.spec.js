@@ -1,42 +1,33 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/svelte";
+import { saysPending, saysConfirmed } from "#lib/dusk/test-helpers/pending.js";
+import { openPage, page } from "#lib/dusk/test-helpers/page.js";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { act, cleanup, render } from "@testing-library/svelte";
 
 import TransactionPage from "../+page.svelte";
 
-const { id } = vi.hoisted(() => ({ id: "ab".repeat(32) }));
+const id = "ab".repeat(32);
 
 vi.mock("$app/state", async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
-  page: {
-    url: new URL(`http://localhost/transactions/transaction/?id=${id}`),
-  },
+  page,
 }));
-
-/**
- * Whether words say a transaction waits for a block.
- *
- * @param {string} text
- */
-const saysPending = (text) =>
-  /\b(mempool|pending|not yet|not confirmed yet|being processed|once it's in a block)\b/i.test(
-    text,
-  );
-
-/**
- * Whether words say a transaction is confirmed: "confirmed", but for "not
- * (yet) (been) confirmed".
- *
- * @param {string} text
- */
-const saysConfirmed = (text) =>
-  /\bconfirmed\b/i.test(
-    text.replace(/\bnot (?:yet )?(?:been )?confirmed\b/gi, ""),
-  );
 
 /*
  * A transaction the node holds in its mempool, not yet in a block.
  */
 describe("Transaction page", () => {
+  beforeEach(() => {
+    openPage(`/transactions/transaction/?id=${id}`);
+  });
+
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
@@ -46,7 +37,7 @@ describe("Transaction page", () => {
     vi.doUnmock("$app/state");
   });
 
-  it("should show a transaction in the mempool as being processed, with words that say so, and no details", async () => {
+  it("shows a pending banner without details", async () => {
     // No block has it, the mempool does.
     const fetch = vi
       .fn()
@@ -79,8 +70,25 @@ describe("Transaction page", () => {
     expect(body).toMatch(/\w/);
     expect(saysPending(body)).toBe(true);
     expect(saysConfirmed(body)).toBe(false);
-    expect(container.querySelector(".transaction-details__outcome")).toBeNull();
+    expect(container.querySelector(".tx-outcome")).toBeNull();
     expect(String(fetch.mock.calls[0][1]?.body)).toContain(id);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("refetches when navigating to another transaction on the same route", async () => {
+    const nextId = "cd".repeat(32);
+    const fetch = vi
+      .fn()
+      .mockImplementation(async () =>
+        Response.json({ tx: null, mempoolTx: true }),
+      );
+    vi.stubGlobal("fetch", fetch);
+
+    render(TransactionPage);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+
+    await act(() => openPage(`/transactions/transaction/?id=${nextId}`));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(4));
+    expect(String(fetch.mock.calls[2][1]?.body)).toContain(nextId);
   });
 });

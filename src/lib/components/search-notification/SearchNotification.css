@@ -7,21 +7,21 @@
   background-color: var(--calm-s1);
 }
 
-.search-notification__header {
+.miss-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
-.search-notification__header-text {
+.miss-title {
   padding-top: 0.25rem;
   font-size: 1rem;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-.search-notification__header .search-notification__header-action {
+.miss-header .miss-close {
   flex: 0 0 auto;
   width: 2rem;
   height: 2rem;
@@ -31,13 +31,13 @@
   color: var(--calm-muted);
 }
 
-.search-notification__header .search-notification__header-action:enabled:hover {
+.miss-header .miss-close:enabled:hover {
   background-color: var(--calm-s2);
   color: var(--calm-text);
   scale: 1;
 }
 
-.search-notification__body {
+.miss-body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -45,18 +45,18 @@
   padding-right: 0.5rem;
 }
 
-.search-notification__content {
+.miss-content {
   display: flex;
   color: var(--calm-muted);
   font-size: 0.875rem;
 }
 
 /* A .dusk name, shown as it is searched. */
-.search-notification__suggestion.dusk-button {
+.miss-suggestion.dusk-button {
   text-transform: none;
 }
 
-.search-notification__content-query {
+.miss-query {
   font-family: var(--mono-font-family);
   font-feature-settings:
     "calt" 0,

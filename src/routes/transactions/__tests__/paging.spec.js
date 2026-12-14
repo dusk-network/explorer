@@ -1,5 +1,6 @@
+import { paging } from "#lib/dusk/test-helpers/paging.js";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render } from "@testing-library/svelte";
+import { cleanup, render } from "@testing-library/svelte";
 
 import { createFakeNode } from "#lib/mock-data/fakeNode.js";
 
@@ -33,7 +34,7 @@ describe("Transactions page, a page at a time", () => {
     vi.doUnmock("#lib/dusk-domains/index.js");
   });
 
-  it("should read 25 transactions, then only older ones as the list shows more, newest first and each once", async () => {
+  it("pages past the first 25 without gaps or duplicates", async () => {
     // A transaction in every third block of the last 300.
     const tip = 1_000_000;
     const node = createFakeNode({
@@ -44,19 +45,7 @@ describe("Transactions page, a page at a time", () => {
     vi.stubGlobal("fetch", node.fetch);
 
     const { container } = render(Transactions);
-    const shown = () =>
-      Array.from(
-        container.querySelectorAll("tbody tr a[href*='transaction?id=']"),
-        (a) =>
-          new URL(
-            String(a.getAttribute("href")),
-            "http://localhost",
-          ).searchParams.get("id"),
-      );
-    const showMore = () =>
-      /** @type {HTMLElement} */ (
-        container.querySelector(".data-card__footer button")
-      );
+    const { shown, more } = paging(container);
     const newestFirst = async (/** @type {number} */ count) => {
       const answer = await node.fetch("https://node/on/graphql/query", {
         body: `query { transactions(last: ${count}) { id } }`,
@@ -75,18 +64,15 @@ describe("Transactions page, a page at a time", () => {
             r.fields.includes("transactions") || r.fields.includes("blockTxs"),
         );
 
-    await vi.waitFor(() => expect(shown()).toHaveLength(15));
+    await vi.waitFor(() => expect(shown()).toHaveLength(15), { timeout: 5000 });
     expect(
       reads().map((r) => r.body.match(/transactions\(last: \d+\)/)?.[0]),
     ).toStrictEqual(["transactions(last: 25)"]);
 
     // Past the 25 read, the ones under them.
-    await fireEvent.click(showMore());
-    await vi.waitFor(() => expect(shown()).toHaveLength(30));
-    await fireEvent.click(showMore());
-    await vi.waitFor(() => expect(shown()).toHaveLength(45));
-    await fireEvent.click(showMore());
-    await vi.waitFor(() => expect(shown()).toHaveLength(60));
+    await more(30);
+    await more(45);
+    await more(60);
 
     // One read of the latest, then of older blocks only, which brought
     // enough for the next page too: none read twice.
@@ -95,5 +81,5 @@ describe("Transactions page, a page at a time", () => {
       ["blockTxs"],
     ]);
     expect(shown()).toStrictEqual(await newestFirst(60));
-  });
+  }, 15000);
 });

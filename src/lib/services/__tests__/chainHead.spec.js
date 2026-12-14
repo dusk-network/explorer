@@ -19,6 +19,7 @@ const setHidden = (hidden) => {
 };
 
 describe("createChainHead", () => {
+  const advance = vi.advanceTimersByTimeAsync;
   const interval = 10_000;
 
   /** @type {ReturnType<typeof createFakeNode>} */
@@ -38,7 +39,7 @@ describe("createChainHead", () => {
     // Every store stopped, after its linger, before the next test.
     stops.forEach((stop) => stop());
     stops = [];
-    await vi.advanceTimersByTimeAsync(10_000);
+    await advance(10_000);
     // @ts-ignore The own property set above, over jsdom's own.
     delete document.visibilityState;
     vi.unstubAllGlobals();
@@ -55,26 +56,13 @@ describe("createChainHead", () => {
       read: () => duskAPI.getChainTip(),
       ...options,
     });
-    /** @type {any[]} */
-    const seen = [];
-    const unsubscribe = head.subscribe((value) => seen.push(value));
-    let stopped = false;
-    const stop = () => {
-      if (!stopped) {
-        stopped = true;
-        unsubscribe();
-      }
-    };
-
-    stops.push(stop);
-
-    return { head, seen, stop };
+    stops.push(head.subscribe(() => {}));
+    return head;
   };
+  it("follows one socket after one tip read", async () => {
+    const head = follow();
 
-  it("should take each new block as the node announces it, from one socket, after one read of the last block", async () => {
-    const { head, stop } = follow();
-
-    await vi.advanceTimersByTimeAsync(100);
+    await advance(100);
 
     expect(get(head).head?.height).toBe(node.tip);
     expect(node.log.filter((l) => l.method === "WS")).toHaveLength(1);
@@ -82,7 +70,7 @@ describe("createChainHead", () => {
 
     // Five minutes of blocks, one every ten seconds.
     for (let n = 0; n < 30; n += 1) {
-      await vi.advanceTimersByTimeAsync(10_000);
+      await advance(10_000);
 
       const block = node.mine(n % 10 === 0 ? 1 : 0);
 
@@ -98,11 +86,9 @@ describe("createChainHead", () => {
     // The first read was the last.
     expect(tipReads()).toHaveLength(1);
     expect(node.log.filter((l) => l.method === "WS")).toHaveLength(1);
-
-    stop();
   });
 
-  it("should read the last block every interval while the node has no socket, and try the socket again later", async () => {
+  it("polls during socket backoff", async () => {
     vi.stubGlobal(
       "WebSocket",
       class extends node.WebSocket {
@@ -114,15 +100,15 @@ describe("createChainHead", () => {
       },
     );
 
-    const { head, stop } = follow();
+    const head = follow();
 
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
 
     expect(tipReads()).toHaveLength(1);
 
     for (let n = 1; n <= 6; n += 1) {
       node.mine();
-      await vi.advanceTimersByTimeAsync(interval);
+      await advance(interval);
 
       // Each block within a read, as it came: at the read.
       expect(get(head).head?.height).toBe(node.tip);
@@ -132,14 +118,12 @@ describe("createChainHead", () => {
     expect(tipReads()).toHaveLength(7);
     // Again after half a minute, then a minute.
     expect(node.log.filter((l) => l.method === "WS")).toHaveLength(2);
-
-    stop();
   });
 
-  it("should ask nothing while the page is hidden, and read the last block once when it shows again, dated by its own time", async () => {
-    const { head, stop } = follow();
+  it("pauses while hidden and resumes at block time", async () => {
+    const head = follow();
 
-    await vi.advanceTimersByTimeAsync(100);
+    await advance(100);
     node.mine();
     expect(get(head).head?.height).toBe(node.tip);
 
@@ -150,30 +134,28 @@ describe("createChainHead", () => {
 
     // The chain moves on, and stops, while the page is hidden.
     for (let n = 0; n < 10; n += 1) {
-      await vi.advanceTimersByTimeAsync(10_000);
+      await advance(10_000);
       last = node.mine();
     }
-    await vi.advanceTimersByTimeAsync(4 * 60_000);
+    await advance(4 * 60_000);
 
     expect(node.log.length).toBe(asked);
     expect(node.sockets.size).toBe(0);
 
     setHidden(false);
-    await vi.advanceTimersByTimeAsync(100);
+    await advance(100);
 
     expect(get(head).head?.height).toBe(last.height);
     // It came four minutes ago, not as the page showed again.
     expect(get(head).head?.at).toBe(last.timestamp * 1000);
     expect(tipReads()).toHaveLength(2);
     expect(node.sockets.size).toBe(1);
-
-    stop();
   });
 
-  it("should check a socket quiet for a minute with one read, and open another when the chain moved without it", async () => {
-    const { head, stop } = follow();
+  it("probes a quiet socket and replaces it on a missed block", async () => {
+    const head = follow();
 
-    await vi.advanceTimersByTimeAsync(100);
+    await advance(100);
 
     const [first] = node.sockets;
 
@@ -181,14 +163,14 @@ describe("createChainHead", () => {
     node.sockets.delete(first);
     node.mine();
     node.mine();
-    await vi.advanceTimersByTimeAsync(60_000);
+    await advance(60_000);
 
     expect(get(head).head?.height).toBe(node.tip);
     expect(tipReads()).toHaveLength(2);
 
     // Read on a timer until the socket opens again, half a minute on.
-    await vi.advanceTimersByTimeAsync(30_000);
-    await vi.advanceTimersByTimeAsync(10);
+    await advance(30_000);
+    await advance(10);
 
     expect(tipReads()).toHaveLength(5);
     expect(node.sockets.size).toBe(1);
@@ -196,13 +178,11 @@ describe("createChainHead", () => {
     node.mine();
 
     expect(get(head).head?.height).toBe(node.tip);
-
-    stop();
   });
 
-  it("should keep the newest block when a read gives an older one, as a node behind the others would", async () => {
+  it("ignores a stale tip", async () => {
     let behind = false;
-    const { head, stop } = follow({
+    const head = follow({
       read: async () => {
         const tip = await duskAPI.getChainTip();
 
@@ -215,37 +195,35 @@ describe("createChainHead", () => {
       },
     });
 
-    await vi.advanceTimersByTimeAsync(100);
+    await advance(100);
 
     const newest = get(head).head;
 
     behind = true;
-    await vi.advanceTimersByTimeAsync(interval);
+    await advance(interval);
 
     expect(get(head).head).toBe(newest);
-
-    stop();
   });
 
-  it("should stop once no page follows the chain, and not between two pages", async () => {
-    const { head, stop } = follow();
+  it("shares a socket across navigation and stops after linger", async () => {
+    const head = follow();
 
-    await vi.advanceTimersByTimeAsync(100);
-    stop();
+    await advance(100);
+    stops.pop()?.();
 
     // The next page follows it at once: the same socket.
     const next = head.subscribe(() => {});
 
-    await vi.advanceTimersByTimeAsync(10_000);
+    await advance(10_000);
     expect(node.log.filter((l) => l.method === "WS")).toHaveLength(1);
     next();
 
-    await vi.advanceTimersByTimeAsync(10_000);
+    await advance(10_000);
     expect(node.sockets.size).toBe(0);
 
     const asked = node.log.length;
 
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await advance(5 * 60_000);
     expect(node.log.length).toBe(asked);
   });
 });

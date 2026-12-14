@@ -25,54 +25,39 @@ describe("transformBlock", () => {
     transactions: {
       data: [
         {
-          amount: undefined,
-          blobHashes: [],
-          blockhash:
-            "bd5c99bb720b03500e89f103fe66113ba62f2e124ed9651563f38fd15977719f",
-          blockheight: 495868,
-          contract: undefined,
-          date: new Date(blockData.transactions[0].blockTimestamp * 1000),
-          deposit: 0,
-          feepaid: 290866n,
-          from: undefined,
-          gaslimit: 500000000,
-          gasprice: 1,
           gasspent: 290866,
-          memo: blockData.transactions[0].tx.memo,
-          method: "transfer",
-          nonce: undefined,
-          payload: {},
-          success: true,
-          to: undefined,
-          txerror: "",
           txid: "3a3f6f90a1012ae751b4448bcb8e98def0ba2b18170239bd69fcf8e2e37f0602",
           txtype: "Moonlight",
         },
         {
-          amount: undefined,
-          blobHashes: [],
-          blockhash:
-            "bd5c99bb720b03500e89f103fe66113ba62f2e124ed9651563f38fd15977719f",
-          blockheight: 495868,
-          contract: undefined,
-          date: new Date(blockData.transactions[1].blockTimestamp * 1000),
-          deposit: 0,
-          feepaid: 289852n,
-          from: undefined,
-          gaslimit: 500000000,
-          gasprice: 1,
           gasspent: 289852,
-          memo: blockData.transactions[1].tx.memo,
-          method: "transfer",
-          nonce: undefined,
-          payload: {},
-          success: true,
-          to: undefined,
-          txerror: "",
           txid: "07bfabea1d94c16f2dc3697fa642f6cecea6e81bf76b9644efbb6e2723b76d00",
           txtype: "Phoenix",
         },
-      ],
+      ].map(({ gasspent, txid, txtype }, i) => ({
+        amount: undefined,
+        blobHashes: [],
+        blockhash:
+          "bd5c99bb720b03500e89f103fe66113ba62f2e124ed9651563f38fd15977719f",
+        blockheight: 495868,
+        contract: undefined,
+        date: new Date(blockData.transactions[i].blockTimestamp * 1000),
+        deposit: 0,
+        feepaid: BigInt(gasspent),
+        from: undefined,
+        gaslimit: 500000000,
+        gasprice: 1,
+        gasspent: gasspent,
+        memo: blockData.transactions[i].tx.memo,
+        method: "transfer",
+        nonce: undefined,
+        payload: {},
+        success: true,
+        to: undefined,
+        txerror: "",
+        txid,
+        txtype,
+      })),
       stats: {
         averageGasPrice: 1,
         gasLimit: 5000000000,
@@ -81,11 +66,11 @@ describe("transformBlock", () => {
     },
   };
 
-  it("should transform a block received from the API into the format used by the Explorer", () => {
+  it("maps a GraphQL block", () => {
     expect(transformBlock(blockData)).toStrictEqual(expectedBlock);
   });
 
-  it("should set zero as the average gas price if the gas spent isn't greater than zero", () => {
+  it("defaults average gas price to zero", () => {
     expect(transformBlock({ ...blockData, gasSpent: 0 })).toStrictEqual({
       ...expectedBlock,
       transactions: {
@@ -99,27 +84,18 @@ describe("transformBlock", () => {
     });
   });
 
-  it("should set an empty string to the `generator` if the node gives none", () => {
+  it.each([
+    ["generatorBlsPubkey", "generator"],
+    ["nextBlockHash", "nextblockhash"],
+  ])("defaults missing %s to empty text", (key, field) => {
     expect(
       transformBlock({
         ...blockData,
-        header: { ...blockData.header, generatorBlsPubkey: undefined },
+        header: { ...blockData.header, [key]: undefined },
       }),
     ).toStrictEqual({
       ...expectedBlock,
-      header: { ...expectedBlock.header, generator: "" },
-    });
-  });
-
-  it("should set an empty string to the `nextblockhash` if it's missing", () => {
-    const blockWithoutNextHash = {
-      ...blockData,
-      header: { ...blockData.header, nextBlockHash: undefined },
-    };
-
-    expect(transformBlock(blockWithoutNextHash)).toStrictEqual({
-      ...expectedBlock,
-      header: { ...expectedBlock.header, nextblockhash: "" },
+      header: { ...expectedBlock.header, [field]: "" },
     });
   });
 });

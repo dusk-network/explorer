@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 import { globSync, readFileSync } from "node:fs";
 
-import { gqlTransaction, hostProvisioners } from "#lib/mock-data/index.js";
-import { transformTransaction } from "#lib/chain-info/index.js";
-
-import { ProvisionersList, TransactionsList } from "..";
+import { hostProvisioners } from "#lib/mock-data/index.js";
+import { transaction, sender, receiver } from "#lib/mock-data/transactions.js";
+import { Provisioners, Transactions } from "..";
 
 /**
  * The `text-transform` an element's text shows with. It is inherited: the
@@ -50,44 +49,42 @@ describe("Identifier case", () => {
     sheets.forEach((sheet) => sheet.remove());
   });
 
-  it("should show a provisioner's staking address as it is, with no text-transform", () => {
+  it("preserves staking address case", () => {
     const [provisioner] = hostProvisioners;
     const { key } = provisioner;
-    const { container } = render(ProvisionersList, {
+    const { container } = render(Provisioners, {
       props: {
-        data: {
-          ...provisioner,
-          hasSeparateOwner: false,
-          ownerAddress: provisioner.key,
-          ownerType: "Account",
-          rank: 1,
-        },
+        mobile: true,
+        data: [
+          {
+            ...provisioner,
+            hasSeparateOwner: false,
+            ownerAddress: provisioner.key,
+            ownerType: "Account",
+            rank: 1,
+          },
+        ],
       },
     });
 
     expect(
-      Array.from(
-        container.querySelectorAll(".provisioners-list__staking-address"),
-        (address) => [address.textContent?.trim(), textTransformOf(address)],
-      ),
+      Array.from(container.querySelectorAll(".staking-address"), (address) => [
+        address.textContent?.trim(),
+        textTransformOf(address),
+      ]),
     ).toStrictEqual([[`${key.slice(0, 6)}…${key.slice(-6)}`, "none"]]);
   });
 
-  it("should show a transaction's accounts and ID as they are, with no text-transform", () => {
-    const transaction = transformTransaction(gqlTransaction.tx);
+  it("preserves account and transaction ID case", () => {
     const { txid } = transaction;
-    const [sender, receiver] = [
-      String(transaction.from),
-      String(transaction.to),
-    ];
-    const { container } = render(TransactionsList, {
-      props: { data: transaction },
+    const { container } = render(Transactions, {
+      props: { data: [transaction], mobile: true },
     });
 
     expect(
       Array.from(
         container.querySelectorAll(
-          `.transaction-party--account, a[href$="?id=${txid}"]`,
+          `.row-party--account, a[href$="?id=${txid}"]`,
         ),
         (shown) => [shown.textContent?.trim(), textTransformOf(shown)],
       ),

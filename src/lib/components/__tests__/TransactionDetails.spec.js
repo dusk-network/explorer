@@ -1,3 +1,17 @@
+import { saidOf, words, rowOf, valueOf } from "#lib/dusk/test-helpers/rows.js";
+import {
+  transaction,
+  call,
+  deposit,
+  recipient,
+  sender,
+  receiver,
+  bridge,
+  bscBridge,
+  arrival,
+  payment,
+  stake,
+} from "#lib/mock-data/transactions.js";
 import {
   afterAll,
   afterEach,
@@ -11,12 +25,8 @@ import { resolve } from "$app/paths";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 
-import {
-  apiMarketData,
-  apiNodeInfo,
-  gqlTransaction,
-} from "#lib/mock-data/index.js";
-import { transformTransaction } from "#lib/chain-info/index.js";
+import { apiMarketData, apiNodeInfo } from "#lib/mock-data/index.js";
+
 import { getPrimaryName } from "#lib/dusk-domains/index.js";
 import { appStore } from "#lib/stores/index.js";
 import figure from "#lib/dusk/test-helpers/figure.js";
@@ -32,60 +42,15 @@ vi.mock("#lib/dusk-domains/index.js", async (importOriginal) => ({
   getPrimaryName: vi.fn().mockResolvedValue(null),
 }));
 
-/**
- * A row's value, found by the name of its field: the labels' words are
- * copy, what each field holds isn't.
- *
- * @param {HTMLElement} container
- * @param {RegExp} field
- * @returns {HTMLElement}
- */
-const rowOf = (container, field) => {
-  const term = Array.from(container.querySelectorAll("dt")).find((dt) => {
-    const label = /** @type {Element} */ (dt.cloneNode(true));
-
-    label.querySelector(".detail-list__help")?.remove();
-
-    return field.test(label.textContent?.trim() ?? "");
-  });
-
-  return /** @type {HTMLElement} */ (term?.nextElementSibling);
-};
-
-/**
- * What a row's value reads, without the word on its Copy button.
- *
- * @param {HTMLElement} container
- * @param {RegExp} field
- */
-const valueOf = (container, field) => {
-  const value = /** @type {Element | undefined} */ (
-    rowOf(container, field)?.cloneNode(true)
-  );
-
-  value?.querySelectorAll(".dusk-copy-button").forEach((copy) => copy.remove());
-
-  return value?.textContent?.replace(/\s+/g, " ").trim();
-};
-
-/**
- * The sentence the page leads with.
- *
- * @param {HTMLElement} container
- */
-const leadOf = (container) =>
-  container
-    .querySelector(".transaction-details__summary-text")
-    ?.textContent?.replace(/\s+/g, " ")
-    .trim();
-
+/** @param {HTMLElement} root */
+const leadOf = (root) => words(root.querySelector(".tx-summary-text"));
 /**
  * The status the page gives, in its own word.
  *
  * @param {HTMLElement} container
  */
 const statusOf = (container) =>
-  container.querySelector(".transaction-details__outcome")?.textContent?.trim();
+  container.querySelector(".tx-outcome")?.textContent?.trim();
 
 /**
  * The colour the status is given: one of the two, never both.
@@ -93,26 +58,11 @@ const statusOf = (container) =>
  * @param {HTMLElement} container
  */
 const colourOf = (container) => {
-  const outcome = container.querySelector(".transaction-details__outcome");
+  const outcome = container.querySelector(".tx-outcome");
 
   return ["completed", "failed"].filter((state) =>
-    outcome?.classList.contains(`transaction-details__outcome--${state}`),
+    outcome?.classList.contains(`tx-outcome--${state}`),
   );
-};
-
-/**
- * What an explanation of a transaction's privacy says is hidden, and what
- * it says is public: the sentences that say each.
- *
- * @param {string | undefined} text
- */
-const saidOf = (text = "") => {
-  const sentences = text.split(/\.\s*/);
-
-  return {
-    hidden: sentences.filter((s) => /\bhidden\b/i.test(s)).join(". "),
-    public: sentences.filter((s) => /\b(public|visible)\b/i.test(s)).join(". "),
-  };
 };
 
 /**
@@ -130,9 +80,6 @@ describe("Transaction Details", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2024, 4, 20));
 
-  const transaction = transformTransaction(gqlTransaction.tx);
-  const sender = String(transaction.from);
-  const receiver = String(transaction.to);
   const props = {
     data: transaction,
     error: null,
@@ -142,29 +89,13 @@ describe("Transaction Details", () => {
       marketCap: apiMarketData.market_data.market_cap,
     },
   };
-  const stake =
-    "0200000000000000000000000000000000000000000000000000000000000000";
-  const bridge =
-    "2257e5f8ff49cf7c9704a14ca35acbf48eb7ade11a079d98d5cd5655eea1b31d";
-
-  // A 0.5 DUSK deposit to DuskEVM on testnet, which pays 0x5A3d…8a01.
-  const recipient = "0x5A3d8e1B7c2f4A6b9e0D1C3f5A7b9C2D4e6F8a01";
-  const deposit = {
-    ...transaction,
-    amount: 0,
-    contract: bridge,
-    deposit: 500_000_000,
-    method: "depositETHToWithValue",
-    payload: /** @type {any} */ ({
-      call: {
-        contract: bridge,
-        fn_args: "AGXNHQAAAABaPY4bfC9Ka54NHD9ae5wtTm+KAUANAwDg////AAAAAA==",
-        fn_name: "depositETHToWithValue",
-      },
-    }),
-    to: null,
-  };
-
+  /** @param {Partial<Transaction>} [changes] */
+  const show = (changes = {}) =>
+    render(TransactionDetails, {
+      ...props,
+      data: { ...transaction, ...changes },
+      market: null,
+    }).container;
   /** @type {import("vitest").MockInstance<typeof fetch>} */
   let fetchSpy;
 
@@ -186,8 +117,8 @@ describe("Transaction Details", () => {
     vi.useRealTimers();
   });
 
-  it("should give the amount in DUSK with its worth in dollars rounded to cents, and the fee, under a cent, in DUSK alone", () => {
-    const { container } = render(TransactionDetails, props);
+  it("rounds USD to cents and omits sub-cent fee equivalents", () => {
+    const container = render(TransactionDetails, props).container;
 
     // 9,812.378912731 DUSK at $0.36835.
     expect(valueOf(container, /^amount$/i)).toBe(
@@ -196,32 +127,35 @@ describe("Transaction Details", () => {
     expect(valueOf(container, /^fee/i)).toBe("0.000290766 DUSK");
   });
 
-  it("should copy the ID and each account whole, each button saying which", async () => {
+  it("copies the exact ID and full linked accounts with accessible labels", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
-
     Object.assign(navigator, { clipboard: { writeText } });
-
-    const { container } = render(TransactionDetails, props);
+    const container = render(TransactionDetails, props).container;
+    expect(valueOf(container, /^id$/i)).toBe(transaction.txid);
     const buttons = [...container.querySelectorAll(".dusk-copy-button")];
-
-    for (const button of buttons) {
-      await fireEvent.click(button);
-    }
-
-    expect(
-      buttons.map((button, n) => [
-        button.getAttribute("aria-label"),
-        button.getAttribute("data-tooltip-text"),
-        writeText.mock.calls[n][0],
-      ]),
-    ).toStrictEqual([
-      ["Copy transaction ID", "Copy to clipboard", transaction.txid],
-      ["Copy sender's account", "Copy to clipboard", sender],
-      ["Copy receiver's account", "Copy to clipboard", receiver],
+    expect(buttons).toHaveLength(3);
+    const fields = /** @type {const} */ ([
+      [/^id$/i, "transaction ID", transaction.txid],
+      [/^from$/i, "sender's account", sender],
+      [/^to$/i, "receiver's account", receiver],
     ]);
+    for (const [i, [field, label, raw]] of fields.entries()) {
+      const row = rowOf(container, field);
+      const button = buttons[i];
+      expect(row.querySelector("button")).toBe(button);
+      expect(button).toHaveAttribute("aria-label", "Copy " + label);
+      expect(button).toHaveAttribute("data-tooltip-text", "Copy to clipboard");
+      if (i) {
+        const link = row.querySelector(".tx-list-anchor");
+        expect(link).toHaveAttribute("href", `${base}/accounts/?key=${raw}`);
+        expect(link?.textContent?.replace(/\s+/g, "")).toBe(raw);
+      }
+      writeText.mockClear();
+      await fireEvent.click(button);
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(raw);
+    }
   });
-
-  it("should give amounts in DUSK alone while there is no price, and add the dollars once it comes", async () => {
+  it("adds USD when the price arrives", async () => {
     const { container, rerender } = render(TransactionDetails, {
       ...props,
       market: null,
@@ -238,8 +172,8 @@ describe("Transaction Details", () => {
     expect(valueOf(container, /^fee/i)).toBe("0.000290766 DUSK");
   });
 
-  it("should give the gas used, then its limit, and the gas price in LUX", () => {
-    const { container } = render(TransactionDetails, props);
+  it("shows gas used, limit and price in LUX", () => {
+    const container = render(TransactionDetails, props).container;
 
     expect(valueOf(container, /^gas used$/i)).toMatch(
       new RegExp(`^${figure("290,766")}\\D+${figure("500,000,000")}$`),
@@ -247,7 +181,7 @@ describe("Transaction Details", () => {
     expect(valueOf(container, /^gas price$/i)).toBe("1 LUX");
   });
 
-  it("should mark a failed transaction failed, strike through what it would have sent, and never say it sent it", async () => {
+  it("strikes through failed transfers and deposits", async () => {
     const style = document.createElement("style");
 
     style.textContent = readCss(
@@ -255,242 +189,99 @@ describe("Transaction Details", () => {
     );
     document.head.append(style);
 
-    /**
-     * The part of the amount struck through, as moving nothing.
-     *
-     * @param {HTMLElement} container
-     */
-    const struckIn = (container) =>
-      Array.from(rowOf(container, /^amount$/i).querySelectorAll("*")).find(
-        (part) =>
-          getComputedStyle(part).textDecoration.includes("line-through"),
-      );
-
-    const completed = render(TransactionDetails, {
-      ...props,
-      market: null,
-    }).container;
-
-    expect(statusOf(completed)).toBe("Completed");
-    expect(colourOf(completed)).toStrictEqual(["completed"]);
-    expect(struckIn(completed)).toBeUndefined();
-    // What it is and the DUSK it moved lead; who with are the rows.
-    await vi.waitFor(() =>
-      expect(leadOf(completed)).toBe("Transfer of 9,812.378912731 DUSK"),
-    );
-    expect(
-      completed
-        .querySelector(".transaction-details__summary-meta")
-        ?.textContent?.replace(/\s+/g, " ")
-        .trim(),
-    ).toBe("Completed · 16 Apr 2024, 6:39:09 AM UTC");
-    cleanup();
-
-    /** @type {[any, string, string][]} */
-    const failures = [
+    // Transfers and call deposits both stay visible when they fail.
+    const cases = /** @type {const} */ ([
+      [transaction, "9,812.378912731 DUSK", "Transfer", false],
+      [transaction, "9,812.378912731 DUSK", "Transfer", true],
       [
-        { ...transaction, txerror: "Panic" },
-        "9,812.378912731 DUSK",
-        "Transfer of 9,812.378912731 DUSK",
-      ],
-      // A call's deposit doesn't reach its contract either.
-      [
-        {
-          ...transaction,
-          amount: 0,
-          contract: stake,
-          deposit: 20_000_000_000,
-          method: "stake",
-          to: null,
-          txerror: "Panic",
-        },
+        { ...call, deposit: 20_000_000_000, method: "stake" },
         "20 DUSK",
-        "Stake of 20 DUSK",
+        "Stake",
+        true,
       ],
-    ];
-
-    for (const [data, unsent, lead] of failures) {
-      const { container } = render(TransactionDetails, {
-        ...props,
-        data,
-        market: null,
-      });
-
-      expect(statusOf(container)).toBe("Failed");
-      expect(colourOf(container)).toStrictEqual(["failed"]);
-      expect(struckIn(container)?.textContent).toBe(unsent);
-      await vi.waitFor(() => expect(leadOf(container)).toBe(lead));
-      // Failed, under it: what leads never says it sent, paid or staked,
-      // and its amount is struck through as not moved.
-      expect(leadOf(container)).not.toMatch(/\b(sent|paid|staked)\b/i);
-      expect(
-        Array.from(
-          container.querySelectorAll(".transaction-details__summary-text *"),
-        ).find((part) =>
-          getComputedStyle(part).textDecoration.includes("line-through"),
-        )?.textContent,
-      ).toBe(unsent);
-      expect(
-        container
-          .querySelector(".transaction-details__summary-meta")
-          ?.textContent?.replace(/\s+/g, " ")
-          .trim(),
-      ).toBe("Failed · 16 Apr 2024, 6:39:09 AM UTC");
+    ]);
+    /** @param {Element} root */
+    const struck = (root) =>
+      [...root.querySelectorAll("*")].find((part) =>
+        getComputedStyle(part).textDecoration.includes("line-through"),
+      );
+    for (const [data, amount, action, failed] of cases) {
+      const container = show({ ...data, txerror: failed ? "Panic" : "" });
+      const status = failed ? "Failed" : "Completed";
+      expect(statusOf(container)).toBe(status);
+      expect(colourOf(container)).toStrictEqual([status.toLowerCase()]);
+      expect(struck(rowOf(container, /^amount$/i))?.textContent).toBe(
+        failed ? amount : undefined,
+      );
+      await vi.waitFor(() =>
+        expect(leadOf(container)).toBe(`${action} of ${amount}`),
+      );
+      if (failed) {
+        expect(leadOf(container)).not.toMatch(/\b(sent|paid|staked)\b/i);
+        expect(
+          struck(
+            /** @type {Element} */ (
+              container.querySelector(".tx-summary-text")
+            ),
+          )?.textContent,
+        ).toBe(amount);
+      }
+      expect(words(container.querySelector(".tx-summary-meta"))).toBe(
+        `${status} · 16 Apr 2024, 6:39:09 AM UTC`,
+      );
       cleanup();
     }
-
     style.remove();
   });
-
-  it("should give its own ID in full, and Copy the whole of it", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-
-    Object.assign(navigator, { clipboard: { writeText } });
-
-    const { container } = render(TransactionDetails, props);
-
-    expect(valueOf(container, /^id$/i)).toBe(transaction.txid);
-
-    await fireEvent.click(
-      /** @type {Element} */ (
-        rowOf(container, /^id$/i).querySelector("button")
-      ),
-    );
-
-    expect(writeText).toHaveBeenCalledExactlyOnceWith(transaction.txid);
+  it.each([
+    [stake, "withdraw", "Claim rewards"],
+    [
+      "590429da249cbb6f0a680e1d5f6ecdc885912fc836589c38bb8fd5e6ea4f722c",
+      "transfer_remote",
+      "Call to transfer_remote",
+    ],
+    ["01" + "0".repeat(62), "convert", "Call to convert"],
+  ])("shows %s.%s outside the disclosure", async (contract, method, lead) => {
+    const container = show({ ...call, contract, method });
+    expect(valueOf(container, /^method$/i)).toBe(method);
+    expect(rowOf(container, /^method$/i).closest("details")).toBeNull();
+    await vi.waitFor(() => expect(leadOf(container)).toBe(lead));
   });
-
-  it("should link the sender and the receiver to their own accounts, given in full and in their case, and Copy each whole", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-
-    Object.assign(navigator, { clipboard: { writeText } });
-
-    const { container } = render(TransactionDetails, props);
-
-    for (const [field, account] of /** @type {[RegExp, string][]} */ ([
-      [/^from$/i, sender],
-      [/^to$/i, receiver],
-    ])) {
-      const row = rowOf(container, field);
-      const link = row.querySelector(".transaction-details__list-anchor");
-
-      expect(link).toHaveAttribute("href", `${base}/accounts/?key=${account}`);
-      expect(link?.textContent?.replace(/\s+/g, "")).toBe(account);
-
-      writeText.mockClear();
-      await fireEvent.click(
-        /** @type {Element} */ (row.querySelector("button")),
-      );
-
-      expect(writeText).toHaveBeenCalledExactlyOnceWith(account);
-    }
-  });
-
-  it("should give the function a contract call ran in its own row on the main view, and none for a transfer", async () => {
-    /** @type {[string, string, string][]} */
-    const calls = [
-      [stake, "withdraw", "Claim rewards"],
-      [
-        "590429da249cbb6f0a680e1d5f6ecdc885912fc836589c38bb8fd5e6ea4f722c",
-        "transfer_remote",
-        "Call to transfer_remote",
-      ],
-    ];
-
-    for (const [contract, method, lead] of calls) {
-      const { container } = render(TransactionDetails, {
-        ...props,
-        data: {
-          ...transaction,
-          amount: 0,
-          contract,
-          deposit: 0,
-          method,
-          to: null,
-        },
-        market: null,
-      });
-
-      expect(valueOf(container, /^method$/i)).toBe(method);
-      // Not folded away under Details.
-      expect(rowOf(container, /^method$/i).closest("details")).toBeNull();
-      // What leads says what it did; the function is its row.
-      await vi.waitFor(() => expect(leadOf(container)).toBe(lead));
-      cleanup();
-    }
-
-    const transfer = render(TransactionDetails, {
-      ...props,
-      market: null,
-    }).container;
-
-    expect(rowOf(transfer, /^method$/i)).toBeUndefined();
-  });
-
-  it("should lead a call with no plain words for it with the function it called", async () => {
-    const transferContract =
-      "0100000000000000000000000000000000000000000000000000000000000000";
-    const { container } = render(TransactionDetails, {
-      ...props,
-      data: {
-        ...transaction,
-        amount: 0,
-        contract: transferContract,
-        deposit: 0,
-        method: "convert",
-        to: null,
-      },
-      market: null,
-    });
-
-    await vi.waitFor(() => expect(leadOf(container)).toBe("Call to convert"));
-    expect(valueOf(container, /^method$/i)).toBe("convert");
-  });
-
-  it("should lead a transfer to an account the network's labels name with whom it went to, and any other with what it did alone", async () => {
-    const bscBridge =
-      "24jFms4JqYdWb19jFn3CUjNUQz1AeRozYnwsHuUkLbXAj2gRBq598aLAJmqmsaPcsCNJTgTaJTaUZCXpT3s9UeWBsHTmd5hQx95JymZSUsmtwoibiB8AMp4bZjAiLMjmAH3x";
-
+  it("omits method for transfers", () =>
+    expect(rowOf(show(), /^method$/i)).toBeUndefined());
+  it("names labelled recipients in the heading", async () => {
     // On mainnet, whose labels name the BSC bridge's account.
     appStore.setNodeInfo({ ...apiNodeInfo, chain_id: 1 });
 
-    const labelled = render(TransactionDetails, {
-      ...props,
-      data: { ...transaction, to: bscBridge },
-      market: null,
-    }).container;
-
+    const labelled = show({ to: bscBridge });
     await vi.waitFor(() =>
       expect(leadOf(labelled)).toBe(
         "Transfer to BSC bridge of 9,812.378912731 DUSK",
       ),
     );
     // As the screen shows it, its spaces as they are: none joined or doubled.
-    expect(
-      labelled.querySelector(".transaction-details__summary-text")?.textContent,
-    ).toBe("Transfer to BSC bridge of 9,812.378912731 DUSK");
+    expect(labelled.querySelector(".tx-summary-text")?.textContent).toBe(
+      "Transfer to BSC bridge of 9,812.378912731 DUSK",
+    );
     // The receiver's row still gives the account in full.
     expect(valueOf(labelled, /^to$/i)).toBe(`BSC bridge ${bscBridge}`);
     cleanup();
 
-    const plain = render(TransactionDetails, {
-      ...props,
-      market: null,
-    }).container;
+    const plain = show();
 
     await vi.waitFor(() =>
       expect(leadOf(plain)).toBe("Transfer of 9,812.378912731 DUSK"),
     );
   });
 
-  it("should give the sender's and the receiver's primary names, each linked to its own account", async () => {
+  it("links each primary name to its account", async () => {
     vi.mocked(getPrimaryName).mockImplementation(async (address) => {
       const name = address === sender ? "alice.dusk" : "bob.dusk";
 
       return { name, url: `https://dusk.domains/name/${name}` };
     });
 
-    const { container } = render(TransactionDetails, props);
+    const container = render(TransactionDetails, props).container;
 
     await vi.waitFor(() => {
       for (const [
@@ -518,24 +309,20 @@ describe("Transaction Details", () => {
     });
   });
 
-  it("should show a shielded transfer's sender, receiver and amount as shielded", () => {
-    const { container } = render(TransactionDetails, {
-      ...props,
-      data: {
-        ...transaction,
-        amount: undefined,
-        from: undefined,
-        to: undefined,
-        txtype: "Phoenix",
-      },
-    });
-
+  const shielded = {
+    amount: undefined,
+    from: undefined,
+    to: undefined,
+    txtype: "Phoenix",
+  };
+  it("hides both parties and the shielded amount", () => {
+    const container = show(shielded);
     for (const field of [/^from$/i, /^to$/i, /^amount$/i]) {
       expect(valueOf(container, field)).toBe("Shielded");
     }
-    expect(
-      container.querySelector(".transaction-details__visibility-label"),
-    ).toHaveTextContent(/^Shielded$/);
+    expect(container.querySelector(".tx-visibility-label")).toHaveTextContent(
+      /^Shielded$/,
+    );
 
     // Its sender, receiver and amount said hidden, nothing said public.
     const said = saidOf(explanationOf(container));
@@ -546,14 +333,11 @@ describe("Transaction Details", () => {
     expect(said.public).toBe("");
   });
 
-  it("should never hide what is public: a public transfer, or the DUSK a shielded call sends to its contract", () => {
-    const publicTransfer = render(TransactionDetails, {
-      ...props,
-      market: null,
-    }).container;
+  it("keeps public transfers and contract deposits visible", () => {
+    const publicTransfer = show();
 
     expect(
-      publicTransfer.querySelector(".transaction-details__visibility-label"),
+      publicTransfer.querySelector(".tx-visibility-label"),
     ).toHaveTextContent(/^Public$/);
     expect(saidOf(explanationOf(publicTransfer))).toStrictEqual({
       hidden: "",
@@ -565,21 +349,12 @@ describe("Transaction Details", () => {
     cleanup();
 
     // A shielded stake: who sent it is hidden, the DUSK it stakes isn't.
-    const { container } = render(TransactionDetails, {
-      ...props,
-      data: {
-        ...transaction,
-        amount: undefined,
-        contract: stake,
-        deposit: 1_000_000_000_000,
-        from: undefined,
-        method: "stake",
-        to: undefined,
-        txtype: "Phoenix",
-      },
-      market: null,
+    const container = show({
+      ...shielded,
+      contract: stake,
+      deposit: 1_000_000_000_000,
+      method: "stake",
     });
-
     expect(valueOf(container, /^from$/i)).toBe("Shielded");
     expect(valueOf(container, /^amount$/i)).toBe("1,000 DUSK");
 
@@ -591,14 +366,10 @@ describe("Transaction Details", () => {
     expect(said.public).toMatch(/DUSK/);
   });
 
-  it("should give the DuskEVM address a deposit pays, on DuskEVM, linked on DuskEVM's explorer", async () => {
+  it("links a deposit recipient on DuskEVM", async () => {
     appStore.setNodeInfo(apiNodeInfo);
 
-    const { container } = render(TransactionDetails, {
-      ...props,
-      data: deposit,
-      market: null,
-    });
+    const container = show(deposit);
 
     await vi.waitFor(() =>
       expect(valueOf(container, /^to$/i)).toMatch(
@@ -606,9 +377,7 @@ describe("Transaction Details", () => {
       ),
     );
     expect(
-      rowOf(container, /^to$/i).querySelector(
-        ".transaction-details__evm-address",
-      ),
+      rowOf(container, /^to$/i).querySelector(".tx-evm-address"),
     ).toHaveAttribute(
       "href",
       `https://explorer.testnet.evm.dusk.network/address/${recipient}`,
@@ -624,37 +393,16 @@ describe("Transaction Details", () => {
     await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
   });
 
-  it("should link the DuskEVM transaction that paid a deposit, asking DuskEVM's explorer once", async () => {
-    const arrival =
-      "0x029e2c6ebfe60452800c97eaa2ac36f40039812679c9cee414ea6a8b1877d61b";
-
-    // The L2 bridge paid the deposit's amount 36 seconds after its block.
-    fetchSpy.mockImplementation(async () =>
-      Response.json({
-        items: [
-          {
-            from: { hash: "0x4200000000000000000000000000000000000010" },
-            success: true,
-            timestamp: "2024-04-16T06:39:45.000000Z",
-            transaction_hash: arrival,
-            value: "500000000000000000",
-          },
-        ],
-        next_page_params: null,
-      }),
-    );
+  it("looks up and links the L2 payment once", async () => {
+    fetchSpy.mockImplementation(async () => payment());
     appStore.setNodeInfo(apiNodeInfo);
 
-    const { container } = render(TransactionDetails, {
-      ...props,
-      data: deposit,
-      market: null,
-    });
+    const container = show(deposit);
 
     await vi.waitFor(() =>
       expect(
         rowOf(container, /duskevm transaction/i)?.querySelector(
-          ".transaction-details__evm-address",
+          ".tx-evm-address",
         ),
       ).toHaveAttribute(
         "href",
@@ -675,7 +423,7 @@ describe("Transaction Details", () => {
     ]);
   });
 
-  it("should ask DuskEVM's explorer about a deposit that went through, and nothing for one that failed or any other transaction", async () => {
+  it("checks arrival only for successful deposits", async () => {
     appStore.setNodeInfo(apiNodeInfo);
 
     // The one that went through last: the others' lookups, had they any,
@@ -693,37 +441,22 @@ describe("Transaction Details", () => {
     expect(fetchSpy).toHaveBeenCalledOnce();
   });
 
-  it("should give what each call to the stake contract did, and the DUSK a stake sends as its amount", async () => {
-    const call = {
-      ...transaction,
-      amount: 0,
-      contract: stake,
-      deposit: 0,
-      to: null,
-    };
-    /** @type {[any, string, string][]} */
-    const cases = [
-      [
-        { ...call, deposit: 442_409_461_511, method: "stake" },
-        "Stake of 442.409461511 DUSK",
-        "442.409461511 DUSK",
-      ],
-      [{ ...call, method: "unstake" }, "Unstake", "0 DUSK"],
-      [{ ...call, method: "withdraw" }, "Claim rewards", "0 DUSK"],
-    ];
-
-    for (const [data, type, amount] of cases) {
-      const { container } = render(TransactionDetails, {
-        ...props,
-        data,
-        market: null,
-      });
-
-      // What it did leads the page, in its type's words.
+  it.each([
+    [
+      "stake",
+      442_409_461_511,
+      "Stake of 442.409461511 DUSK",
+      "442.409461511 DUSK",
+    ],
+    ["unstake", 0, "Unstake", "0 DUSK"],
+    ["withdraw", 0, "Claim rewards", "0 DUSK"],
+  ])(
+    "leads with the staking action for %s",
+    async (method, deposit, type, amount) => {
+      const container = show({ ...call, method, deposit });
       await vi.waitFor(() => expect(leadOf(container)).toBe(type));
       expect(valueOf(container, /^amount$/i)).toBe(amount);
       expect(valueOf(container, /^contract$/i)).toBe(`Stake contract ${stake}`);
-      cleanup();
-    }
-  });
+    },
+  );
 });

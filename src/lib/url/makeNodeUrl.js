@@ -9,44 +9,15 @@ function makeNodeUrl(path = "") {
     throw new Error("A path must start with a '/'.");
   }
 
-  const subDomains = window.location.hostname.split(".");
-  const hostedNodeDomain = subDomains.slice(-2).join(".");
-  const nodeBaseUrl = import.meta.env.VITE_NODE_URL || "";
-  const nodeBasePath = import.meta.env.VITE_RUSK_PATH || "";
-
-  /**
-   * @param {string} base
-   * @returns {URL}
-   */
-  const buildHostedNodeUrl = (base) =>
-    new URL(
-      `${window.location.protocol}${base}${hostedNodeDomain}${nodeBasePath}${path}`,
-    );
-
-  let nodeUrl;
-
-  switch (`${subDomains[0]}.${subDomains[1]}.${subDomains[2]}`) {
-    case "explorer.dusk.network": // mainnet
-    case "apps.dusk.network":
-      nodeUrl = buildHostedNodeUrl("nodes.");
-      break;
-    case "explorer.devnet.dusk":
-    case "apps.devnet.dusk":
-      nodeUrl = buildHostedNodeUrl("devnet.nodes.");
-      break;
-    case "explorer.testnet.dusk":
-    case "apps.testnet.dusk":
-      nodeUrl = buildHostedNodeUrl("testnet.nodes.");
-      break;
-    default:
-      nodeUrl = new URL(
-        `${nodeBaseUrl}${nodeBasePath}${path}`,
-        import.meta.url,
-      );
-      break;
-  }
-
-  return nodeUrl;
+  const { hostname, protocol } = window.location;
+  const hosted =
+    /^(?:explorer|apps)\.(?:(devnet|testnet)\.)?dusk\.network$/.exec(hostname);
+  const base = hosted
+    ? `${protocol}//${hosted[1] ? hosted[1] + "." : ""}nodes.dusk.network`
+    : (import.meta.env.VITE_NODE_URL || "").replace(/\/$/, "");
+  return new URL(
+    base + (import.meta.env.VITE_RUSK_PATH || "") + path,
+    window.location.origin,
+  );
 }
-
 export default makeNodeUrl;

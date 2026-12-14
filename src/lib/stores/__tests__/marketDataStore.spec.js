@@ -1,12 +1,4 @@
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
 
 import { rejectAfter, resolveAfter } from "@duskit/promise";
@@ -55,431 +47,177 @@ async function importStore(nodeInfo = { chain_id: 1 }) {
   return (await import("../marketDataStore")).default;
 }
 
-describe("marketDataStore", async () => {
-  const storeKey = "market-data";
-  const { marketDataFetchInterval } = get(appStore);
-  /** @type {any} Not market data: only what the store passes on. */
-  const fakeMarketDataB = { data: "B" };
+const interval = get(appStore).marketDataFetchInterval;
+const empty = { data: null, error: null, isLoading: false, lastUpdate: null };
+const advance = vi.advanceTimersByTimeAsync;
+const read = vi.mocked(duskAPI.getMarketData);
+const key = "market-data";
+const error = new Error("offline");
+/** @param {number} age */
+function cache(age) {
+  const entry = { data: "C", lastUpdate: new Date(Date.now() - age) };
+  localStorage.setItem(key, JSON.stringify(entry));
+  return entry;
+}
 
-  /** @type {MarketDataStore} */
-  let marketDataStore;
-
+beforeEach(() => {
   vi.useFakeTimers();
+  vi.resetModules();
+  vi.clearAllTimers();
+  read.mockClear();
+  localStorage.clear();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+afterAll(() => {
+  vi.doUnmock("#lib/services/index.js");
+  vi.doUnmock("svelte/store");
+});
 
-  beforeEach(async () => {
-    vi.resetModules();
-    vi.clearAllTimers();
-    vi.mocked(duskAPI.getMarketData).mockClear();
-
-    localStorage.clear();
-
-    marketDataStore = await importStore();
-  });
-
-  afterAll(() => {
-    vi.doUnmock("#lib/services/index.js");
-    vi.doUnmock("svelte/store");
-    vi.useRealTimers();
-  });
-
-  it("should start polling for market data and update the `lastUpdate` property when data changes", async () => {
-    /**
-     * This is the result for the second call as the first one
-     * starts with the import and isn't resolved yet
-     */
-    vi.mocked(duskAPI.getMarketData).mockImplementationOnce(() =>
-      resolveAfter(settleTime, fakeMarketDataB),
+it.each([true, false])(
+  "polls until an error and persists new data (second succeeds: %s)",
+  async (success) => {
+    const store = await importStore();
+    const next = /** @type {any} */ ({ data: "B" });
+    read.mockImplementationOnce(() =>
+      success ? resolveAfter(settleTime, next) : rejectAfter(settleTime, error),
     );
-
-    expect(duskAPI.getMarketData).toHaveBeenCalledTimes(1);
-    expect(get(marketDataStore)).toStrictEqual({
-      data: null,
-      error: null,
-      isLoading: true,
-      lastUpdate: null,
-    });
-
-    await vi.advanceTimersByTimeAsync(settleTime);
-
-    const storeA = {
-      data: fakeMarketDataA,
-      error: null,
-      isLoading: false,
-      lastUpdate: new Date(),
-    };
-
-    expect(get(marketDataStore)).toStrictEqual(storeA);
-
-    await vi.advanceTimersByTimeAsync(marketDataFetchInterval);
-
-    expect(duskAPI.getMarketData).toHaveBeenCalledTimes(2);
-    expect(get(marketDataStore)).toStrictEqual({
-      ...storeA,
-      isLoading: true,
-    });
-
-    await vi.advanceTimersByTimeAsync(settleTime);
-
-    expect(get(marketDataStore)).toStrictEqual({
-      data: fakeMarketDataB,
-      error: null,
-      isLoading: false,
-      lastUpdate: new Date(),
-    });
-
-    await vi.advanceTimersByTimeAsync(marketDataFetchInterval + settleTime);
-
-    expect(duskAPI.getMarketData).toHaveBeenCalledTimes(3);
-    expect(get(marketDataStore)).toStrictEqual({
-      ...storeA,
-      lastUpdate: new Date(),
-    });
-  });
-
-  it("should not reset its data and stop the polling after an error, without resetting it as well", async () => {
-    const error = new Error("Some error message");
-
-    /**
-     * These are the results for the second and third call
-     * as the first one starts with the import and isn't resolved yet
-     */
-    vi.mocked(duskAPI.getMarketData)
-      .mockImplementationOnce(() => rejectAfter(settleTime, error))
-      .mockImplementationOnce(() => resolveAfter(settleTime, fakeMarketDataB));
-
-    expect(duskAPI.getMarketData).toHaveBeenCalledTimes(1);
-
-    await vi.advanceTimersByTimeAsync(settleTime);
-
-    const storeA = {
-      data: fakeMarketDataA,
-      error: null,
-      isLoading: false,
-      lastUpdate: new Date(),
-    };
-
-    expect(get(marketDataStore)).toStrictEqual(storeA);
-
-    await vi.advanceTimersByTimeAsync(marketDataFetchInterval);
-
-    expect(duskAPI.getMarketData).toHaveBeenCalledTimes(2);
-    expect(get(marketDataStore)).toStrictEqual({
-      ...storeA,
-      isLoading: true,
-    });
-
-    await vi.advanceTimersByTimeAsync(settleTime);
-
-    expect(get(marketDataStore)).toStrictEqual({
-      ...storeA,
-      error,
-      isLoading: false,
-    });
-
-    await vi.advanceTimersByTimeAsync(marketDataFetchInterval * 10);
-
-    expect(duskAPI.getMarketData).toHaveBeenCalledTimes(2);
-  });
-
-  describe("Off mainnet", () => {
-    const noMarketData = {
-      data: null,
-      error: null,
-      isLoading: false,
-      lastUpdate: null,
-    };
-
-    beforeEach(() => {
-      vi.resetModules();
-      vi.clearAllTimers();
-      vi.mocked(duskAPI.getMarketData).mockClear();
-    });
-
-    it("should ask for no market data and give none on a test network, even with data stored", async () => {
-      localStorage.setItem(
-        storeKey,
-        JSON.stringify({ data: "C", lastUpdate: new Date(Date.now()) }),
-      );
-
-      marketDataStore = await importStore({ chain_id: 2 });
-
-      await vi.advanceTimersByTimeAsync(marketDataFetchInterval * 3);
-
-      expect(duskAPI.getMarketData).not.toHaveBeenCalled();
-      expect(get(marketDataStore)).toStrictEqual(noMarketData);
-    });
-
-    it("should wait for the node to say it is on mainnet before asking", async () => {
-      marketDataStore = await importStore({});
-
-      await vi.advanceTimersByTimeAsync(marketDataFetchInterval);
-
-      expect(duskAPI.getMarketData).not.toHaveBeenCalled();
-      expect(get(marketDataStore)).toStrictEqual(noMarketData);
-
-      await importStore();
-
-      expect(duskAPI.getMarketData).toHaveBeenCalledTimes(1);
-
-      await vi.advanceTimersByTimeAsync(settleTime);
-
-      expect(get(marketDataStore)).toStrictEqual({
-        data: fakeMarketDataA,
-        error: null,
-        isLoading: false,
+    expect(read).toHaveBeenCalledOnce();
+    expect(get(store)).toStrictEqual({ ...empty, isLoading: true });
+    await advance(settleTime);
+    const saved = { data: fakeMarketDataA, lastUpdate: new Date() };
+    const first = { ...empty, ...saved };
+    expect(get(store)).toStrictEqual(first);
+    expect(localStorage.getItem(key)).toBe(JSON.stringify(saved));
+    await advance(interval);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(get(store)).toStrictEqual({ ...first, isLoading: true });
+    await advance(settleTime);
+    if (success) {
+      expect(get(store)).toStrictEqual({
+        ...empty,
+        data: next,
         lastUpdate: new Date(),
       });
-    });
+      await advance(interval + settleTime);
+      expect(read).toHaveBeenCalledTimes(3);
+      expect(get(store)).toStrictEqual({ ...first, lastUpdate: new Date() });
+    } else {
+      expect(get(store)).toStrictEqual({ ...first, error });
+      await advance(interval * 10);
+      expect(read).toHaveBeenCalledTimes(2);
+    }
+  },
+);
+
+it("hides cached data and skips polling off mainnet", async () => {
+  cache(0);
+  const store = await importStore({ chain_id: 2 });
+  await advance(3 * interval);
+  expect(read).not.toHaveBeenCalled();
+  expect(get(store)).toStrictEqual(empty);
+});
+it("waits for the node to identify mainnet", async () => {
+  const store = await importStore({});
+  await advance(interval);
+  expect(read).not.toHaveBeenCalled();
+  expect(get(store)).toStrictEqual(empty);
+  await importStore();
+  expect(read).toHaveBeenCalledOnce();
+  await advance(settleTime);
+  expect(get(store)).toStrictEqual({
+    ...empty,
+    data: fakeMarketDataA,
+    lastUpdate: new Date(),
   });
+});
 
-  describe("Stale data checks", () => {
-    const startingStore = {
-      data: null,
-      error: null,
-      isLoading: false,
-      lastUpdate: null,
-    };
-    const storeWithData = {
-      ...startingStore,
-      data: fakeMarketDataA,
-      lastUpdate: new Date(),
-    };
+it("checks age only for a settled read, and treats errors with saved data as stale", async () => {
+  const store = await importStore();
+  const fresh = { ...empty, data: fakeMarketDataA, lastUpdate: new Date() };
+  const old = { ...fresh, lastUpdate: new Date(Date.now() - interval - 1) };
+  const failed = { ...fresh, error };
+  for (const [snapshot, stale] of [
+    [empty, false],
+    [{ ...empty, isLoading: true }, false],
+    [{ ...fresh, isLoading: true }, false],
+    [{ ...old, isLoading: true }, false],
+    [failed, true],
+    [{ ...failed, isLoading: true }, true],
+    [{ ...failed, lastUpdate: null }, false],
+    [fresh, false],
+    [old, true],
+    [{ ...fresh, lastUpdate: new Date(Date.now() - interval) }, false],
+  ]) {
+    vi.mocked(get).mockReturnValueOnce(snapshot);
+    expect(store.isDataStale()).toBe(stale);
+  }
+});
 
-    it("should not consider data as stale if there's no data", () => {
-      vi.mocked(get).mockReturnValueOnce(startingStore);
+it.each([0, interval / 2, interval + 1])(
+  "uses cached data aged %i ms and waits only until due",
+  async (age) => {
+    const saved = cache(age);
+    const store = await importStore();
+    if (age < interval) {
+      expect(get(store)).toStrictEqual({ ...empty, ...saved });
+      expect(read).not.toHaveBeenCalled();
+      await advance(interval - age - 1);
+      expect(read).not.toHaveBeenCalled();
+      await advance(1);
+    }
+    expect(read).toHaveBeenCalledOnce();
+    await advance(settleTime + interval);
+    expect(read).toHaveBeenCalledTimes(2);
+  },
+);
 
-      expect(marketDataStore.isDataStale()).toBe(false);
+it("logs a corrupt cache and starts normally", async () => {
+  localStorage.setItem(key, "{");
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const store = await importStore();
+  expect(log).toHaveBeenCalledOnce();
+  expect(get(store)).toStrictEqual({ ...empty, isLoading: true });
+});
+
+it("never saves a failed read", async () => {
+  read.mockImplementationOnce(() => rejectAfter(settleTime, error));
+  const store = await importStore();
+  await advance(settleTime);
+  expect(get(store)).toStrictEqual({ ...empty, error });
+  expect(localStorage.getItem(key)).toBeNull();
+});
+
+it("logs failed writes and continues polling", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const write = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(() => {
+      throw error;
     });
-
-    it("should not consider data as stale if the store is loading and there is no error, even if the last update exceeds the fetch interval", () => {
-      vi.mocked(get)
-        .mockReturnValueOnce({ ...startingStore, isLoading: true })
-        .mockReturnValueOnce({ ...storeWithData, isLoading: true })
-        .mockReturnValueOnce({
-          ...storeWithData,
-          isLoading: true,
-          lastUpdate: new Date(Date.now() - marketDataFetchInterval - 1),
-        });
-
-      expect(marketDataStore.isDataStale()).toBe(false);
-      expect(marketDataStore.isDataStale()).toBe(false);
-      expect(marketDataStore.isDataStale()).toBe(false);
-    });
-
-    it("should consider data as stale if there's an error and data, even if the store is loading", () => {
-      const storeWithError = {
-        ...storeWithData,
-        error: new Error("some error"),
-      };
-
-      vi.mocked(get)
-        .mockReturnValueOnce(storeWithError)
-        .mockReturnValueOnce({ ...storeWithError, isLoading: true })
-        .mockReturnValueOnce({ ...storeWithError, lastUpdate: null })
-        .mockReturnValueOnce({ ...storeWithError, error: null });
-
-      expect(marketDataStore.isDataStale()).toBe(true);
-      expect(marketDataStore.isDataStale()).toBe(true);
-      expect(marketDataStore.isDataStale()).toBe(false);
-      expect(marketDataStore.isDataStale()).toBe(false);
-    });
-
-    it("should consider data as stale if the last update exceeds the fetch interval", () => {
-      vi.mocked(get)
-        .mockReturnValueOnce({
-          ...storeWithData,
-          lastUpdate: new Date(Date.now() - marketDataFetchInterval - 1),
-        })
-        .mockReturnValueOnce({
-          ...storeWithData,
-          lastUpdate: new Date(Date.now() - marketDataFetchInterval),
-        });
-
-      expect(marketDataStore.isDataStale()).toBe(true);
-      expect(marketDataStore.isDataStale()).toBe(false);
-    });
+  const store = await importStore();
+  await advance(settleTime);
+  get(store); // The derived store persists when a subscriber reads it.
+  expect(write).toHaveBeenCalledOnce();
+  expect(localStorage.getItem(key)).toBeNull();
+  expect(get(store)).toStrictEqual({
+    ...empty,
+    data: fakeMarketDataA,
+    lastUpdate: new Date(),
   });
+  expect(log).toHaveBeenCalledOnce();
+  await advance(interval);
+  expect(read).toHaveBeenCalledTimes(2);
+});
 
-  describe("Handling local storage", () => {
-    const consoleErrorSpy = vi.spyOn(console, "error");
-
-    beforeEach(() => {
-      vi.resetModules();
-      vi.clearAllTimers();
-      vi.mocked(duskAPI.getMarketData).mockClear();
-    });
-
-    afterEach(() => {
-      consoleErrorSpy.mockReset();
-    });
-
-    afterAll(() => {
-      consoleErrorSpy.mockRestore();
-    });
-
-    it("should use data in local storage to initialize the store if present", async () => {
-      const storedData = {
-        data: "C",
-        lastUpdate: new Date(Date.now()),
-      };
-
-      localStorage.setItem(storeKey, JSON.stringify(storedData));
-
-      marketDataStore = await importStore();
-
-      expect(get(marketDataStore)).toStrictEqual({
-        error: null,
-        isLoading: false,
-        ...storedData,
-      });
-    });
-
-    it("should ignore errors while retrieving local storage data and initialize the store as usual, after logging them in the console", async () => {
-      const FakeMarketDataInfo = () => {};
-
-      FakeMarketDataInfo.parse = () => {
-        throw new Error("some error");
-      };
-
-      vi.doMock("#lib/market-data/index.js", async (importOriginal) => ({
-        .../** @type {typeof import("#lib/market-data/index.js")} */ (
-          await importOriginal()
-        ),
-        MarketDataInfo: FakeMarketDataInfo,
-      }));
-      localStorage.setItem(storeKey, "{}");
-
-      // we don't want to see our fake error in the console
-      consoleErrorSpy.mockImplementationOnce(() => {});
-
-      marketDataStore = await importStore();
-
-      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
-      expect(get(marketDataStore)).toStrictEqual({
-        data: null,
-        error: null,
-        isLoading: true,
-        lastUpdate: null,
-      });
-
-      vi.doUnmock("#lib/market-data/index.js");
-    });
-
-    it("should start the polling as usual if there's data stored, but it's stale", async () => {
-      localStorage.setItem(
-        storeKey,
-        JSON.stringify({
-          data: "D",
-          lastUpdate: new Date(Date.now() - marketDataFetchInterval - 1),
-        }),
-      );
-
-      marketDataStore = await importStore();
-
-      expect(duskAPI.getMarketData).toHaveBeenCalledTimes(1);
-
-      await vi.advanceTimersByTimeAsync(settleTime + marketDataFetchInterval);
-
-      expect(duskAPI.getMarketData).toHaveBeenCalledTimes(2);
-    });
-
-    it("should delay the polling if there's data stored and it's not stale", async () => {
-      const offset = Math.floor(marketDataFetchInterval / 2);
-      const expectedDelay = marketDataFetchInterval - offset;
-
-      localStorage.setItem(
-        storeKey,
-        JSON.stringify({
-          data: "D",
-          lastUpdate: new Date(Date.now() - marketDataFetchInterval + offset),
-        }),
-      );
-
-      marketDataStore = await importStore();
-
-      expect(duskAPI.getMarketData).not.toHaveBeenCalled();
-
-      await vi.advanceTimersByTimeAsync(expectedDelay - 1);
-
-      expect(duskAPI.getMarketData).not.toHaveBeenCalled();
-
-      await vi.advanceTimersByTimeAsync(1);
-
-      expect(duskAPI.getMarketData).toHaveBeenCalledTimes(1);
-
-      await vi.advanceTimersByTimeAsync(marketDataFetchInterval + settleTime);
-
-      expect(duskAPI.getMarketData).toHaveBeenCalledTimes(2);
-    });
-
-    it("should save the received data in local storage if the request has new data", async () => {
-      marketDataStore = await importStore();
-
-      await vi.advanceTimersByTimeAsync(settleTime);
-
-      const expectedStorage = {
-        data: fakeMarketDataA,
-        lastUpdate: new Date(),
-      };
-      const expectedStore = {
-        ...expectedStorage,
-        error: null,
-        isLoading: false,
-      };
-
-      expect(duskAPI.getMarketData).toHaveBeenCalledTimes(1);
-      expect(get(marketDataStore)).toStrictEqual(expectedStore);
-      expect(localStorage.getItem(storeKey)).toStrictEqual(
-        JSON.stringify(expectedStorage),
-      );
-    });
-
-    it("should leave the local storage as it is if the market data request ends with an error", async () => {
-      const error = new Error("some error");
-
-      vi.mocked(duskAPI.getMarketData).mockImplementationOnce(() =>
-        rejectAfter(settleTime, error),
-      );
-
-      marketDataStore = await importStore();
-
-      await vi.advanceTimersByTimeAsync(settleTime);
-
-      expect(get(marketDataStore)).toStrictEqual({
-        data: null,
-        error,
-        isLoading: false,
-        lastUpdate: null,
-      });
-
-      expect(localStorage.getItem(storeKey)).toBeNull();
-    });
-
-    it("should ignore errors while writing to the storage and continue polling as usual", async () => {
-      const setDataSpy = vi
-        .spyOn(Storage.prototype, "setItem")
-        .mockImplementation(() => {
-          throw new Error("some error");
-        });
-
-      // we don't want to see our fake error in the console
-      consoleErrorSpy.mockImplementationOnce(() => {});
-
-      marketDataStore = await importStore();
-
-      await vi.advanceTimersByTimeAsync(settleTime);
-
-      expect(setDataSpy).not.toHaveBeenCalled();
-      expect(get(marketDataStore)).toStrictEqual({
-        data: fakeMarketDataA,
-        error: null,
-        isLoading: false,
-        lastUpdate: new Date(),
-      });
-
-      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
-
-      setDataSpy.mockRestore();
-    });
-  });
+it("round-trips the saved price and timestamp through a fresh store", async () => {
+  const store = await importStore();
+  await advance(settleTime);
+  const saved = { data: fakeMarketDataA, lastUpdate: new Date() };
+  expect(get(store)).toStrictEqual({ ...empty, ...saved });
+  expect(localStorage.getItem(key)).toBe(JSON.stringify(saved));
+  vi.resetModules();
+  expect(get(await importStore())).toStrictEqual({ ...empty, ...saved });
 });

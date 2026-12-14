@@ -77,6 +77,6 @@ type Transaction = {
   txerror: string;
   txid: string;
   txtype: string;
-  payload: string;
+  payload: { call?: { fn_args?: unknown } | null };
   nonce: NodeInteger | undefined;
 };

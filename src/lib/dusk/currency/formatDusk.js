@@ -22,34 +22,11 @@ function toLux(value) {
   }
 }
 
-/**
- * @param {bigint | number | string | null | undefined} value LUX
- * @param {"down" | "nearest"} round
- */
-const short = (value, round) =>
-  format(toLux(value), { locale: "en", round }).text;
+/** @param {Parameters<typeof format>[1]} options */
+const display =
+  (options) => /** @param {Parameters<typeof toLux>[0]} value */ (value) =>
+    format(toLux(value), { locale: "en", ...options }).text;
 
-/**
- * An amount exactly: every decimal it has, thousands grouped.
- *
- * @param {bigint | number | string | null | undefined} value LUX
- * @returns {string}
- */
-export const formatDuskExact = (value) =>
-  format(toLux(value), { locale: "en", mode: "exact" }).text;
-
-/**
- * An amount in a list or a summary, cut: never more than there is.
- *
- * @param {bigint | number | string | null | undefined} value LUX
- * @returns {string}
- */
-export const formatDusk = (value) => short(value, "down");
-
-/**
- * A fee paid, in a list: rounded to the nearest, as the wallets show it.
- *
- * @param {bigint | number | string | null | undefined} value LUX
- * @returns {string}
- */
-export const formatFee = (value) => short(value, "nearest");
+export const formatDuskExact = display({ mode: "exact" });
+export const formatDusk = display({ round: "down" });
+export const formatFee = display({ round: "nearest" });

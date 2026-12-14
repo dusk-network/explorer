@@ -11,8 +11,7 @@
 import apiMarketData from "./api-market-data.json";
 import apiNodeInfo from "./api-node-info.json";
 import apiNodeLocations from "./api-node-locations.json";
-import gqlTransactions from "./gql-transactions.json";
-import hostProvisioners from "./host-provisioners.json";
+import { gqlTransactions, hostProvisioners } from "./index.js";
 
 /**
  * @typedef {{

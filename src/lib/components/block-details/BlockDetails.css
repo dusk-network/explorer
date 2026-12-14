@@ -1,34 +1,34 @@
 /* What is the block page's own; the rest is the detail pages' look. */
-.block-details__nav {
+.block-nav {
   display: flex;
   gap: 0.5rem;
   flex: 0 0 auto;
 }
 
-.block-details__nav .dusk-anchor-button.dusk-icon-button {
+.block-nav .dusk-anchor-button.dusk-icon-button {
   width: 2.375rem;
   height: 2.375rem;
   min-block-size: 0;
   padding: 0;
 }
 
-.block-details__nav .dusk-anchor-button .dusk-icon {
+.block-nav .dusk-anchor-button .dusk-icon {
   width: 1.125rem;
   height: 1.125rem;
 }
 
-.block-details__nav .dusk-anchor-button[aria-disabled="true"] {
+.block-nav .dusk-anchor-button[aria-disabled="true"] {
   background-color: var(--calm-s1);
   color: var(--calm-subtle);
   opacity: 0.4;
 }
 
-.block-details__gas-used.dusk-progress-bar {
+.block-gas-used.dusk-progress-bar {
   width: 5rem;
   height: 0.25rem;
   border-radius: 999px;
 }
 
-.block-details__gas-used .dusk-progress-bar__filler {
+.block-gas-used .dusk-progress-bar__filler {
   border-radius: inherit;
 }

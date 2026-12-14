@@ -15,13 +15,13 @@
   onMount(() => pollingDataStore.start());
   onDestroy(pollingDataStore.stop);
 
-  $: ({ data, error, isLoading } = $pollingDataStore);
-  $: ({ hasTouchSupport, isSmallScreen } = $appStore);
+  const { data, error, isLoading } = $derived($pollingDataStore);
+  const { hasTouchSupport, isSmallScreen } = $derived($appStore);
 </script>
 
 <section>
   <ProvisionersCard
-    on:retry={() => pollingDataStore.start()}
+    retry={() => pollingDataStore.start()}
     provisioners={data}
     {error}
     loading={isLoading}

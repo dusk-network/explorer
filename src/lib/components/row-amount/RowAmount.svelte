@@ -1,22 +1,13 @@
-<svelte:options immutable={true} />
-
 <script>
   import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
-
-  /** @type {NodeInteger} */
-  export let lux;
-
-  /** Whether nothing moved, or an amount a failure would have sent didn't. */
-  export let muted = false;
-
-  /** The way it went: "+", "−" or nothing. */
-  export let sign = "";
-
-  /** Whether it says "DUSK", where no column header does. */
-  export let unit = false;
-
-  /** Whether it is struck through: a failure would have sent it. */
-  export let unsent = false;
+  /** @type {{lux:NodeInteger, muted?:boolean, sign?:string, unit?:boolean, unsent?:boolean}} */
+  let {
+    lux,
+    muted = false,
+    sign = "",
+    unit = false,
+    unsent = false,
+  } = $props();
 </script>
 
 <!-- An amount in a list's row, in full on hover. -->

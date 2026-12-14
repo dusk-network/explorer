@@ -1,9 +1,7 @@
-<svelte:options immutable={true} />
-
 <script>
   import { networks } from "@dusk-network/networks";
 
-  import { AppAnchor, AppImage } from "#lib/components/index.js";
+  import { addBasePath } from "#lib/navigation/index.js";
   import { Anchor } from "@duskit/components";
   import { networkOf } from "#lib/network/index.js";
   import { appStore } from "#lib/stores/index.js";
@@ -14,16 +12,20 @@
   // The build's commit: its build info is the commit, then the build's date.
   const [commit] = import.meta.env.APP_BUILD_INFO.split(" ");
 
-  $: ({ darkMode, nodeInfo } = $appStore);
-  $: network = networkOf(nodeInfo.chain_id);
+  const { darkMode, nodeInfo } = $derived($appStore);
+  const network = $derived(networkOf(nodeInfo.chain_id));
 
   // The explorers of the other networks, and the terms of who runs this one.
-  $: otherExplorers = Object.values(networks).flatMap(({ apps, label }) =>
-    apps.explorer && apps.explorer !== network?.apps.explorer
-      ? [{ label, url: apps.explorer }]
-      : [],
+  const otherExplorers = $derived(
+    Object.values(networks).flatMap(({ apps, label }) =>
+      apps.explorer && apps.explorer !== network?.apps.explorer
+        ? [{ label, url: apps.explorer }]
+        : [],
+    ),
   );
-  $: ({ privacyUrl, termsUrl } = (network ?? networks.mainnet).operator);
+  const { privacyUrl, termsUrl } = $derived(
+    (network ?? networks.mainnet).operator,
+  );
 </script>
 
 <div class="footer">
@@ -42,13 +44,13 @@
     <Anchor href={termsUrl} className="footer__link">Terms</Anchor>
   </div>
 
-  <AppAnchor href="https://dusk.network" className="footer__logo">
+  <Anchor href="https://dusk.network" className="footer__logo">
     <picture>
-      <AppImage
-        src={darkMode ? "/dusk_logo_light.svg" : "/dusk_logo.svg"}
+      <img
+        src={addBasePath(darkMode ? "/dusk_logo_light.svg" : "/dusk_logo.svg")}
         alt="Dusk Logo"
         sizes="72px"
       />
     </picture>
-  </AppAnchor>
+  </Anchor>
 </div>

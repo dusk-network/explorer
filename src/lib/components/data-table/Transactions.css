@@ -1,0 +1,135 @@
+/*
+ * A row of the web wallet's History on a phone: the icon, who and what on
+ * the left, the amount and the time on the right. When the row is too
+ * narrow for an amount beside its parties, each whole, the amount and the
+ * time go under them, still at the right.
+ */
+.tx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+/* Never narrower than its widest party. */
+.tx-row-main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: min-content;
+}
+
+/*
+ * Who sent it and, after the arrow, to whom, each whole: when both don't
+ * fit on one line, the arrow and the receiver go to the next. Only a name
+ * longer than a whole line is cut, with an ellipsis: the sender's by its
+ * own, the receiver's, which may be a contract's, by its box.
+ */
+.tx-row .tx-parties {
+  flex-wrap: wrap;
+  row-gap: 0;
+  font-size: 0.875rem;
+}
+
+/*
+ * A name keeps to 17 characters, as everywhere, here without a share of
+ * the row: the row sizes itself to its parties, and a share would make it
+ * count the whole name.
+ */
+.tx-row .tx-parties .row-party--named {
+  max-width: 17ch;
+}
+
+/*
+ * The type reads as one line, cut at its end if need be: it takes the
+ * width the parties leave, and asks for none.
+ */
+.tx-row .tx-line {
+  contain: inline-size;
+}
+
+.tx-row-end {
+  margin-left: auto;
+}
+
+/* The whole row opens the transaction. */
+.tx-row-link {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+}
+
+.tx-row-link:focus-visible {
+  outline: 2px solid var(--calm-focus);
+  outline-offset: -2px;
+}
+/*
+ * The rows of the web wallet's History: who, what, when and how much.
+ * The transaction's words take the room left, and are cut to fit it.
+ */
+.transactions-table td:first-child {
+  width: 100%;
+  max-width: 0;
+}
+
+.tx-to,
+.tx-parties {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.tx-parties {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.transactions-table .tx-to {
+  display: contents;
+}
+.tx-to,
+.tx-row .tx-party {
+  min-width: 0;
+  max-width: 100%;
+}
+.tx-to .tx-party {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.transactions-table .tx-parties > .tx-party,
+.tx-arrow {
+  flex: none;
+}
+.tx-arrow {
+  color: var(--calm-subtle);
+  font-weight: 400;
+}
+
+.row-failed[data-tooltip-id] {
+  cursor: help;
+}
+
+.tx-id {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.tx-link {
+  font-family: var(--mono-font-family);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.tx-row-time,
+.tx-fee {
+  color: var(--calm-muted);
+  white-space: nowrap;
+}
+
+/* On the home page, the time goes under the amount. */
+.transactions-table--compact .row-amount,
+.transactions-table--compact .tx-row-time {
+  display: block;
+}

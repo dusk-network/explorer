@@ -10,7 +10,7 @@ describe("parseJson", () => {
     "14927768807078791",
     "18446744073709551615",
     "-9007199254740993",
-  ])("should read %s as a bigint of every digit", (digits) => {
+  ])("reads %s exactly as bigint", (digits) => {
     const value = BigInt(digits);
 
     expect(parseJson(digits)).toBe(value);
@@ -33,7 +33,7 @@ describe("parseJson", () => {
     "1.8446744073709551615E19",
     "true",
     "null",
-  ])("should read %s as JSON.parse does", (text) => {
+  ])("matches JSON.parse for %s", (text) => {
     expect(parseJson(`[${text}]`)).toStrictEqual(JSON.parse(`[${text}]`));
   });
 
@@ -46,7 +46,7 @@ describe("parseJson", () => {
     ["a new line and a colon", "a\n:18446744073709551615"],
     ["an escaped control character", "\u000018446744073709551615"],
     ["nothing", ""],
-  ])("should leave a string of %s as it is", (_, value) => {
+  ])("preserves %s in strings", (_, value) => {
     const text = `{"s":${JSON.stringify(value)},"after":9007199254740993}`;
 
     expect(parseJson(text)).toStrictEqual({
@@ -55,13 +55,13 @@ describe("parseJson", () => {
     });
   });
 
-  it("should leave a key of digits as it is", () => {
+  it("preserves numeric object keys", () => {
     expect(parseJson('{"18446744073709551615":1}')).toStrictEqual({
       "18446744073709551615": 1,
     });
   });
 
-  it("should read JSON inside JSON, as a transaction's payload is", () => {
+  it("reads nested transaction JSON", () => {
     const inner = '{"value":14927768807078791}';
     const { json, gas } = parseJson(
       `{"json":${JSON.stringify(inner)},"gas":18446744073709551615}`,
@@ -72,7 +72,7 @@ describe("parseJson", () => {
     expect(parseJson(json)).toStrictEqual({ value: 14927768807078791n });
   });
 
-  it("should read a string of millions of escapes", () => {
+  it("handles millions of escapes", () => {
     // A long string a transaction chose mustn't fail a whole list's read.
     const value = '\\"'.repeat(2_000_000);
 
@@ -80,7 +80,7 @@ describe("parseJson", () => {
   });
 
   it.each(["", "{", '{"a":}', '"open', "[1 2]", "<html>502</html>"])(
-    "should refuse %j",
+    "rejects %j",
     (text) => {
       expect(() => parseJson(text)).toThrow(SyntaxError);
     },
@@ -88,7 +88,7 @@ describe("parseJson", () => {
 });
 
 describe("formatJson", () => {
-  it("should write what was read as the node wrote it, indented", () => {
+  it("indents JSON without rounding", () => {
     const text =
       '{"value":14927768807078791,"max":18446744073709551615,"low":-9007199254740993,"nonce":7,"text":"18446744073709551615","list":[],"none":null}';
 
@@ -103,7 +103,7 @@ describe("formatJson", () => {
 }`);
   });
 
-  it("should write what has no bigint as JSON.stringify does", () => {
+  it("matches JSON.stringify without bigints", () => {
     const value = { a: [1, 2.5, "3"], b: { c: true, d: null }, e: "é\n" };
 
     expect(formatJson(value)).toBe(JSON.stringify(value, null, 2));

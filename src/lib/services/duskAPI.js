@@ -1,3 +1,4 @@
+import { PRICE_URL } from "@dusk-network/app-core/prices";
 import { decodeBase58 } from "@dusk-network/networks/account";
 
 import { unixTsToDate } from "@duskit/date";
@@ -239,20 +240,10 @@ const duskAPI = {
 
   /** @returns {Promise<MarketData>} */
   async getMarketData() {
-    const COINGECKO_MARKET_URL = new URL(
-      "https://api.coingecko.com/api/v3/coins/dusk-network" +
-        "?community_data=false" +
-        "&developer_data=false" +
-        "&localization=false" +
-        "&market_data=true" +
-        "&sparkline=false" +
-        "&tickers=false",
-    );
-
     try {
       // Dusk's own count of the DUSK in circulation, where it can be read.
       const [{ market_data: market }, supply] = await Promise.all([
-        fetch(COINGECKO_MARKET_URL, { headers: JSON_HEADERS, method: "GET" })
+        fetch(new URL(PRICE_URL), { headers: JSON_HEADERS, method: "GET" })
           .then(failureToRejection)
           .then((res) => res.json()),
         fetch("https://supply.dusk.network/")
@@ -458,35 +449,16 @@ const duskAPI = {
     return nodePost("/on/stats/tx_count");
   },
 
-  /**
-   * Search function that handles different query formats:
-   * 1. 64-character hexadecimal strings (likely transaction or block hashes)
-   * 2. Numeric strings (likely block heights)
-   * 3. Base58-encoded strings with a decoded length of 96 bytes (likely addresses)
-   *
-   * @param {string} query - The search query string
-   * @returns {Promise<SearchResult|null>} - Promise resolving to transformed search result
-   */
+  // Hashes take precedence even when all 64 characters are digits.
+  /** @param {string} query @returns {Promise<SearchResult|null>} */
   async search(query) {
-    let entry = null;
-
-    // Case 1: Handle 64-character hexadecimal strings (likely tx or block hashes)
-    if (query.length === 64) {
-      entry = await gqlGet(searchByHashQuery(query));
-    }
-
-    // Case 2: Handle numeric strings (likely block heights)
-    else if (/^\d+$/.test(query)) {
-      entry = await gqlGet(blockHashQuery(+query));
-    }
-
-    // Case 3: Handle base58-encoded strings of 96 bytes (likely addresses)
-    else if (decodeBase58(query)?.length === 96) {
-      entry = { account: { id: query } };
-    }
-
-    return entry ? transformSearchResult(entry) : null;
+    if (query.length === 64)
+      return transformSearchResult(await gqlGet(searchByHashQuery(query)));
+    if (/^\d+$/.test(query))
+      return transformSearchResult(await gqlGet(blockHashQuery(+query)));
+    return decodeBase58(query)?.length === 96
+      ? { type: "account", id: query }
+      : null;
   },
 };
-
 export default duskAPI;

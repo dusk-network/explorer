@@ -26,20 +26,20 @@ describe("createFollowingDataStore", () => {
     vi.useRealTimers();
   });
 
-  it("should take the block known as it starts as read by its first read", async () => {
+  it("includes the initial head in the first read", async () => {
     const head = writable({ head: { hash: "b1" } });
     const store = createFollowingDataStore(retriever, head);
 
     store.start();
     await vi.advanceTimersByTimeAsync(2_000);
 
-    expect(retriever).toHaveBeenCalledTimes(1);
+    expect(retriever).toHaveBeenCalledOnce();
     expect(get(store).data).toBe(1);
 
     store.stop();
   });
 
-  it("should read again for a first block heard while its first read is under way", async () => {
+  it("queues the first head arriving mid-read", async () => {
     /** @type {import("svelte/store").Writable<{ head: { hash: string } | null }>} */
     const head = writable({ head: null });
     const store = createFollowingDataStore(retriever, head);

@@ -1,12 +1,9 @@
-<svelte:options immutable={true} />
-
 <script>
   import { Rerender } from "@duskit/components";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { getRelativeTimeString } from "#lib/dusk/string/index.js";
-
-  /** @type {Date} */
-  export let date;
+  /** @type {{date:Date}} */
+  let { date } = $props();
 </script>
 
 <!--

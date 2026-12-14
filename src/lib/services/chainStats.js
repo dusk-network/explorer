@@ -51,12 +51,8 @@ export function createChainStats({ api, head, now = Date.now }) {
   /** @type {Stats["txCount"]} */
   let txCount;
 
-  /** @type {Promise<void> | null} */
-  let provisionersRead = null;
-
-  /** @type {Promise<void> | null} */
-  let countRead = null;
-
+  let readingStakes = false;
+  let counting = false;
   /** Whether the count is read again once the read under way ends. */
   let countAgain = false;
 
@@ -91,69 +87,34 @@ export function createChainStats({ api, head, now = Date.now }) {
   }
 
   /** @param {number} height */
-  function readProvisioners(height) {
+  async function readProvisioners(height) {
+    if (readingStakes) return;
+    readingStakes = true;
     const mine = run;
-
-    provisionersRead ??= api
-      .getProvisioners()
-      .then(
-        (list) => {
-          if (mine === run) {
-            provisioners = { at: now(), height, list };
-          }
-        },
-        () => {
-          // Left out, and read again at the next block.
-        },
-      )
-      .finally(() => {
-        provisionersRead = null;
-
-        if (mine === run) {
-          show();
-        }
-      });
+    // Keep the last good roster until a later block can refresh it.
+    const list = await api.getProvisioners().catch(() => null);
+    readingStakes = false;
+    if (mine !== run) return;
+    if (list) provisioners = { at: now(), height, list };
+    show();
   }
-
-  function readCount() {
-    const mine = run;
-
-    // A block with transactions during a read: it may not count them, so
-    // the count is read again after it.
-    if (countRead) {
+  async function readCount() {
+    // Blocks arriving during a count need one more read after it.
+    if (counting) {
       countAgain = true;
-
       return;
     }
-
-    countAgain = false;
-    countRead = api
-      .getTxCount()
-      .then(
-        (count) => {
-          if (mine === run) {
-            txCount = count;
-          }
-        },
-        () => {
-          if (mine === run) {
-            txCount = undefined;
-          }
-        },
-      )
-      .finally(() => {
-        countRead = null;
-
-        if (mine === run) {
-          show();
-
-          if (countAgain) {
-            readCount();
-          }
-        }
-      });
+    const mine = run;
+    counting = true;
+    do {
+      countAgain = false;
+      const count = await api.getTxCount().catch(() => undefined);
+      if (mine !== run) break;
+      txCount = count;
+      show();
+    } while (countAgain && mine === run);
+    counting = false;
   }
-
   /** @param {import("./chainHead").ChainHead} newest */
   function follow(newest) {
     const before = counted;

@@ -1,6 +1,6 @@
 <script>
-  /** @type {NodeLocation[] | null} */
-  export let nodes;
+  /** @type {{nodes:NodeLocation[] | null}} */
+  let { nodes } = $props();
 </script>
 
 <!-- The map, in short: how many places it rings. -->

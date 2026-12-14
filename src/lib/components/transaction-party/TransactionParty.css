@@ -1,11 +1,11 @@
 /* Names in the text's face; addresses and IDs in Söhne Mono, a size down. */
-.transaction-party {
+.row-party {
   white-space: nowrap;
 }
 
-.transaction-party--account,
-.transaction-party__contract-id,
-.transaction-party__evm-address {
+.row-party--account,
+.row-party__contract-id,
+.row-party__evm-address {
   font-family: var(--mono-font-family);
   font-size: 0.92em;
   font-weight: 400;
@@ -16,25 +16,25 @@
 }
 
 /* "on DuskEVM" may wrap, whole. */
-.transaction-party--evm {
+.row-party--evm {
   white-space: normal;
   line-break: auto;
 }
 
-.transaction-party--evm > * {
+.row-party--evm > * {
   white-space: nowrap;
 }
 
-.transaction-party--contract[data-tooltip-id],
-.transaction-party--evm {
+.row-party--contract[data-tooltip-id],
+.row-party--evm {
   cursor: help;
 }
 
-.transaction-party--evm a {
+.row-party--evm a {
   cursor: pointer;
 }
 
-.transaction-party--hidden {
+.row-party--hidden {
   color: var(--calm-muted);
 }
 
@@ -42,7 +42,7 @@
  * A long name keeps to an address's width, and to the room its row leaves
  * it, cut with an ellipsis; the tooltip has it in full.
  */
-.transaction-party--named {
+.row-party--named {
   display: inline-block;
   max-width: min(17ch, 100%);
   overflow: hidden;

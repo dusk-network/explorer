@@ -1,224 +1,100 @@
 <script>
-  import { toStore } from "svelte/store";
+  import { untrack } from "svelte";
   import { decodeBase58 } from "@dusk-network/networks/account";
 
   import { page } from "$app/state";
-  import { AccountOverview, TransactionsCard } from "#lib/components/index.js";
+  import { AccountOverview, ActivityCard } from "#lib/components/index.js";
   import { getStakedDusk } from "#lib/contracts/index.js";
   import { duskAPI } from "#lib/services/index.js";
   import { appStore } from "#lib/stores/index.js";
   import { createDataStore } from "@duskit/svelte-stores";
 
-  /**
-   * The account's history, read a page at a time, and the transactions
-   * read of it so far.
-   *
-   * @typedef {{
-   *   done: boolean,
-   *   pager: ReturnType<typeof duskAPI.accountHistory>,
-   *   transactions: Transaction[],
-   * }} Reading
-   */
+  const key = $derived(page.url.searchParams.get("key"));
+  const searchedName = $derived(page.url.searchParams.get("name"));
+  const isAccount = $derived(!!key && decodeBase58(key)?.length === 96);
+  const chainId = $derived($appStore.nodeInfo.chain_id);
+  const account = createDataStore(duskAPI.getAccountStatus);
+  const stake = createDataStore(duskAPI.getStake);
+  const tip = createDataStore(duskAPI.getChainTip);
+  const sozu = createDataStore(getStakedDusk);
 
-  /** @type {Reading | null} */
-  let reading = null;
-
-  const dataStore = createDataStore(
-    /** @param {Reading} of */
-    async (of) => {
-      const next = await of.pager.next($appStore.transactionsListEntries);
-
-      of.transactions = [...of.transactions, ...next.transactions];
-      of.done = next.done;
-
-      return of.transactions;
+  // Retry starts over. A new pager owns its accumulated pages, so a late
+  // answer from an earlier visit can never append to the current account.
+  /** @typedef {ReturnType<typeof duskAPI.accountHistory>} Pager */
+  /** @type {Pager} */
+  let pager;
+  const history = createDataStore(
+    /** @param {Pager} source @param {Transaction[]} previous */
+    async (source, previous) => {
+      const { transactions, done } = await source.next(
+        $appStore.transactionsListEntries,
+      );
+      return { done, transactions: previous.concat(transactions) };
     },
   );
-
-  const getTransactions = () => {
-    if (key) {
-      reading = {
-        done: false,
-        pager: duskAPI.accountHistory(key),
-        transactions: [],
-      };
-      dataStore.reset();
-      dataStore.getData(reading);
-    }
-  };
-
-  const moreTransactions = () => {
-    if (reading && !reading.done) {
-      dataStore.getData(reading);
-    }
-  };
-
-  /**
-   * The account reads in flight answer only for the account last asked
-   * for: going A → B → A, the first A's late answer is dropped.
-   */
-  let generation = 0;
-
-  let errorFetchingAccountStatus = false;
-  /** @type {AccountStatus|null} */
-  let accountStatus = null;
-
-  /**
-   * @param {string} accountKey
-   * @param {number} asked The generation that asks
-   */
-  function fetchAccountStatus(accountKey, asked) {
-    accountStatus = null;
-    duskAPI.getAccountStatus(accountKey).then(
-      (status) => {
-        if (asked === generation) {
-          accountStatus = status;
-          errorFetchingAccountStatus = false;
-        }
-      },
-      () => {
-        if (asked === generation) {
-          errorFetchingAccountStatus = true;
-        }
-      },
-    );
+  function getTransactions() {
+    if (!key) return;
+    pager = duskAPI.accountHistory(key);
+    history.reset();
+    history.getData(pager, []);
+  }
+  function moreTransactions() {
+    if ($history.data && !$history.data.done)
+      history.getData(pager, $history.data.transactions);
   }
 
-  let errorFetchingStake = false;
-  /** @type {AccountStake | null | undefined} */
-  let stake = undefined;
+  // reset invalidates outstanding requests even when returning to the same key.
+  $effect(() => {
+    if (!key || !isAccount) return;
+    untrack(getTransactions);
+    account.getData(key);
+    stake.getData(key);
+    return () => {
+      account.reset();
+      stake.reset();
+      history.reset();
+    };
+  });
 
-  /**
-   * One read of the stake contract per account shown.
-   *
-   * @param {string} accountKey
-   * @param {number} asked The generation that asks
-   */
-  function fetchStake(accountKey, asked) {
-    stake = undefined;
-    errorFetchingStake = false;
-    duskAPI.getStake(accountKey).then(
-      (result) => {
-        if (asked === generation) {
-          stake = result;
-        }
-      },
-      () => {
-        if (asked === generation) {
-          errorFetchingStake = true;
-        }
-      },
-    );
-  }
+  // Only provisioners need the chain tip for their eligibility date.
+  $effect(() => {
+    if ($stake.data?.active || $stake.data?.inactive)
+      untrack(() => {
+        if (!$tip.data && !$tip.isLoading) tip.getData();
+      });
+  });
 
-  /** @type {bigint | null} */
-  let stakedDusk = null;
-
-  /** @type {string | null} */
-  let lastStakedDuskAsk = null;
-
-  /**
-   * The account's stDUSK from Sozu, in one Multicall for Dusk query, once
-   * the node has said which network it is on. A failed read shows nothing.
-   *
-   * @param {string} accountKey
-   * @param {number | null} chain The node's network
-   * @param {number} asked The generation that asks
-   */
-  function fetchStakedDusk(accountKey, chain, asked) {
-    stakedDusk = null;
-    getStakedDusk(accountKey, chain).then(
-      (result) => {
-        if (asked === generation) {
-          stakedDusk = result;
-        }
-      },
-      () => {},
-    );
-  }
-
-  /** @type {{ date: Date, height: number } | null} */
-  let tip = null;
-
-  let isTipAsked = false;
-
-  // A stake's dates count from the last block: one more query, once, and
-  // only for a provisioner.
-  function askForTip() {
-    if (isTipAsked) {
-      return;
-    }
-
-    isTipAsked = true;
-    duskAPI.getChainTip().then(
-      (last) => {
-        tip = last;
-      },
-      () => {
-        isTipAsked = false;
-      },
-    );
-  }
-
-  $: if (stake && (stake.active || stake.inactive)) {
-    askForTip();
-  }
-
-  /** @type {string | null} */
-  let lastRequestedKey = null;
-
-  const pageUrl = toStore(() => page.url);
-
-  $: key = $pageUrl.searchParams.get("key");
-  $: searchedName = $pageUrl.searchParams.get("name");
-  // A public account's address: 96 bytes. Anything else, the node can't answer.
-  $: isAccount = !!key && decodeBase58(key)?.length === 96;
-  $: if (key && isAccount && key !== lastRequestedKey) {
-    lastRequestedKey = key;
-    generation += 1;
-    getTransactions();
-    fetchAccountStatus(key, generation);
-    fetchStake(key, generation);
-  }
-  $: chainId = $appStore.nodeInfo.chain_id;
-  $: if (
-    key &&
-    isAccount &&
-    chainId !== undefined &&
-    `${key}:${chainId}` !== lastStakedDuskAsk
-  ) {
-    lastStakedDuskAsk = `${key}:${chainId}`;
-    fetchStakedDusk(key, chainId, generation);
-  }
-  $: ({ data, error, isLoading } = $dataStore);
-  $: ({ isSmallScreen } = $appStore);
-  $: done = data !== null && !!reading?.done;
+  // Sozu needs the network as well as the account. Failure hides the extra balance.
+  $effect(() => {
+    if (!key || !isAccount || chainId === undefined) return;
+    sozu.getData(key, chainId);
+    return sozu.reset;
+  });
 </script>
 
 {#if isAccount && key}
   <section>
     <article>
       <AccountOverview
-        {errorFetchingAccountStatus}
-        {errorFetchingStake}
-        accountBalance={accountStatus?.balance}
+        errorFetchingAccountStatus={!!$account.error}
+        errorFetchingStake={!!$stake.error}
+        accountBalance={$account.data?.balance}
         accountAddress={key}
         {searchedName}
-        {stake}
-        {stakedDusk}
-        {tip}
+        stake={$stake.isLoading ? undefined : $stake.data}
+        stakedDusk={$sozu.data}
+        tip={$tip.data}
       />
     </article>
 
-    <TransactionsCard
-      on:retry={getTransactions}
+    <ActivityCard
+      retry={getTransactions}
       account={key}
-      more={done ? undefined : moreTransactions}
-      txns={data}
-      {error}
-      loading={isLoading}
-      {isSmallScreen}
-      variant="section"
+      more={$history.data?.done ? undefined : moreTransactions}
+      txns={$history.data?.transactions}
+      error={$history.error}
+      loading={$history.isLoading}
+      mode="account"
     />
   </section>
 {:else if key}

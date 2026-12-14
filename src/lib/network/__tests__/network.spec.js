@@ -1,3 +1,8 @@
+import {
+  relayer,
+  bscBridge,
+  recipient as address,
+} from "#lib/mock-data/transactions.js";
 import { describe, expect, it } from "vitest";
 import { networks } from "@dusk-network/networks";
 
@@ -18,44 +23,22 @@ import {
 const nodeOn = (chainId) => ({ ...apiNodeInfo, chain_id: chainId });
 
 describe("network", () => {
-  it("should find the node's network in @dusk-network/networks by its chain ID", () => {
-    expect(networkOf(1)).toBe(networks.mainnet);
-    expect(networkOf(2)).toBe(networks.testnet);
-    expect(networkOf(3)).toBe(networks.devnet);
-
-    // A local chain, and a node that hasn't said yet.
-    for (const chainId of [0, 41, null, undefined]) {
-      expect(networkOf(chainId)).toBeNull();
-    }
+  it.each([
+    [1, networks.mainnet, "Mainnet", true, false],
+    [2, networks.testnet, "Testnet", false, true],
+    [3, networks.devnet, "Devnet", false, true],
+    [0, null, "Localnet", false, true],
+    [41, null, "Localnet", false, true],
+    [null, null, "Localnet", false, true],
+    [undefined, null, "Unknown", false, false],
+  ])("identifies chain %s", (id, network, label, main, test) => {
+    const node = nodeOn(id);
+    expect(networkOf(id)).toBe(network);
+    expect(networkLabel(node)).toBe(label);
+    expect(isMainnet(node)).toBe(main);
+    expect(isTestNetwork(node)).toBe(test);
   });
-
-  it("should name the node's network, a local one, or none until the node says", () => {
-    expect(networkLabel(nodeOn(1))).toBe("Mainnet");
-    expect(networkLabel(nodeOn(2))).toBe("Testnet");
-    expect(networkLabel(nodeOn(3))).toBe("Devnet");
-    expect(networkLabel(nodeOn(0))).toBe("Localnet");
-    expect(networkLabel(nodeOn(undefined))).toBe("Unknown");
-  });
-
-  it("should count any network the node says it is on but mainnet as a test network", () => {
-    expect(isMainnet(nodeOn(1))).toBe(true);
-    expect(isTestNetwork(nodeOn(1))).toBe(false);
-
-    for (const chainId of [0, 2, 3]) {
-      expect(isMainnet(nodeOn(chainId))).toBe(false);
-      expect(isTestNetwork(nodeOn(chainId))).toBe(true);
-    }
-
-    expect(isMainnet(nodeOn(undefined))).toBe(false);
-    expect(isTestNetwork(nodeOn(undefined))).toBe(false);
-  });
-
-  it("should name a contract or an account by its network's labels, on that network only", () => {
-    const relayer =
-      "51ced4fad52fc590def2736969c9e3e30013275a996c53714b81d8a08774aa37";
-    const bscBridge =
-      "24jFms4JqYdWb19jFn3CUjNUQz1AeRozYnwsHuUkLbXAj2gRBq598aLAJmqmsaPcsCNJTgTaJTaUZCXpT3s9UeWBsHTmd5hQx95JymZSUsmtwoibiB8AMp4bZjAiLMjmAH3x";
-
+  it("keeps account and contract labels network-specific", () => {
     expect(labelOf(2, relayer)).toBe("Sozu relayer");
     expect(labelOf(1, relayer)).toBeNull();
     expect(labelOf(1, bscBridge)).toBe("BSC bridge");
@@ -63,16 +46,14 @@ describe("network", () => {
     expect(labelOf(2, "toString")).toBeNull();
   });
 
-  it("should name the genesis contracts on any network, even before the node says which", () => {
+  it("names genesis contracts before the network is known", () => {
     for (const chainId of [0, undefined]) {
       expect(labelOf(chainId, STAKE_CONTRACT)).toBe("Stake contract");
       expect(labelOf(chainId, TRANSFER_CONTRACT)).toBe("Transfer contract");
     }
   });
 
-  it("should give an address's page on the DuskEVM explorer of the node's network", () => {
-    const address = "0x5A3d8e1B7c2f4A6b9e0D1C3f5A7b9C2D4e6F8a01";
-
+  it("links to the correct DuskEVM explorer", () => {
     expect(duskEvmAddressUrl(address, 2)).toBe(
       `${networks.testnet.duskEvm?.explorerUrl}/address/${address}`,
     );

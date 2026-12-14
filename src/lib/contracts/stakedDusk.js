@@ -1,3 +1,4 @@
+import cached from "#lib/dusk/cached.js";
 // What an account holds of Sozu's stDUSK, the token Sozu gives for DUSK
 // staked with it: one Multicall for Dusk query, which also asks Sozu's hub
 // which token it names now, so a token it no longer names isn't read as
@@ -29,21 +30,12 @@ const batchedFetches = new Map();
  * @param {string | null} multicallId
  */
 function batchedFetch(nodeUrl, multicallId) {
-  const key = `${nodeUrl} ${multicallId}`;
-  let batched = batchedFetches.get(key);
-
-  if (!batched) {
-    batched = import("@hdauven/dusk-multicall").then(
-      ({ createMulticallFetch }) =>
-        createMulticallFetch({ multicallId, nodeUrl }),
-    );
-    batchedFetches.set(key, batched);
-    batched.catch(() => batchedFetches.delete(key));
-  }
-
-  return batched;
+  return cached(batchedFetches, `${nodeUrl} ${multicallId}`, () =>
+    import("@hdauven/dusk-multicall").then(({ createMulticallFetch }) =>
+      createMulticallFetch({ multicallId, nodeUrl }),
+    ),
+  );
 }
-
 /**
  * The stDUSK an account holds, in its smallest unit, or `null` when it
  * can't be told: off mainnet and testnet, for an address that isn't an

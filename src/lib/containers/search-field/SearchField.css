@@ -12,12 +12,6 @@
   background-color: var(--calm-s1);
 }
 
-.textbox-button:focus-within {
-  box-shadow:
-    0 0 0 1px var(--calm-focus),
-    0 0 0 3px var(--calm-focus-ring);
-}
-
 .dusk-textbox.textbox-button__input {
   flex: 1;
   width: 100%;
@@ -30,11 +24,6 @@
   background-color: transparent;
   color: var(--calm-text);
   font-size: 0.875rem;
-}
-
-.dusk-textbox.textbox-button__input::placeholder {
-  color: var(--calm-subtle);
-  opacity: 1;
 }
 
 .dusk-textbox.textbox-button__input:read-write:enabled:focus {
@@ -75,5 +64,11 @@
 
   .dusk-textbox.textbox-button__input {
     font-size: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .textbox-button {
+    width: 380px;
   }
 }

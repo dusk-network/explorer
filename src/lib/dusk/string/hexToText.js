@@ -1,4 +1,4 @@
-import { hexToBytes, isValidHex } from "./";
+import { hexToBytes } from "./";
 
 const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
@@ -17,10 +17,6 @@ const HIDDEN = /(?![\t\n\r])[\p{Cc}\p{Cf}\u2028\u2029]/u;
  * @returns {string | null}
  */
 function hexToText(value) {
-  if (!value || !isValidHex(value)) {
-    return null;
-  }
-
   try {
     const text = utf8.decode(hexToBytes(value));
 

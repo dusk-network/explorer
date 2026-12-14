@@ -4,8 +4,12 @@
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { marketDataStore } from "#lib/stores/index.js";
 
-  $: tooltipText = `Stale Data \nLast Update: ${$marketDataStore.lastUpdate ? formatDateTime($marketDataStore.lastUpdate, { seconds: false }) : ""}`;
-  $: isStaleData = $marketDataStore.lastUpdate && marketDataStore.isDataStale();
+  const tooltipText = $derived(
+    `Stale Data \nLast Update: ${$marketDataStore.lastUpdate ? formatDateTime($marketDataStore.lastUpdate, { seconds: false }) : ""}`,
+  );
+  const isStaleData = $derived(
+    $marketDataStore.lastUpdate && marketDataStore.isDataStale(),
+  );
 </script>
 
 {#if isStaleData}

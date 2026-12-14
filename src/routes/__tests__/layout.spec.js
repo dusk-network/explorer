@@ -2,24 +2,13 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
-import { apiNodeInfo } from "#lib/mock-data/index.js";
+import { apiNodeInfo, apiMarketData } from "#lib/mock-data/index.js";
 import { duskAPI } from "#lib/services/index.js";
 import { appStore } from "#lib/stores/index.js";
 
 import MainLayout from "../+layout.svelte";
 
-// The tooltip watches what it points at, which jsdom can't.
-vi.stubGlobal(
-  "IntersectionObserver",
-  class {
-    disconnect() {}
-    observe() {}
-    takeRecords() {
-      return [];
-    }
-    unobserve() {}
-  },
-);
+import "#lib/dusk/test-helpers/tooltip.js";
 
 /*
  * Every page of a test network warns, at its top, that its DUSK has no
@@ -51,7 +40,9 @@ describe("Main layout", () => {
     return rendered;
   };
 
-  it("should warn at the top of a test network's pages that test DUSK has no value, and not on mainnet", async () => {
+  it("warns in the header on test networks only", async () => {
+    // Mainnet starts market polling as soon as the network is known.
+    vi.stubGlobal("fetch", async () => Response.json(apiMarketData));
     // Before the node says which network it is on: no warning yet.
     const answer = Promise.withResolvers();
 

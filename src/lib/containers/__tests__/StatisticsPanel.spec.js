@@ -1,3 +1,4 @@
+import { words } from "#lib/dusk/test-helpers/rows.js";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
@@ -138,33 +139,15 @@ describe("StatisticsPanel", () => {
    * @param {RegExp} label
    */
   const cardOf = (container, label) =>
-    Array.from(
-      container.querySelectorAll(".statistics-panel__statistics-item"),
-    ).find((card) => {
-      const title = /** @type {Element | undefined} */ (
-        card
-          .querySelector(".statistics-panel__statistics-item-title")
-          ?.cloneNode(true)
-      );
-
-      // The last block's label says whether new blocks come, after it.
-      title?.querySelector(".statistics-panel__live")?.remove();
-
-      return label.test(title?.textContent?.trim() ?? "");
-    });
-
+    [...container.querySelectorAll(".stat")].find((card) =>
+      label.test(words(card.querySelector(".stat-title"), ".stats-live") ?? ""),
+    );
   /** @param {Element | undefined} card */
-  const valueOf = (card) =>
-    card
-      ?.querySelector(".statistics-panel__statistics-item-value")
-      ?.textContent?.replace(/\s+/g, " ")
-      .trim();
-
+  const valueOf = (card) => words(card?.querySelector(".stat-value") ?? null);
   /** @param {Element | undefined} card */
-  const noteOf = (card) =>
-    card?.querySelector(".statistics-panel__statistics-item-note");
+  const noteOf = (card) => card?.querySelector(".stat-note");
 
-  it("should show no DUSK price or market cap on a test network, and both on mainnet", async () => {
+  it("limits price and market cap to mainnet", async () => {
     setChain(2);
 
     const { container } = render(StatisticsPanel);
@@ -190,7 +173,7 @@ describe("StatisticsPanel", () => {
       get(appStore).marketDataFetchInterval + marketDataSettleTime,
     );
 
-  it("should give the price's move with its sign and colour, and the stake's share of the circulating supply", async () => {
+  it("shows signed price changes and staked supply share", async () => {
     setChain(1);
 
     const { container } = render(StatisticsPanel);
@@ -205,9 +188,7 @@ describe("StatisticsPanel", () => {
       return [
         note?.textContent?.replace(/\s+/g, " ").trim(),
         ["down", "up"].filter((way) =>
-          note?.classList.contains(
-            `statistics-panel__statistics-item-note--${way}`,
-          ),
+          note?.classList.contains(`stat-note--${way}`),
         ),
       ];
     };
@@ -242,7 +223,7 @@ describe("StatisticsPanel", () => {
     market.priceChange24h = null;
   });
 
-  it("should give the stakes exactly on hover, past 2^53 LUX", async () => {
+  it("keeps exact stake tooltips above 2^53", async () => {
     setChain(1);
 
     const { container } = render(StatisticsPanel);
@@ -278,7 +259,7 @@ describe("StatisticsPanel", () => {
     );
   });
 
-  it("should warn by the price and the market cap once the market data is stale", async () => {
+  it("flags stale price and market cap", async () => {
     setChain(1);
 
     const { container } = render(StatisticsPanel);

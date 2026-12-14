@@ -1,19 +1,10 @@
 <script>
   import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
+  /** @type {{className?:string, lux:bigint | number | string}} */
+  let { className, lux } = $props();
 
-  /** @type {string | undefined} */
-  export let className = undefined;
-
-  /**
-   * An amount in LUX, shown in DUSK to at most four decimals, in full on
-   * hover.
-   *
-   * @type {bigint | number | string}
-   */
-  export let lux;
-
-  $: [whole, decimals] = formatDusk(lux).split(".");
+  const [whole, decimals] = $derived(formatDusk(lux).split("."));
 </script>
 
 <p

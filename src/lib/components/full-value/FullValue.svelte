@@ -1,29 +1,15 @@
-<svelte:options immutable={true} />
-
 <script>
   import "./FullValue.css";
-
-  /**
-   * An address, an ID or a hash, in full.
-   *
-   * @type {string}
-   */
-  export let value;
-
-  /**
-   * Whether it is an EVM address or hash, whose short form every Dusk app
-   * gives as 0x and four characters, and the last four.
-   *
-   * @type {boolean}
-   */
-  export let evm = false;
+  /** @type {{value:string, evm?:boolean}} */
+  let { value, evm = false } = $props();
 
   // The ends set apart, to compare at a glance: those its short form keeps.
-  $: [first, last] = evm ? [6, 4] : [6, 6];
-  $: [head, middle, tail] =
+  const [first, last] = $derived(evm ? [6, 4] : [6, 6]);
+  const [head, middle, tail] = $derived(
     value.length > first + last
       ? [value.slice(0, first), value.slice(first, -last), value.slice(-last)]
-      : ["", value, ""];
+      : ["", value, ""],
+  );
 </script>
 
 <!--

@@ -71,12 +71,6 @@
   font-weight: 400;
 }
 
-.blocks-table .table__data-cell,
-.transactions-table .table__data-cell {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
 /* A block's height in Söhne Mono, in the chain's blue: the link to it. */
 .row-height {
   font-family: var(--mono-font-family);
@@ -89,8 +83,8 @@
  * on an account, which stays a link of its own. With a mouse, the exact
  * amount and the full time show on hover too.
  */
-.block-row .transaction-party,
-.transaction-row .transaction-party {
+.block-row .row-party,
+.tx-row .row-party {
   position: relative;
   z-index: 1;
 }
@@ -98,15 +92,29 @@
 @media (hover: hover) {
   .block-row .row-amount [title],
   .block-row .dusk-relative-time,
-  .transaction-row .row-amount [title],
-  .transaction-row .dusk-relative-time {
+  .tx-row .row-amount [title],
+  .tx-row .dusk-relative-time {
     position: relative;
     z-index: 1;
   }
 }
 
 /* In a row, a DuskEVM receiver stays on its line, cut at its end if need be. */
-.transaction__parties .transaction-party--evm,
-.transaction-row__parties .transaction-party--evm {
+.tx-parties .row-party--evm {
   white-space: nowrap;
+}
+
+.block-row,
+.tx-row {
+  position: relative;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--calm-line);
+}
+
+.block-row__end,
+.tx-row-end {
+  align-items: flex-end;
+  font-size: 0.875rem;
 }
