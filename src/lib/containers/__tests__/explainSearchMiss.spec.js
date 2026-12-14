@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeBase58 } from "@dusk-network/networks/account";
+import { encodeBase58 } from "@dusk-network/app-core/account";
 
 import explainSearchMiss from "../search-field/explainSearchMiss";
 

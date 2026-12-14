@@ -1,5 +1,5 @@
 import { PRICE_URL } from "@dusk-network/app-core/prices";
-import { decodeBase58 } from "@dusk-network/networks/account";
+import { decodeBase58 } from "@dusk-network/app-core/account";
 
 import { unixTsToDate } from "@duskit/date";
 import { failureToRejection } from "@duskit/http";

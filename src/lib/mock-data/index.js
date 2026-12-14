@@ -1,4 +1,4 @@
-import { encodeBase58 } from "@dusk-network/networks/account";
+import { encodeBase58 } from "@dusk-network/app-core/account";
 import stakes from "./stakes.json";
 export { default as apiMarketData } from "./api-market-data.json";
 export { default as apiNodeInfo } from "./api-node-info.json";

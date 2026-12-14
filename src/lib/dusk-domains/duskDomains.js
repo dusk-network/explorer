@@ -1,6 +1,6 @@
 import cached from "#lib/dusk/cached.js";
 import { networkFor } from "@dusk-network/networks";
-import { decodeBase58 } from "@dusk-network/networks/account";
+import { decodeBase58 } from "@dusk-network/app-core/account";
 import { nameProblem, toDuskName } from "@duskdomains/sdk/names";
 import { get } from "svelte/store";
 

@@ -5,7 +5,7 @@ import {
   payment,
 } from "#lib/mock-data/transactions.js";
 import { describe, expect, it, vi } from "vitest";
-import { encodeDepositArgs } from "@dusk-network/networks/duskevm";
+import { encodeDepositArgs } from "@dusk-network/app-core/duskevm";
 
 import { findDepositArrival } from "..";
 
