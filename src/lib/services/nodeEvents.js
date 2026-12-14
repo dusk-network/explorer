@@ -24,7 +24,7 @@ const decoder = new TextDecoder();
  * @param {unknown} data
  * @returns {AcceptedBlock | null}
  */
-export function acceptedBlockOf(data) {
+function acceptedBlockOf(data) {
   if (!(data instanceof ArrayBuffer) || data.byteLength < 4) {
     return null;
   }

@@ -61,6 +61,56 @@ describe("Provisioners Card", () => {
     expect(rowsOf(container)).toStrictEqual([]);
   });
 
+  it("should sort by each column, descending first, and say which way", async () => {
+    /** @type {[string, string, number, number, number][]} */
+    const rows = [
+      ["a", "y", 3, 2, 1],
+      ["b", "z", 1, 1, 3],
+      ["c", "x", 2, 3, 2],
+    ];
+    const { container } = render(ProvisionersCard, {
+      props: {
+        ...props,
+        provisioners: rows.map(([key, Account, amount, reward, faults]) => ({
+          ...hostProvisioners[0],
+          amount,
+          faults,
+          hard_faults: 0,
+          key,
+          owner: { Account },
+          reward,
+        })),
+      },
+    });
+    const headers = [...container.querySelectorAll("th button")];
+    const sorted = () => [
+      Array.from(
+        container.querySelectorAll("th"),
+        (th) => th.textContent?.match(/[↑↓]/)?.[0] ?? "-",
+      ).join(""),
+      rowsOf(container)
+        .map((href) => href?.at(-1))
+        .join(""),
+    ];
+    const seen = [sorted()];
+
+    for (const header of [...headers, headers[5]]) {
+      await fireEvent.click(header);
+      seen.push(sorted());
+    }
+
+    expect(seen).toStrictEqual([
+      ["↓--↓--", "acb"],
+      ["↑--↑--", "bca"],
+      ["-↓----", "cba"],
+      ["--↓---", "bac"],
+      ["↓--↓--", "acb"],
+      ["----↓-", "cab"],
+      ["-----↓", "bca"],
+      ["-----↑", "acb"],
+    ]);
+  });
+
   it("should find a provisioner by a .dusk name, with one lookup", async () => {
     const third = hostProvisioners[2];
     const { container, getByRole } = render(ProvisionersCard, { props });

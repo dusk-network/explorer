@@ -141,9 +141,7 @@
   $: hasMore = itemsToDisplay < foundProvisioners.length;
 
   const loadMoreItems = () => {
-    if (itemsToDisplay < foundProvisioners.length) {
-      itemsToDisplay += ITEMS_TO_DISPLAY;
-    }
+    itemsToDisplay += ITEMS_TO_DISPLAY;
   };
 </script>
 

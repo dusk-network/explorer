@@ -21,18 +21,3 @@
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
-
-/* Public or shielded: a quiet chip before the words. */
-.transaction-type__privacy {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.0625rem 0.5rem;
-  border-radius: 999px;
-  background-color: var(--calm-s2);
-  color: var(--calm-muted);
-  font-size: 0.8125rem;
-}
-
-.transaction-type__privacy[data-tooltip-disabled="false"] {
-  cursor: help;
-}

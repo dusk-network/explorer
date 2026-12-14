@@ -6,16 +6,12 @@
   import {
     AppAnchor,
     RelativeTime,
+    RowAmount,
     TransactionParty,
   } from "#lib/components/index.js";
   import { Icon } from "@duskit/components";
   import { createValueFormatter } from "#lib/dusk/value/index.js";
-  import {
-    formatDusk,
-    formatDuskExact,
-    formatFee,
-  } from "#lib/dusk/currency/index.js";
-  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { formatFee } from "#lib/dusk/currency/index.js";
   import "./BlocksList.css";
 
   /** @type {Block} */
@@ -41,21 +37,15 @@
 <div class="block-row">
   <span aria-hidden="true" class="row-icon"><Icon path={mdiCubeOutline} /></span
   >
-  <div class="block-row__main">
+  <div class="row-lines">
     <AppAnchor
       aria-label="Block {formatter(data.header.height)}"
-      className="block-row__link chain-link"
+      className="block-row__link row-height chain-link"
       href={`/blocks/block?id=${data.header.hash}`}
       >{formatter(data.header.height)}</AppAnchor
     >
     <span class="row-line">
-      <RelativeTime
-        autoRefresh
-        className="block-row__time"
-        data-tooltip-id="main-tooltip"
-        data-tooltip-text={formatDateTime(data.header.date)}
-        date={data.header.date}
-      />
+      <RelativeTime date={data.header.date} />
       {#if data.header.generator}<span aria-hidden="true">·</span>
         by
         <TransactionParty
@@ -64,13 +54,8 @@
         />{/if}
     </span>
   </div>
-  <div class="block-row__end">
-    <span class="row-amount"
-      ><span title="{formatDuskExact(data.header.reward)} DUSK"
-        >{formatDusk(data.header.reward)}</span
-      >
-      <span class="row-unit">DUSK</span></span
-    >
+  <div class="block-row__end row-lines">
+    <RowAmount lux={data.header.reward} unit />
     <span class="row-line"
       >{formatter(count)}
       {count === 1 ? "transaction" : "transactions"}</span

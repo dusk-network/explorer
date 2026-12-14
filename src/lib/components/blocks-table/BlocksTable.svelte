@@ -7,6 +7,7 @@
   import {
     AppAnchor,
     RelativeTime,
+    RowAmount,
     TransactionParty,
   } from "#lib/components/index.js";
   import {
@@ -16,12 +17,7 @@
     TableHead,
     TableRow,
   } from "#lib/components/table/index.js";
-  import {
-    formatDusk,
-    formatDuskExact,
-    formatFee,
-  } from "#lib/dusk/currency/index.js";
-  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { formatDuskExact, formatFee } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
   import { createValueFormatter } from "#lib/dusk/value/index.js";
 
@@ -78,24 +74,18 @@
       {@const { gasLimit, gasUsed } = block.transactions.stats}
       <TableRow>
         <TableCell>
-          <div class="block__main">
+          <div class="row-main">
             <span aria-hidden="true" class="row-icon"
               ><Icon path={mdiCubeOutline} /></span
             >
-            <div class="block__who">
+            <div class="row-lines">
               <AppAnchor
-                className="block__link chain-link"
+                className="row-height chain-link"
                 href={`/blocks/block?id=${block.header.hash}`}
                 >{numberFormatter(block.header.height)}</AppAnchor
               >
               <span class="row-line">
-                <RelativeTime
-                  autoRefresh
-                  className="block__time"
-                  data-tooltip-id="main-tooltip"
-                  data-tooltip-text={formatDateTime(block.header.date)}
-                  date={block.header.date}
-                />
+                <RelativeTime date={block.header.date} />
               </span>
             </div>
           </div>
@@ -123,12 +113,8 @@
             >
           {/if}
         </TableCell>
-        <TableCell align="right"
-          ><span class="row-amount"
-            ><span title="{formatDuskExact(block.header.reward)} DUSK"
-              >{formatDusk(block.header.reward)}</span
-            ></span
-          >
+        <TableCell align="right">
+          <RowAmount lux={block.header.reward} />
           {#if !brief && block.header.feespaid > 0}
             <span
               class="row-line block__line"

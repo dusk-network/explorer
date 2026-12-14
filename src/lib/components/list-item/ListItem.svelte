@@ -7,8 +7,7 @@
 <script>
   import { Icon } from "@duskit/components";
   import { mdiInformationOutline } from "@mdi/js";
-  import { getContext, onMount } from "svelte";
-  import contexts from "#lib/contexts/index.js";
+  import { onMount } from "svelte";
 
   import "./ListItem.css";
 
@@ -23,7 +22,6 @@
    */
   export let wide = false;
 
-  const context = getContext("DUSK:list-item:context") || "";
   const helpId = `list-item-help-${++helpCount}`;
 
   /** @type {HTMLDivElement} */
@@ -48,11 +46,7 @@
   });
 </script>
 
-<dt
-  class="details-list__term"
-  class:details-list__term--table={context === contexts.LIST_ITEM.DETAIL_LIST}
-  class:details-list__term--wide={wide}
->
+<dt class="details-list__term" class:details-list__term--wide={wide}>
   <div bind:this={layout} class="details-list__term-layout">
     {#if tooltipText}
       <!-- The help shows on hover, on focus and on a tap. -->
@@ -75,8 +69,6 @@
 </dt>
 <dd
   class="details-list__definition"
-  class:details-list__definition--table={context ===
-    contexts.LIST_ITEM.DETAIL_LIST}
   class:details-list__definition--wide={wide}
 >
   <slot name="definition" />

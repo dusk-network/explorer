@@ -6,11 +6,8 @@
   /** @type {string} */
   export let alt;
 
-  /** @type {string | undefined} */
-  export let className = undefined;
-
   /** @type {string} */
   export let src;
 </script>
 
-<img {...$$restProps} {alt} class={className} src={addBasePath(src)} />
+<img {...$$restProps} {alt} src={addBasePath(src)} />

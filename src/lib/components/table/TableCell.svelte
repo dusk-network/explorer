@@ -4,7 +4,7 @@
   /** @type {"td" | "th"} */
   export let type = "td";
 
-  /** @type {"left" | "center" | "right" | Undefined} */
+  /** @type {"left" | "right" | undefined} */
   export let align = "left";
 </script>
 

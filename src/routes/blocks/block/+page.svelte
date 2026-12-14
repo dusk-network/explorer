@@ -69,7 +69,6 @@
       loading={isLoading}
       isOnHomeScreen={false}
       {isSmallScreen}
-      displayTooltips={true}
     />
   </div>
 </section>

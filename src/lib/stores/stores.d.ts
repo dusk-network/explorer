@@ -1,6 +1,5 @@
 type AppStore = import("svelte/store").Readable<AppStoreContent> & {
   setNodeInfo: (value: NodeInfo) => void;
-  setTheme: (value: boolean) => void;
 };
 
 type AppStoreContent = {
@@ -26,11 +25,6 @@ type MarketDataStoreContent = {
   error: Error | null;
   isLoading: boolean;
   lastUpdate: Date | null;
-};
-
-type NetworkOption = {
-  label: string;
-  value: URL;
 };
 
 type NodeLocationStore =

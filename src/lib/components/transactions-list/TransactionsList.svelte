@@ -2,8 +2,6 @@
 
 <script>
   import { shortId } from "#lib/dusk/string/index.js";
-  import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
-  import { formatDateTime } from "#lib/dusk/date/index.js";
   import {
     amountSign,
     directionOf,
@@ -12,6 +10,7 @@
   import {
     AppAnchor,
     RelativeTime,
+    RowAmount,
     TransactionIcon,
     TransactionParty,
     TransactionType,
@@ -19,14 +18,8 @@
 
   import "./TransactionsList.css";
 
-  /** @type {boolean} */
-  export let autoRefreshTime = false;
-
   /** @type {Transaction}*/
   export let data;
-
-  /** @type {Boolean} */
-  export let displayTooltips = false;
 
   /**
    * The verified primary names of the listed accounts, looked up together.
@@ -42,13 +35,6 @@
    * @type {string | undefined}
    */
   export let account = undefined;
-
-  /**
-   * @param {Map<string, { name: string, url: string } | null>} found
-   * @param {import("#lib/chain-info/summarizeTransaction.js").TransactionParty | null} party
-   */
-  const nameOf = (found, party) =>
-    party?.kind === "account" ? found.get(party.address) : undefined;
 
   $: ({ amount, from, to } = summarizeTransaction(data));
   $: failed = !!data.txerror;
@@ -66,12 +52,7 @@
     <span class="transaction-row__parties">
       <span class="transaction-row__party">
         <span class="sr-only">From</span>
-        <TransactionParty
-          contractWord={false}
-          name={nameOf(names, from)}
-          narrow
-          party={from}
-        />
+        <TransactionParty contractWord={false} {names} narrow party={from} />
       </span>
       {#if to}
         <!-- The arrow goes with the receiver, onto the next line if need be. -->
@@ -81,7 +62,7 @@
             <span class="sr-only">To</span>
             <TransactionParty
               contractWord={false}
-              name={nameOf(names, to)}
+              {names}
               narrow
               party={to}
               transaction={data}
@@ -98,9 +79,7 @@
       <TransactionType
         {data}
         {direction}
-        {displayTooltips}
         nameContract={to?.kind !== "contract"}
-        showPrivacy={false}
       /></span
     >
   </div>
@@ -108,26 +87,16 @@
     {#if amount.kind === "shielded"}
       <span class="row-amount row-amount--muted">Shielded</span>
     {:else}
-      <span
-        class="row-amount"
-        class:row-amount--muted={failed || amount.lux === 0}
-        class:row-amount--unsent={failed && amount.lux > 0}
-        >{amountSign(direction, amount.lux, failed)}<span
-          title="{formatDuskExact(amount.lux)} DUSK"
-          >{formatDusk(amount.lux)}</span
-        >
-        <span class="row-unit">DUSK</span>{#if failed && amount.lux > 0}<span
-            class="sr-only">, nothing sent</span
-          >{/if}</span
-      >
+      <RowAmount
+        lux={amount.lux}
+        muted={failed || amount.lux === 0}
+        sign={amountSign(direction, amount.lux, failed)}
+        unit
+        unsent={failed && amount.lux > 0}
+      />
     {/if}
     <span class="row-line transaction-row__time">
-      <RelativeTime
-        autoRefresh={autoRefreshTime}
-        data-tooltip-id="main-tooltip"
-        data-tooltip-text={formatDateTime(data.date)}
-        date={data.date}
-      />
+      <RelativeTime date={data.date} />
     </span>
   </div>
   <AppAnchor

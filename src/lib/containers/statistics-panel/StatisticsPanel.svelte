@@ -9,12 +9,11 @@
   } from "@mdi/js";
   import { onDestroy, onMount } from "svelte";
 
+  import { formatDuskExact, luxToDusk } from "#lib/dusk/currency/index.js";
   import {
-    createCurrencyFormatter,
-    formatDuskExact,
-    luxToDusk,
-  } from "#lib/dusk/currency/index.js";
-  import { createCompactFormatter } from "#lib/dusk/value/index.js";
+    createCompactFormatter,
+    createValueFormatter,
+  } from "#lib/dusk/value/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { getRelativeTimeString } from "#lib/dusk/string/index.js";
   import { logo } from "@duskit/icons";
@@ -35,7 +34,7 @@
 
   import "./StatisticsPanel.css";
 
-  const valueFormatter = createCurrencyFormatter("en", "DUSK", 0);
+  const valueFormatter = createValueFormatter("en", 0, 3);
   const millionFormatter = createCompactFormatter("en");
 
   /**
@@ -346,7 +345,6 @@
               datetime={newest.date.toISOString()}
               >{getRelativeTimeString(
                 new Date(Math.min(newest.date.getTime(), now)),
-                "compact",
               )}</time
             >
           {/if}

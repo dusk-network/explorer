@@ -22,14 +22,6 @@ class MarketDataInfo {
     this.#lastUpdate = lastUpdate;
   }
 
-  get data() {
-    return this.#data;
-  }
-
-  get lastUpdate() {
-    return this.#lastUpdate;
-  }
-
   toJSON() {
     return JSON.stringify(this.toStorageData());
   }

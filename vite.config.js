@@ -27,22 +27,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     define: {
-      CONFIG: {
-        LOCAL_STORAGE_APP_KEY: process.env.npm_package_name,
-      },
       "import.meta.env.APP_BUILD_INFO": JSON.stringify(APP_BUILD_INFO),
       "import.meta.env.APP_VERSION": JSON.stringify(APP_VERSION),
-      "process.env": {
-        VITE_BLOCKS_LIST_ENTRIES: env.VITE_BLOCKS_LIST_ENTRIES,
-        VITE_CHAIN_INFO_ENTRIES: env.VITE_CHAIN_INFO_ENTRIES,
-        VITE_FEATURE_BLOB_HASHES: env.VITE_FEATURE_BLOB_HASHES,
-        VITE_MARKET_DATA_REFETCH_INTERVAL:
-          env.VITE_MARKET_DATA_REFETCH_INTERVAL,
-        VITE_NODE_URL: env.VITE_NODE_URL,
-        VITE_REFETCH_INTERVAL: env.VITE_REFETCH_INTERVAL,
-        VITE_RUSK_PATH: env.VITE_RUSK_PATH,
-        VITE_TRANSACTIONS_LIST_ENTRIES: env.VITE_TRANSACTIONS_LIST_ENTRIES,
-      },
     },
     plugins: commonPlugins,
     resolve: {

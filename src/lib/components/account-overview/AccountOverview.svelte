@@ -1,8 +1,9 @@
 <script>
-  import { Anchor, CopyButton } from "@duskit/components";
+  import { Anchor } from "@duskit/components";
   import { shortId } from "#lib/dusk/string/index.js";
   import { createValueFormatter } from "#lib/dusk/value/index.js";
   import {
+    AppCopyButton,
     DuskAmount,
     DuskName,
     FullValue,
@@ -98,6 +99,20 @@
   );
 </script>
 
+<!-- An amount the account holds, once it is read. -->
+{#snippet held(
+  /** @type {boolean} */ failed,
+  /** @type {NodeInteger | undefined} */ lux,
+)}
+  {#if failed}
+    <p>N/A</p>
+  {:else if lux !== undefined}
+    <DuskAmount className="account-overview-panel__balance" {lux} />
+  {:else}
+    <p class="account-overview-panel__loading">Loading…</p>
+  {/if}
+{/snippet}
+
 <!--
   Whose page it is: its name, or its address short, then the address in full.
   Then what it holds, with its stake with Sozu if any beside its own, and for
@@ -106,9 +121,10 @@
 <section class="account-overview-panel">
   <!-- As the line above a transaction's or a block's summary. -->
   <p class="account-overview-panel__kind">
-    <span aria-hidden="true" class="ledger-bracket">[</span>{isProvisioner
-      ? "Provisioner"
-      : "Account"}<span aria-hidden="true" class="ledger-bracket">]</span>
+    <span aria-hidden="true" class="ledger-bracket">[</span>{kindWord}<span
+      aria-hidden="true"
+      class="ledger-bracket">]</span
+    >
   </p>
   <!--
     The heading holds its name, or what it is and its address, as every
@@ -153,9 +169,7 @@
   {/await}
   <div class="account-overview-panel__address-row">
     <FullValue value={accountAddress} />
-    <CopyButton
-      data-tooltip-id="main-tooltip"
-      data-tooltip-text="Copy to clipboard"
+    <AppCopyButton
       name="account"
       rawValue={accountAddress}
       variant="secondary"
@@ -164,29 +178,16 @@
 
   <div class="account-overview-panel__details">
     <OverviewPanelDetailsItem subtitle="Public balance">
-      {#if errorFetchingAccountStatus}
-        <p>N/A</p>
-      {:else if accountBalance !== undefined}
-        <DuskAmount
-          className="account-overview-panel__balance"
-          lux={accountBalance}
-        />
-      {:else}
-        <p class="account-overview-panel__loading">Loading…</p>
-      {/if}
+      {@render held(errorFetchingAccountStatus, accountBalance)}
     </OverviewPanelDetailsItem>
 
     <OverviewPanelDetailsItem subtitle="Native stake">
-      {#if errorFetchingStake}
-        <p>N/A</p>
-      {:else if stake !== undefined}
-        <DuskAmount
-          className="account-overview-panel__balance"
-          lux={(stake?.active ?? 0n) + (stake?.inactive ?? 0n)}
-        />
-      {:else}
-        <p class="account-overview-panel__loading">Loading…</p>
-      {/if}
+      {@render held(
+        errorFetchingStake,
+        stake === undefined
+          ? undefined
+          : (stake?.active ?? 0n) + (stake?.inactive ?? 0n),
+      )}
       <!-- What the account also staked with Sozu, when it holds stDUSK. -->
       {#if stakedDusk}
         <p class="account-overview-panel__sozu">
@@ -200,16 +201,10 @@
     </OverviewPanelDetailsItem>
 
     <OverviewPanelDetailsItem subtitle="Stake rewards">
-      {#if errorFetchingStake}
-        <p>N/A</p>
-      {:else if stake !== undefined}
-        <DuskAmount
-          className="account-overview-panel__balance"
-          lux={stake?.reward ?? 0n}
-        />
-      {:else}
-        <p class="account-overview-panel__loading">Loading…</p>
-      {/if}
+      {@render held(
+        errorFetchingStake,
+        stake === undefined ? undefined : (stake?.reward ?? 0n),
+      )}
     </OverviewPanelDetailsItem>
   </div>
 

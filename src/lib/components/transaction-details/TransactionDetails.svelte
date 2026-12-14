@@ -3,18 +3,15 @@
 <script>
   import { mdiAlertCircleOutline, mdiCheck, mdiChevronDown } from "@mdi/js";
 
-  import { Anchor, CopyButton, Icon, Switch } from "@duskit/components";
+  import { Anchor, Icon, Switch } from "@duskit/components";
   import { createValueFormatter } from "#lib/dusk/value/index.js";
-  import {
-    createFiatFormatter,
-    formatDuskExact,
-    luxToDusk,
-  } from "#lib/dusk/currency/index.js";
+  import { formatDuskExact, luxToDusk } from "#lib/dusk/currency/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { formatJson } from "#lib/dusk/json/index.js";
   import { hexToText } from "#lib/dusk/string/index.js";
   import {
     AppAnchor,
+    AppCopyButton,
     DataCard,
     FullValue,
     ListItem,
@@ -50,7 +47,10 @@
   export let market;
 
   const formatter = createValueFormatter("en");
-  const fiatFormatter = createFiatFormatter("en", "usd");
+  const fiatFormatter = new Intl.NumberFormat("en", {
+    currency: "usd",
+    style: "currency",
+  });
 
   /** @type {boolean} */
   let isPayloadToggled = false;
@@ -72,7 +72,7 @@
 
     return usd < 0.01
       ? `${formatDuskExact(lux)} DUSK`
-      : `${formatDuskExact(lux)} DUSK (${fiatFormatter(usd)})`;
+      : `${formatDuskExact(lux)} DUSK (${fiatFormatter.format(usd)})`;
   };
 
   $: usdPrice = market?.currentPrice.usd;
@@ -135,24 +135,70 @@
     ><span class="sr-only">, nothing sent</span>{:else}{text}{/if}
 {/snippet}
 
+<!-- The sender or the receiver: an account, by its name if any, or hidden. -->
+{#snippet partyRow(
+  /** @type {string} */ term,
+  /** @type {{ kind: "account", address: string } | { kind: "shielded" }} */ party,
+  /** @type {string | null} */ label,
+  /** @type {string} */ copyName,
+)}
+  <ListItem wide={party.kind === "account"}>
+    <svelte:fragment slot="term">{term}</svelte:fragment>
+    <svelte:fragment slot="definition">
+      {#if party.kind === "account"}
+        <span class="transaction-details__value">
+          {#if label}
+            <span class="transaction-details__label">{label}</span>
+          {:else}
+            <PrimaryName address={party.address} />
+          {/if}
+          <AppAnchor
+            className="transaction-details__list-anchor chain-link"
+            href="/accounts/?key={party.address}"
+            ><FullValue value={party.address} /></AppAnchor
+          >
+        </span>
+        <AppCopyButton
+          name={copyName}
+          rawValue={party.address}
+          variant="secondary"
+        />
+      {:else}
+        <span class="transaction-details__hidden">Shielded</span>
+      {/if}
+    </svelte:fragment>
+  </ListItem>
+{/snippet}
+
 <!-- A DuskEVM address or transaction, which opens on DuskEVM's own explorer. -->
-{#snippet onDuskEvm(
+{#snippet duskEvmRow(
+  /** @type {string} */ term,
   /** @type {string} */ value,
   /** @type {string | null} */ href,
+  /** @type {string} */ copyName,
+  /** @type {string} */ after,
 )}
-  {#if href}<Anchor
-      aria-label="{value} on the DuskEVM explorer"
-      className="transaction-details__evm-address chain-link"
-      data-tooltip-id="main-tooltip"
-      data-tooltip-text="Open on the DuskEVM explorer"
-      {href}
-      ><FullValue evm {value} /><span
-        aria-hidden="true"
-        class="transaction-details__evm-site">↗</span
-      ></Anchor
-    >{:else}<span class="transaction-details__evm-address"
-      ><FullValue evm {value} /></span
-    >{/if}
+  <ListItem wide>
+    <svelte:fragment slot="term">{term}</svelte:fragment>
+    <svelte:fragment slot="definition">
+      <span class="transaction-details__value transaction-details__evm"
+        >{#if href}<Anchor
+            aria-label="{value} on the DuskEVM explorer"
+            className="transaction-details__evm-address chain-link"
+            data-tooltip-id="main-tooltip"
+            data-tooltip-text="Open on the DuskEVM explorer"
+            {href}
+            ><FullValue evm {value} /><span
+              aria-hidden="true"
+              class="transaction-details__evm-site">↗</span
+            ></Anchor
+          >{:else}<span class="transaction-details__evm-address"
+            ><FullValue evm {value} /></span
+          >{/if}{after}</span
+      >
+      <AppCopyButton name={copyName} rawValue={value} variant="secondary" />
+    </svelte:fragment>
+  </ListItem>
 {/snippet}
 
 <DataCard
@@ -208,9 +254,7 @@
         <span class="transaction-details__value">
           <FullValue value={data.txid} />
         </span>
-        <CopyButton
-          data-tooltip-id="main-tooltip"
-          data-tooltip-text="Copy to clipboard"
+        <AppCopyButton
           name="transaction ID"
           rawValue={data.txid}
           variant="secondary"
@@ -218,118 +262,33 @@
       </svelte:fragment>
     </ListItem>
 
-    {#if from}
-      <ListItem wide={from.kind === "account"}>
-        <svelte:fragment slot="term">From</svelte:fragment>
-        <svelte:fragment slot="definition">
-          {#if from.kind === "account"}
-            <span class="transaction-details__value">
-              {#if fromLabel}
-                <span class="transaction-details__label">{fromLabel}</span>
-              {:else}
-                <PrimaryName
-                  address={from.address}
-                  href="/accounts/?key={from.address}"
-                />
-              {/if}
-              <AppAnchor
-                className="transaction-details__list-anchor chain-link"
-                href="/accounts/?key={from.address}"
-                ><FullValue value={from.address} /></AppAnchor
-              >
-            </span>
-            <CopyButton
-              data-tooltip-id="main-tooltip"
-              data-tooltip-text="Copy to clipboard"
-              name="sender's account"
-              rawValue={from.address}
-              variant="secondary"
-            />
-          {:else}
-            <span class="transaction-details__hidden">Shielded</span>
-          {/if}
-        </svelte:fragment>
-      </ListItem>
+    {#if from && from.kind !== "contract"}
+      {@render partyRow("From", from, fromLabel, "sender's account")}
     {/if}
 
     <!-- TO: a deposit's DuskEVM address, then the transaction that paid it -->
     {#if duskEvmRecipient}
-      <ListItem wide>
-        <svelte:fragment slot="term">To</svelte:fragment>
-        <svelte:fragment slot="definition">
-          <span class="transaction-details__value transaction-details__evm"
-            >{@render onDuskEvm(
-              duskEvmRecipient,
-              duskEvmAddressUrl(duskEvmRecipient, chainId),
-            )} on DuskEVM</span
-          >
-          <CopyButton
-            data-tooltip-id="main-tooltip"
-            data-tooltip-text="Copy to clipboard"
-            name="DuskEVM address"
-            rawValue={duskEvmRecipient}
-            variant="secondary"
-          />
-        </svelte:fragment>
-      </ListItem>
+      {@render duskEvmRow(
+        "To",
+        duskEvmRecipient,
+        duskEvmAddressUrl(duskEvmRecipient, chainId),
+        "DuskEVM address",
+        " on DuskEVM",
+      )}
     {/if}
     {#await duskEvmArrival then hash}
       {#if hash}
-        <ListItem wide>
-          <svelte:fragment slot="term">DuskEVM transaction</svelte:fragment>
-          <svelte:fragment slot="definition">
-            <span class="transaction-details__value transaction-details__evm"
-              >{@render onDuskEvm(
-                hash,
-                duskEvmTransactionUrl(hash, chainId),
-              )}</span
-            >
-            <CopyButton
-              data-tooltip-id="main-tooltip"
-              data-tooltip-text="Copy to clipboard"
-              name="DuskEVM transaction"
-              rawValue={hash}
-              variant="secondary"
-            />
-          </svelte:fragment>
-        </ListItem>
+        {@render duskEvmRow(
+          "DuskEVM transaction",
+          hash,
+          duskEvmTransactionUrl(hash, chainId),
+          "DuskEVM transaction",
+          "",
+        )}
       {/if}
     {/await}
-    {#if to?.kind === "account"}
-      <ListItem wide>
-        <svelte:fragment slot="term">To</svelte:fragment>
-        <svelte:fragment slot="definition">
-          <span class="transaction-details__value">
-            {#if toLabel}
-              <span class="transaction-details__label">{toLabel}</span>
-            {:else}
-              <PrimaryName
-                address={to.address}
-                href="/accounts/?key={to.address}"
-              />
-            {/if}
-            <AppAnchor
-              className="transaction-details__list-anchor chain-link"
-              href="/accounts/?key={to.address}"
-              ><FullValue value={to.address} /></AppAnchor
-            >
-          </span>
-          <CopyButton
-            data-tooltip-id="main-tooltip"
-            data-tooltip-text="Copy to clipboard"
-            name="receiver's account"
-            rawValue={to.address}
-            variant="secondary"
-          />
-        </svelte:fragment>
-      </ListItem>
-    {:else if to?.kind === "shielded"}
-      <ListItem>
-        <svelte:fragment slot="term">To</svelte:fragment>
-        <span class="transaction-details__hidden" slot="definition"
-          >Shielded</span
-        >
-      </ListItem>
+    {#if to && to.kind !== "contract"}
+      {@render partyRow("To", to, toLabel, "receiver's account")}
     {/if}
 
     {#if data.contract}
@@ -348,9 +307,7 @@
               ><FullValue value={data.contract} /></span
             >
           </span>
-          <CopyButton
-            data-tooltip-id="main-tooltip"
-            data-tooltip-text="Copy to clipboard"
+          <AppCopyButton
             name="contract ID"
             rawValue={data.contract}
             variant="secondary"
@@ -517,9 +474,7 @@
               {#each data.blobHashes as blobHash (blobHash)}
                 <li class="transaction-details__blob-hash">
                   <FullValue value={blobHash} />
-                  <CopyButton
-                    data-tooltip-id="main-tooltip"
-                    data-tooltip-text="Copy to clipboard"
+                  <AppCopyButton
                     name="blob hash"
                     rawValue={blobHash}
                     variant="secondary"

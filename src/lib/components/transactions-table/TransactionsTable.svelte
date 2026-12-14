@@ -10,7 +10,9 @@
   } from "#lib/components/table/index.js";
   import {
     AppAnchor,
+    AppCopyButton,
     RelativeTime,
+    RowAmount,
     TransactionIcon,
     TransactionParty,
     TransactionType,
@@ -20,13 +22,7 @@
     directionOf,
     summarizeTransaction,
   } from "#lib/chain-info/index.js";
-  import { CopyButton } from "@duskit/components";
-  import {
-    formatDusk,
-    formatDuskExact,
-    formatFee,
-  } from "#lib/dusk/currency/index.js";
-  import { formatDateTime } from "#lib/dusk/date/index.js";
+  import { formatDuskExact, formatFee } from "#lib/dusk/currency/index.js";
   import { makeClassName } from "@duskit/string";
   import { shortId } from "#lib/dusk/string/index.js";
   import "./TransactionsTable.css";
@@ -36,9 +32,6 @@
 
   /** @type {Transaction[]}*/
   export let data;
-
-  /** @type {boolean} */
-  export let displayTooltips = false;
 
   /**
    * The compact table, on the home page, leaves out the fee and gives the
@@ -62,13 +55,6 @@
    * @type {string | undefined}
    */
   export let account = undefined;
-
-  /**
-   * @param {Map<string, { name: string, url: string } | null>} found
-   * @param {import("#lib/chain-info/summarizeTransaction.js").TransactionParty | null} party
-   */
-  const nameOf = (found, party) =>
-    party?.kind === "account" ? found.get(party.address) : undefined;
 
   $: isFull = mode === "full";
   $: classes = makeClassName([
@@ -97,23 +83,19 @@
       {@const direction = directionOf(transaction, account)}
       <TableRow>
         <TableCell>
-          <div class="transaction__main">
+          <div class="row-main">
             <TransactionIcon {direction} {transaction} />
-            <div class="transaction__who">
+            <div class="row-lines">
               <span class="transaction__parties">
                 <span class="transaction__party">
                   <span class="sr-only">From</span>
-                  <TransactionParty name={nameOf(names, from)} party={from} />
+                  <TransactionParty {names} party={from} />
                 </span>
                 {#if to}
                   <span aria-hidden="true" class="transaction__arrow">→</span>
                   <span class="transaction__party">
                     <span class="sr-only">To</span>
-                    <TransactionParty
-                      name={nameOf(names, to)}
-                      party={to}
-                      {transaction}
-                    />
+                    <TransactionParty {names} party={to} {transaction} />
                   </span>
                 {/if}
               </span>
@@ -128,9 +110,7 @@
                 <TransactionType
                   data={transaction}
                   {direction}
-                  {displayTooltips}
                   nameContract={to?.kind !== "contract"}
-                  showPrivacy={false}
                 /></span
               >
             </div>
@@ -144,9 +124,7 @@
               >{shortId(transaction.txid)}</AppAnchor
             >
             {#if isFull}
-              <CopyButton
-                data-tooltip-id="main-tooltip"
-                data-tooltip-text="Copy to clipboard"
+              <AppCopyButton
                 name="transaction ID"
                 rawValue={transaction.txid}
               />
@@ -156,12 +134,7 @@
         {#if isFull}
           <TableCell>
             <span class="transaction__time">
-              <RelativeTime
-                autoRefresh
-                data-tooltip-id="main-tooltip"
-                data-tooltip-text={formatDateTime(transaction.date)}
-                date={transaction.date}
-              />
+              <RelativeTime date={transaction.date} />
             </span>
           </TableCell>
           <TableCell align="right">
@@ -176,26 +149,16 @@
           {#if amount.kind === "shielded"}
             <span class="row-amount row-amount--muted">Shielded</span>
           {:else}
-            <span
-              class="row-amount"
-              class:row-amount--muted={failed || amount.lux === 0}
-              class:row-amount--unsent={failed && amount.lux > 0}
-              >{amountSign(direction, amount.lux, failed)}<span
-                title="{formatDuskExact(amount.lux)} DUSK"
-                >{formatDusk(amount.lux)}</span
-              >{#if failed && amount.lux > 0}<span class="sr-only"
-                  >, nothing sent</span
-                >{/if}</span
-            >
+            <RowAmount
+              lux={amount.lux}
+              muted={failed || amount.lux === 0}
+              sign={amountSign(direction, amount.lux, failed)}
+              unsent={failed && amount.lux > 0}
+            />
           {/if}
           {#if !isFull}
             <span class="row-line transaction__time">
-              <RelativeTime
-                autoRefresh
-                data-tooltip-id="main-tooltip"
-                data-tooltip-text={formatDateTime(transaction.date)}
-                date={transaction.date}
-              />
+              <RelativeTime date={transaction.date} />
             </span>
           {/if}
         </TableCell>

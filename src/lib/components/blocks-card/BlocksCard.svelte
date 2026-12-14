@@ -29,9 +29,7 @@
   $: hasMore = Boolean(blocks && itemsToDisplay < blocks.length);
 
   const loadMoreItems = () => {
-    if (blocks && itemsToDisplay < blocks.length) {
-      itemsToDisplay += ITEMS_TO_DISPLAY;
-    }
+    itemsToDisplay += ITEMS_TO_DISPLAY;
   };
 </script>
 

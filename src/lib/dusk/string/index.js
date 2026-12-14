@@ -1,5 +1,3 @@
-export { default as calculateAdaptiveCharCount } from "./calculateAdaptiveCharCount";
-export { default as decodeHexString } from "./decodeHexString";
 export { default as getRelativeTimeString } from "./getRelativeTimeString";
 export { default as hexToBytes } from "./hexToBytes";
 export { default as hexToText } from "./hexToText";
