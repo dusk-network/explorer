@@ -243,6 +243,40 @@ describe("Account page", () => {
     expect(duskAPI.getStake).toHaveBeenCalledTimes(3);
   });
 
+  it("clears the previous account figures while another account is loading", async () => {
+    const other =
+      "n3qToJrMkYCnUkJkFG2a7fEVn2Krj6arVUfuQbZNRk4gcDPQ9jESngvKQGZ4XToGAhS4qFsGzJtiZzDJ5E9TyYA5SZcCJGYfi5cZWBJkzmAmwiScS256TCMZZjmEq6aNuj6";
+    const pendingBalance = Promise.withResolvers();
+    const pendingStake = Promise.withResolvers();
+    const pendingSozu = Promise.withResolvers();
+
+    appStore.setNodeInfo(apiNodeInfo);
+    vi.mocked(getStakedDusk).mockResolvedValueOnce(50_000_000_000n);
+
+    const { container } = render(AccountPage);
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain("50 stDUSK"),
+    );
+    await vi.waitFor(() =>
+      expect(amountsOf(container)).toContain("1,484.92 DUSK"),
+    );
+
+    vi.mocked(duskAPI.getAccountStatus).mockReturnValueOnce(
+      /** @type {any} */ (pendingBalance.promise),
+    );
+    vi.mocked(duskAPI.getStake).mockReturnValueOnce(
+      /** @type {any} */ (pendingStake.promise),
+    );
+    vi.mocked(getStakedDusk).mockReturnValueOnce(
+      /** @type {any} */ (pendingSozu.promise),
+    );
+
+    await act(() => openAccount(other));
+    expect(container.textContent).not.toContain("1,484.92 DUSK");
+    expect(container.textContent).not.toContain("50 stDUSK");
+    appStore.setNodeInfo({ ...apiNodeInfo, chain_id: undefined });
+  });
+
   it("skips invalid account keys", async () => {
     openAccount("notanaccount");
 

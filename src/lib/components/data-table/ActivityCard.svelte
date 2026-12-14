@@ -31,10 +31,16 @@
 
   $effect(() => {
     // Merge late batches without losing names learned since the request.
-    if (shown)
-      getPrimaryNames(accountsOf(shown)).then((found) => {
-        names = new Map([...names, ...found]);
-      });
+    if (!shown) return;
+    let active = true;
+    getPrimaryNames(accountsOf(shown))
+      .then((found) => {
+        if (active && found.size) names = new Map([...names, ...found]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   });
 
   // Starting over (including retry or another account) resets paging.
