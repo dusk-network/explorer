@@ -2,7 +2,7 @@ import { openPage } from "#lib/dusk/test-helpers/page.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import * as appNavigation from "$app/navigation";
-import { decodeBase58 } from "@dusk-network/networks/account";
+import { decodeBase58 } from "@dusk-network/app-core/account";
 import { createLensReader } from "@duskdomains/sdk/lens-reader";
 
 import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";

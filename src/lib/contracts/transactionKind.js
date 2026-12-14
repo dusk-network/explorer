@@ -1,4 +1,4 @@
-import { isBridgeContract } from "@dusk-network/networks/duskevm";
+import { isBridgeContract } from "@dusk-network/app-core/duskevm";
 
 import { STAKE_CONTRACT, networkOf } from "#lib/network/index.js";
 

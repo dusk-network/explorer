@@ -2,7 +2,7 @@
   import {
     formatContractId,
     formatEvmAddress,
-  } from "@dusk-network/networks/format";
+  } from "@dusk-network/app-core/format";
 
   import { AppAnchor } from "#lib/components/index.js";
   import {

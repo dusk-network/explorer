@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { networks } from "@dusk-network/networks";
-import { decodeBase58 } from "@dusk-network/networks/account";
+import { decodeBase58 } from "@dusk-network/app-core/account";
 import { PINNED_RELEASES as releases } from "@duskdomains/sdk/releases";
 
 import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";

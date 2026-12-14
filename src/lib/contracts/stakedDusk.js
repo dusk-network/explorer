@@ -3,14 +3,14 @@ import cached from "#lib/dusk/cached.js";
 // staked with it: one Multicall for Dusk query, which also asks Sozu's hub
 // which token it names now, so a token it no longer names isn't read as
 // Sozu's. The hub's argument and the replies are as
-// `@dusk-network/networks/sozu` gives them.
+// `@dusk-network/app-core/sozu` gives them.
 
-import { accountToRawKey } from "@dusk-network/networks/account";
+import { accountToRawKey } from "@dusk-network/app-core/account";
 import {
   HUB_NAME_ARGS,
   decodeContractId,
   decodeU64,
-} from "@dusk-network/networks/sozu";
+} from "@dusk-network/app-core/sozu";
 
 import { failureToRejection } from "@duskit/http";
 import { hexToBytes } from "#lib/dusk/string/index.js";
