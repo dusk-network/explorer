@@ -15,7 +15,7 @@
   width: 100%;
 }
 
-.statistics-panel__face {
+.stats-face {
   grid-area: face;
   display: flex;
   flex-direction: column;
@@ -24,43 +24,30 @@
   margin: 0;
 }
 
-.statistics-panel__face .nodes-world-map {
+.stats-face .nodes-world-map {
   max-height: 23.75rem;
 }
 
 /* Where the rings' places come from, under the map: no word left alone. */
-.statistics-panel__face-caption {
+.stats-face-caption {
   color: var(--calm-muted);
   font-size: 0.8125rem;
   text-wrap: pretty;
 }
 
-.statistics-panel__secondary {
-  grid-area: secondary;
-}
-
-.statistics-panel__statistics {
+.stat-cards {
   grid-area: cards;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.statistics-panel__statistics-item {
+.stat {
   min-width: 0;
 }
 
-.statistics-panel__statistics-item[data-tooltip-id] {
+.stat[data-tooltip-id] {
   cursor: help;
-}
-
-.statistics-panel__statistics-item--primary {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.125rem 1.25rem 1.25rem;
-  border: 1px solid var(--calm-line2);
-  border-radius: 1rem;
 }
 
 /*
@@ -68,7 +55,7 @@
  * two lines moves the numbers beside it down with its own.
  */
 @supports (grid-template-rows: subgrid) {
-  .statistics-panel__statistics-item--primary {
+  .stat--primary {
     display: grid;
     grid-row: span 3;
     grid-template-columns: minmax(0, 1fr);
@@ -78,18 +65,12 @@
 }
 
 /* The labels in the ledger's type. */
-.statistics-panel__statistics-item-title {
+.stat-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.5rem;
   min-width: 0;
-  color: var(--calm-muted);
-  font-family: var(--mono-font-family);
-  font-size: var(--ledger-font-size);
-  letter-spacing: var(--ledger-letter-spacing);
-  line-height: 1.3;
-  text-transform: uppercase;
 }
 
 /*
@@ -98,7 +79,7 @@
  * has come for a while, which, on a line of its own, starts under the
  * label's words.
  */
-.statistics-panel__live {
+.stats-live {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -110,11 +91,11 @@
   white-space: nowrap;
 }
 
-.statistics-panel__live--waiting {
+.stats-live--waiting {
   margin-left: 1.5rem;
 }
 
-.statistics-panel__live-dot {
+.stats-live-dot {
   position: relative;
   width: 0.4375rem;
   height: 0.4375rem;
@@ -123,7 +104,7 @@
   flex: 0 0 auto;
 }
 
-.statistics-panel__live-dot::after {
+.stats-live-dot::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -133,11 +114,11 @@
   animation: statistics-panel-live 1.6s ease-out 1;
 }
 
-.statistics-panel__live--waiting .statistics-panel__live-dot {
+.stats-live--waiting .stats-live-dot {
   background-color: var(--calm-subtle);
 }
 
-.statistics-panel__live--waiting .statistics-panel__live-dot::after {
+.stats-live--waiting .stats-live-dot::after {
   animation: none;
 }
 
@@ -154,19 +135,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .statistics-panel__live-dot::after {
+  .stats-live-dot::after {
     animation: none;
   }
 }
 
-.statistics-panel__statistics-item-title .dusk-icon {
+.stat-title .dusk-icon {
   width: 1rem;
   height: 1rem;
   flex: 0 0 auto;
 }
 
 /* A long number puts its unit on the next line, at the left edge. */
-.statistics-panel__statistics-item-value-container {
+.stat-reading {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -176,23 +157,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-.statistics-panel__statistics-item--primary
-  .statistics-panel__statistics-item-value-container {
+.stat--primary .stat-reading {
   font-size: 1.5rem;
   line-height: 1.25;
 }
 
-.statistics-panel__statistics-item-value {
+.stat-value {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.statistics-panel__statistics-item-unit {
+.stat-unit {
   color: var(--calm-muted);
   font-size: 0.875rem;
 }
 
-.statistics-panel__statistics-item-value-container .dusk-icon {
+.stat-reading .dusk-icon {
   align-self: center;
   width: 1rem;
   height: 1rem;
@@ -204,27 +184,28 @@
  * green when up, its words saying the same. Each part stays whole, unless
  * it is longer than the card is wide.
  */
-.statistics-panel__statistics-item-note {
+.stat-note {
   color: var(--calm-muted);
   font-size: 0.8125rem;
   line-height: 1.35;
 }
 
-.statistics-panel__statistics-item-note--down {
+.stat-note--down {
   color: var(--calm-danger);
 }
 
-.statistics-panel__statistics-item-note--up {
+.stat-note--up {
   color: var(--calm-online-text);
 }
 
-.statistics-panel__statistics-item-note-part {
+.stat-note-part {
   display: inline-block;
   max-width: 100%;
 }
 
 /* The rest: one card, its labels and values small. */
-.statistics-panel__secondary {
+.stats-secondary {
+  grid-area: secondary;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -235,7 +216,7 @@
   border-radius: 1rem;
 }
 
-.statistics-panel__statistics-item--secondary {
+.stat--secondary {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -244,7 +225,7 @@
 /* Side by side, as the cards: labels on one row, values on the next. */
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 48rem) {
-    .statistics-panel__statistics-item--secondary {
+    .stat--secondary {
       display: grid;
       grid-row: span 2;
       grid-template-columns: minmax(0, 1fr);
@@ -254,13 +235,11 @@
   }
 }
 
-.statistics-panel__statistics-item--secondary
-  .statistics-panel__statistics-item-value-container {
+.stat--secondary .stat-reading {
   font-size: 0.9375rem;
 }
 
-.statistics-panel__statistics-item--secondary
-  .statistics-panel__statistics-item-unit {
+.stat--secondary .stat-unit {
   font-size: 0.8125rem;
 }
 
@@ -275,30 +254,28 @@
     grid-template-areas:
       "face cards"
       "face secondary";
-    column-gap: 1.5rem;
-    row-gap: 1rem;
+    gap: 1rem 1.5rem;
   }
 
   /* The map in the middle of the numbers' height, when they stand taller. */
-  .statistics-panel__face {
+  .stats-face {
     align-self: center;
   }
 
-  .statistics-panel__statistics {
+  .stat-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .statistics-panel__statistics-item--primary
-    .statistics-panel__statistics-item-value-container {
+  .stat--primary .stat-reading {
     font-size: 1.75rem;
   }
 
   /* The line close under its number. */
-  .statistics-panel__statistics-item-note {
+  .stat-note {
     margin-top: -0.25rem;
   }
 
-  .statistics-panel__secondary {
+  .stats-secondary {
     align-self: start;
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -309,7 +286,7 @@
 
 /* Tablets: the rest in two rows. */
 @media (max-width: 63.99rem) {
-  .statistics-panel__secondary {
+  .stats-secondary {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -325,64 +302,63 @@
     gap: 0.5rem;
   }
 
-  .statistics-panel__face {
+  .stats-face {
     margin: -0.25rem calc(-1 * var(--page-gutter)) 0.25rem;
   }
 
-  .statistics-panel__face-caption {
+  .stats-face-caption {
     padding: 0 var(--page-gutter);
     font-size: 0.75rem;
   }
 
-  .statistics-panel__statistics {
+  .stat-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
-  .statistics-panel__statistics-item--primary {
+  .stat--primary {
     gap: 0.25rem;
     padding: 0.625rem 0.875rem 0.75rem;
     border-radius: 0.875rem;
   }
 
-  .statistics-panel__statistics-item-title .dusk-icon {
+  .stat-title .dusk-icon {
     display: none;
   }
 
-  .statistics-panel__live--waiting {
+  .stats-live--waiting {
     margin-left: 0;
   }
 
-  .statistics-panel__statistics-item--primary
-    .statistics-panel__statistics-item-value-container {
+  .stat--primary .stat-reading {
     font-size: 1.125rem;
   }
 
-  .statistics-panel__statistics-item-unit {
+  .stat-unit {
     font-size: 0.8125rem;
   }
 
   /* A line under a number: smaller, one part to a line. */
-  .statistics-panel__statistics-item-note {
+  .stat-note {
     font-size: 0.75rem;
   }
 
-  .statistics-panel__statistics-item-note-part {
+  .stat-note-part {
     display: block;
   }
 
-  .statistics-panel__statistics-item-note-dot {
+  .stat-note-dot {
     display: none;
   }
 
-  .statistics-panel__secondary {
+  .stats-secondary {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: 0.25rem 0.875rem;
     border-radius: 0.875rem;
   }
 
-  .statistics-panel__statistics-item--secondary {
+  .stat--secondary {
     flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
@@ -390,15 +366,18 @@
     padding: 0.5rem 0;
   }
 
-  .statistics-panel__statistics-item--secondary
-    + .statistics-panel__statistics-item--secondary {
+  .stat--secondary + .stat--secondary {
     border-top: 1px solid var(--calm-line);
   }
 
-  .statistics-panel__statistics-item--secondary
-    .statistics-panel__statistics-item-value-container {
+  .stat--secondary .stat-reading {
     justify-content: flex-end;
     font-size: 0.875rem;
     text-align: right;
   }
+}
+
+/* A value not known, or not there. */
+.stat-empty {
+  color: var(--calm-subtle);
 }

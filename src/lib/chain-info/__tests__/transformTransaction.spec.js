@@ -6,6 +6,10 @@ import { transformTransaction } from "..";
 
 describe("transformTransaction", () => {
   const tx = gqlTransaction.tx;
+  const from =
+    "kT5BamV2Xq6JpnoCq9ux7EmYRShdg4W1sLzyGFUqicmZTqxeMWLiTGpBWNhpjiPtKqvWFFmdxVBAjts3oEnZgPfuiyTRwDdASJQjTSy7wNhHdCeKtzExREcXZsmmMRLwKbXj";
+  const to =
+    "mHWZo9qYUhqp2SEmtWN7EuDKFwVrjgdEyzpHdfLB6R9scRAq5EkUQyLB9fBfCGt1wjxfEpFxHq9MBPVVPY3Lk3JKnQLWZzj7UYAR4mGmeGQZwCaeCS8uA63ZPKnGpjiUnj";
   const expectedTx = {
     amount: 9812378912731,
     blobHashes: [],
@@ -16,7 +20,7 @@ describe("transformTransaction", () => {
     date: new Date(tx.blockTimestamp * 1000),
     deposit: 0,
     feepaid: 290766n,
-    from: "kT5BamV2Xq6JpnoCq9ux7EmYRShdg4W1sLzyGFUqicmZTqxeMWLiTGpBWNhpjiPtKqvWFFmdxVBAjts3oEnZgPfuiyTRwDdASJQjTSy7wNhHdCeKtzExREcXZsmmMRLwKbXj",
+    from: from,
     gaslimit: 500000000,
     gasprice: 1,
     gasspent: 290766,
@@ -29,112 +33,56 @@ describe("transformTransaction", () => {
       fee: {
         gas_limit: "2500000",
         gas_price: "1",
-        refund_address:
-          "kT5BamV2Xq6JpnoCq9ux7EmYRShdg4W1sLzyGFUqicmZTqxeMWLiTGpBWNhpjiPtKqvWFFmdxVBAjts3oEnZgPfuiyTRwDdASJQjTSy7wNhHdCeKtzExREcXZsmmMRLwKbXj",
+        refund_address: from,
       },
       is_deploy: false,
       memo: null,
       nonce: 156,
-      receiver:
-        "mHWZo9qYUhqp2SEmtWN7EuDKFwVrjgdEyzpHdfLB6R9scRAq5EkUQyLB9fBfCGt1wjxfEpFxHq9MBPVVPY3Lk3JKnQLWZzj7UYAR4mGmeGQZwCaeCS8uA63ZPKnGpjiUnj",
-      sender:
-        "kT5BamV2Xq6JpnoCq9ux7EmYRShdg4W1sLzyGFUqicmZTqxeMWLiTGpBWNhpjiPtKqvWFFmdxVBAjts3oEnZgPfuiyTRwDdASJQjTSy7wNhHdCeKtzExREcXZsmmMRLwKbXj",
+      receiver: to,
+      sender: from,
       type: "moonlight",
       value: 9812378912731,
     },
 
     success: true,
-    to: "mHWZo9qYUhqp2SEmtWN7EuDKFwVrjgdEyzpHdfLB6R9scRAq5EkUQyLB9fBfCGt1wjxfEpFxHq9MBPVVPY3Lk3JKnQLWZzj7UYAR4mGmeGQZwCaeCS8uA63ZPKnGpjiUnj",
+    to: to,
     txerror: "",
     txid: "4877687c2dbf154248d3ddee9ba0d81e3431f39056f82a46819da041d4ac0e04",
     txtype: "Moonlight",
   };
 
-  it("should transform a transaction received from the GraphQL API into the format used by the Explorer", () => {
+  it("maps a spent transaction", () => {
     expect(transformTransaction(tx)).toStrictEqual(expectedTx);
   });
 
-  it("should use the call data if present to set the method and contract name", () => {
-    const data = {
-      ...tx,
-      tx: {
-        ...tx.tx,
-        callData: {
-          contractId:
-            "0200000000000000000000000000000000000000000000000000000000000000",
-          fnName: "stake",
-        },
-      },
-    };
-    const expected = {
-      ...expectedTx,
-      contract: data.tx.callData.contractId,
-      method: "stake",
-    };
-
-    expect(transformTransaction(data)).toStrictEqual(expected);
-  });
-
-  it('should use "deploy" as method, if the related property is `true`, regardless of the `callData.fnName` value', () => {
-    const dataA = {
-      ...tx,
-      tx: {
-        ...tx.tx,
-        callData: {
-          contractId:
-            "0200000000000000000000000000000000000000000000000000000000000000",
-          fnName: "stake",
-        },
-        isDeploy: true,
-      },
-    };
-    const dataB = {
-      ...tx,
-      tx: {
-        ...tx.tx,
-        isDeploy: true,
-      },
-    };
-    const expected = {
-      ...expectedTx,
-      method: "deploy",
-    };
-
-    expect(transformTransaction(dataA)).toStrictEqual({
-      ...expected,
-      contract: dataA.tx.callData.contractId,
-    });
-    expect(transformTransaction(dataB)).toStrictEqual(expected);
-  });
-
-  it('should set the method to "blob" if the transaction has blob hashes, regardless of the `isDeploy` or the `callData.fnName` fields', () => {
-    const data = {
-      ...tx,
-      tx: {
-        ...tx.tx,
-        blobHashes: [
-          "3656d71948baff2091090423f3b07701223b00d1a10942e44afe644a30865423",
-          "d26d6ebba9bfb0504040eadec111627f9f562c358f40e035ea9011b48ed7b55b",
-        ],
-        callData: {
-          contractId:
-            "0200000000000000000000000000000000000000000000000000000000000000",
-          fnName: "stake",
-        },
-        isDeploy: true,
-      },
-    };
-    const expected = {
-      ...expectedTx,
-      blobHashes: data.tx.blobHashes,
-      contract: data.tx.callData.contractId,
-      method: "blob",
-    };
-
-    expect(transformTransaction(data)).toStrictEqual(expected);
-  });
-
-  it("should keep the DUSK a call sends to its contract as the deposit", () => {
+  const contractId = "02" + "0".repeat(62);
+  const callData = { contractId, fnName: "stake" };
+  const hashes = [
+    "3656d71948baff2091090423f3b07701223b00d1a10942e44afe644a30865423",
+    "d26d6ebba9bfb0504040eadec111627f9f562c358f40e035ea9011b48ed7b55b",
+  ];
+  it.each([
+    [callData, false, null, "stake"],
+    [callData, true, null, "deploy"],
+    [null, true, null, "deploy"],
+    [callData, true, hashes, "blob"],
+  ])(
+    "prioritizes blobs, deploys and calls in order (%j, %s, %j)",
+    (callData, isDeploy, blobHashes, method) => {
+      expect(
+        transformTransaction({
+          ...tx,
+          tx: { ...tx.tx, callData, isDeploy, blobHashes },
+        }),
+      ).toStrictEqual({
+        ...expectedTx,
+        blobHashes: blobHashes ?? [],
+        contract: callData?.contractId,
+        method,
+      });
+    },
+  );
+  it("keeps a call’s deposit separate", () => {
     const payload = {
       ...JSON.parse(tx.tx.json),
       deposit: 547249940382,
@@ -143,17 +91,8 @@ describe("transformTransaction", () => {
     };
     const data = {
       ...tx,
-      tx: {
-        ...tx.tx,
-        callData: {
-          contractId:
-            "0200000000000000000000000000000000000000000000000000000000000000",
-          fnName: "stake",
-        },
-        json: JSON.stringify(payload),
-      },
+      tx: { ...tx.tx, callData, json: JSON.stringify(payload) },
     };
-
     expect(transformTransaction(data)).toStrictEqual({
       ...expectedTx,
       amount: 0,
@@ -165,7 +104,7 @@ describe("transformTransaction", () => {
     });
   });
 
-  it("should set the success property to `false` if the an error is present and use the message in the `txerror` property", () => {
+  it("retains the failure message", () => {
     const data = {
       ...tx,
       err: "Some error message",

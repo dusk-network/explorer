@@ -10,23 +10,6 @@ import { followBlocks, followChainInfo, followTransactions } from "..";
 const tx = (txid, blockheight, blockhash = `hash-${blockheight}`) =>
   /** @type {Transaction} */ ({ blockhash, blockheight, txid });
 
-/**
- * @param {number} height
- * @param {string[]} [txids]
- * @param {string} [hash]
- * @param {string} [prevblockhash]
- */
-const block = (
-  height,
-  txids = [],
-  hash = `hash-${height}`,
-  prevblockhash = `hash-${height - 1}`,
-) =>
-  /** @type {Block} */ ({
-    header: { hash, height, prevblockhash },
-    transactions: { data: txids.map((txid) => tx(txid, height, hash)) },
-  });
-
 /** @param {{ header: { height: number } }[]} blocks */
 const heights = (blocks) => blocks.map(({ header }) => header.height);
 
@@ -36,123 +19,94 @@ const ids = (transactions) => transactions.map(({ txid }) => txid);
 /**
  * A chain the node answers from: its blocks by height, up to `tip`.
  *
- * @param {number} tip
+ * @param {number} [tip]
  * @param {Record<number, string[]>} [txs] Transaction IDs by height
  */
-function makeChain(tip, txs = {}) {
-  /** @type {Map<number, Block>} */
-  const blocks = new Map();
-
-  const chain = {
-    /** @param {number} height @param {string[]} [txids] @param {string} [hash] */
-    add(height, txids = [], hash = undefined) {
-      const prev = blocks.get(height - 1)?.header.hash;
-
-      blocks.set(height, block(height, txids, hash, prev));
-      chain.tip = Math.max(chain.tip, height);
-    },
-    /** @param {number} from @param {number} to */
-    between(from, to) {
-      /** @type {Block[]} */
-      const found = [];
-
-      for (let h = Math.min(to, chain.tip); h >= from; h--) {
-        const b = blocks.get(h);
-
-        if (b) {
-          found.push(b);
-        }
-      }
-
-      return found;
-    },
-    /** @param {number} height */
-    hashAt(height) {
-      return (height <= chain.tip && blocks.get(height)?.header.hash) || null;
-    },
-    /** @param {number} amount */
-    last(amount) {
-      return chain.between(chain.tip - amount + 1, chain.tip);
-    },
-    /** @param {number} amount */
-    lastTransactions(amount) {
-      return chain
-        .between(0, chain.tip)
-        .flatMap((b) => b.transactions.data)
-        .slice(0, amount);
-    },
-    tip: 0,
-  };
-
-  for (let h = 1; h <= tip; h++) {
-    chain.add(h, txs[h] ?? []);
+function makeChain(tip = 10, txs = {}) {
+  /** @type {Block[]} */
+  const blocks = [];
+  /** @param {number} height @param {string[]} [ids] @param {string} [hash] */
+  function add(height, ids = [], hash = `hash-${height}`) {
+    const prevblockhash =
+      blocks[height - 1]?.header.hash ?? `hash-${height - 1}`;
+    blocks[height] = /** @type {Block} */ ({
+      header: { hash, height, prevblockhash },
+      transactions: { data: ids.map((id) => tx(id, height, hash)) },
+    });
   }
-
-  return chain;
-}
-
-/** @param {ReturnType<typeof makeChain>} chain */
-const blocksReader = (chain) => ({
-  getBlocks: vi.fn(async (/** @type {number} */ amount) => chain.last(amount)),
-  getBlocksAfter: vi.fn(
-    async (/** @type {number} */ from, /** @type {number} */ to) => ({
-      anchor: chain.hashAt(from),
-      blocks: chain.between(from + 1, to),
-    }),
-  ),
-  getLatestChainInfo: vi.fn(async (/** @type {number} */ amount) => ({
-    blocks: chain.last(amount),
-    transactions: chain.lastTransactions(amount),
-  })),
-});
-
-/** @param {ReturnType<typeof makeChain>} chain */
-const transactionsReader = (chain) => ({
-  getChainTip: vi.fn(async () => ({
-    date: new Date(0),
-    ...(({ hash, height }) => ({ hash, height }))(
-      chain.between(chain.tip, chain.tip)[0].header,
+  for (let h = 1; h <= tip; h++) add(h, txs[h]);
+  /** @param {number} from @param {number} to */
+  const between = (from, to) =>
+    blocks.slice(Math.max(from, 1), to + 1).reverse();
+  /** @param {Block[]} range */
+  const transactions = (range) => range.flatMap((b) => b.transactions.data);
+  /** @param {number} n */
+  const last = (n) => between(blocks.length - n, blocks.length - 1);
+  /** @param {number} n */
+  const lastTransactions = (n) => transactions(last(blocks.length)).slice(0, n);
+  /** @param {number} from @param {number} to */
+  const after = (from, to) => ({
+    anchor: blocks[from]?.header.hash ?? null,
+    blocks: between(from + 1, to),
+  });
+  const api = {
+    getBlocks: vi.fn(async (/** @type {number} */ n) => last(n)),
+    getBlocksAfter: vi.fn(
+      async (/** @type {number} */ from, /** @type {number} */ to) =>
+        after(from, to),
     ),
-  })),
-  getTransactions: vi.fn(async (/** @type {number} */ amount) =>
-    chain.lastTransactions(amount),
-  ),
-  getTransactionsAfter: vi.fn(
-    async (/** @type {number} */ from, /** @type {number} */ to) => {
-      const found = chain.between(from + 1, to);
-
-      return {
-        anchor: chain.hashAt(from),
-        blocks: found.map(({ header }) => ({
-          hash: header.hash,
-          height: header.height,
-          prevblockhash: header.prevblockhash,
-        })),
-        transactions: found.flatMap((b) => b.transactions.data),
-      };
-    },
-  ),
-  getTransactionsIn: vi.fn(async (/** @type {number[][]} */ ranges) => {
-    for (const [from, to] of ranges) {
-      if (to - from + 1 > 200) {
-        throw new Error("range too large (max 200 blocks)");
-      }
-    }
-
-    return ranges.flatMap(([from, to]) =>
-      chain.between(from, to).flatMap((b) => b.transactions.data),
-    );
-  }),
-});
-
+    getLatestChainInfo: vi.fn(async (/** @type {number} */ n) => ({
+      blocks: last(n),
+      transactions: lastTransactions(n),
+    })),
+    getChainTip: vi.fn(async () => {
+      const { hash, height } = last(1)[0].header;
+      return { date: new Date(0), hash, height };
+    }),
+    getTransactions: vi.fn(async (/** @type {number} */ n) =>
+      lastTransactions(n),
+    ),
+    getTransactionsAfter: vi.fn(
+      async (/** @type {number} */ from, /** @type {number} */ to) => {
+        const { anchor, blocks } = after(from, to);
+        return {
+          anchor,
+          blocks: blocks.map(({ header: { hash, height, prevblockhash } }) => ({
+            hash,
+            height,
+            prevblockhash,
+          })),
+          transactions: transactions(blocks),
+        };
+      },
+    ),
+    getTransactionsIn: vi.fn(async (/** @type {number[][]} */ ranges) =>
+      ranges.flatMap(([from, to]) => {
+        if (to - from + 1 > 200)
+          throw new Error("range too large (max 200 blocks)");
+        return transactions(between(from, to));
+      }),
+    ),
+  };
+  return { chain: { add, between, last, lastTransactions }, api };
+}
+function blockList() {
+  const { chain, api } = makeChain();
+  return { chain, api, read: followBlocks(api) };
+}
+function txList(
+  tip = 10,
+  /** @type {Record<number,string[]>} */ txs = { 9: ["i1"] },
+) {
+  const { chain, api } = makeChain(tip, txs);
+  return { chain, api, read: followTransactions(api) };
+}
 describe("followBlocks", () => {
-  it("should read the whole list once, then only the blocks after the newest it has", async () => {
-    const chain = makeChain(10);
-    const api = blocksReader(chain);
-    const read = followBlocks(api);
+  it("follows new blocks incrementally", async () => {
+    const { chain, api, read } = blockList();
 
     expect(heights(await read(5))).toStrictEqual([10, 9, 8, 7, 6]);
-    expect(api.getBlocks).toHaveBeenCalledTimes(1);
+    expect(api.getBlocks).toHaveBeenCalledOnce();
     expect(api.getBlocks).toHaveBeenCalledWith(5);
     expect(api.getBlocksAfter).not.toHaveBeenCalled();
 
@@ -160,18 +114,17 @@ describe("followBlocks", () => {
     chain.add(12);
 
     expect(heights(await read(5))).toStrictEqual([12, 11, 10, 9, 8]);
-    expect(api.getBlocksAfter).toHaveBeenCalledTimes(1);
+    expect(api.getBlocksAfter).toHaveBeenCalledOnce();
     expect(api.getBlocksAfter).toHaveBeenLastCalledWith(10, 15);
 
     // Nothing new: the same blocks.
     expect(heights(await read(5))).toStrictEqual([12, 11, 10, 9, 8]);
     expect(api.getBlocksAfter).toHaveBeenLastCalledWith(12, 17);
-    expect(api.getBlocks).toHaveBeenCalledTimes(1);
+    expect(api.getBlocks).toHaveBeenCalledOnce();
   });
 
-  it("should give new objects on every read, so that rows are drawn again", async () => {
-    const chain = makeChain(10);
-    const read = followBlocks(blocksReader(chain));
+  it("refreshes row identities on each read", async () => {
+    const { read } = blockList();
     const first = await read(3);
     const second = await read(3);
 
@@ -179,48 +132,30 @@ describe("followBlocks", () => {
     second.forEach((b, i) => expect(b).not.toBe(first[i]));
   });
 
-  it("should read the whole list again when the chain no longer has its newest block", async () => {
-    const chain = makeChain(10);
-    const api = blocksReader(chain);
-    const read = followBlocks(api);
+  it.each([true, false])(
+    "reloads replaced blocks (anchor current: %s)",
+    async (current) => {
+      const { chain, api, read } = blockList();
+      await read(5);
+      // Block 10 was replaced between the two parts of the read.
+      chain.add(10, [], "another-hash");
+      chain.add(11);
+      if (!current)
+        api.getBlocksAfter.mockResolvedValueOnce({
+          anchor: "hash-10",
+          blocks: chain.between(11, 15),
+        });
 
-    await read(5);
-    chain.add(10, [], "another-hash");
-    chain.add(11);
+      const blocks = await read(5);
 
-    const blocks = await read(5);
+      expect(heights(blocks)).toStrictEqual([11, 10, 9, 8, 7]);
+      expect(blocks[1].header.hash).toBe("another-hash");
+      expect(api.getBlocks).toHaveBeenCalledTimes(2);
+    },
+  );
 
-    expect(heights(blocks)).toStrictEqual([11, 10, 9, 8, 7]);
-    expect(blocks[1].header.hash).toBe("another-hash");
-    expect(api.getBlocks).toHaveBeenCalledTimes(2);
-  });
-
-  it("should read the whole list again when the first block after its newest doesn't follow it", async () => {
-    const chain = makeChain(10);
-    const api = blocksReader(chain);
-    const read = followBlocks(api);
-
-    await read(5);
-
-    // Block 10 was replaced between the two parts of the read.
-    chain.add(10, [], "another-hash");
-    chain.add(11);
-    api.getBlocksAfter.mockResolvedValueOnce({
-      anchor: "hash-10",
-      blocks: chain.between(11, 15),
-    });
-
-    const blocks = await read(5);
-
-    expect(heights(blocks)).toStrictEqual([11, 10, 9, 8, 7]);
-    expect(blocks[1].header.hash).toBe("another-hash");
-    expect(api.getBlocks).toHaveBeenCalledTimes(2);
-  });
-
-  it("should read the whole list again when more blocks came than a read takes", async () => {
-    const chain = makeChain(10);
-    const api = blocksReader(chain);
-    const read = followBlocks(api);
+  it("reloads on range overflow", async () => {
+    const { chain, api, read } = blockList();
 
     await read(5);
 
@@ -233,10 +168,8 @@ describe("followBlocks", () => {
     expect(api.getBlocks).toHaveBeenCalledTimes(2);
   });
 
-  it("should read the whole list again after a failed read, or for another amount", async () => {
-    const chain = makeChain(10);
-    const api = blocksReader(chain);
-    const read = followBlocks(api);
+  it("reloads after failure or a size change", async () => {
+    const { chain, api, read } = blockList();
 
     await read(5);
     api.getBlocksAfter.mockRejectedValueOnce(new Error("offline"));
@@ -252,10 +185,8 @@ describe("followBlocks", () => {
     expect(api.getBlocks).toHaveBeenCalledTimes(3);
   });
 
-  it("should start each read from the list the one before it left", async () => {
-    const chain = makeChain(10);
-    const api = blocksReader(chain);
-    const read = followBlocks(api);
+  it("serializes overlapping reads", async () => {
+    const { chain, api, read } = blockList();
 
     await read(5);
     chain.add(11);
@@ -272,9 +203,12 @@ describe("followBlocks", () => {
 });
 
 describe("followChainInfo", () => {
-  it("should take the new transactions from the new blocks", async () => {
-    const chain = makeChain(10, { 4: ["d1"], 7: ["g1", "g2"], 9: ["i1"] });
-    const api = blocksReader(chain);
+  it("derives transactions from new blocks", async () => {
+    const { chain, api } = makeChain(10, {
+      4: ["d1"],
+      7: ["g1", "g2"],
+      9: ["i1"],
+    });
     const read = followChainInfo(api);
     const first = await read(3);
 
@@ -288,13 +222,12 @@ describe("followChainInfo", () => {
 
     expect(heights(second.blocks)).toStrictEqual([12, 11, 10]);
     expect(ids(second.transactions)).toStrictEqual(["k1", "k2", "i1"]);
-    expect(api.getLatestChainInfo).toHaveBeenCalledTimes(1);
+    expect(api.getLatestChainInfo).toHaveBeenCalledOnce();
     expect(api.getBlocksAfter).toHaveBeenCalledWith(10, 13);
   });
 
-  it("should add a block's transactions the first read's list missed", async () => {
-    const chain = makeChain(10, { 7: ["g1"], 10: ["j1"] });
-    const api = blocksReader(chain);
+  it("includes transactions missing from the first read", async () => {
+    const { chain, api } = makeChain(10, { 7: ["g1"], 10: ["j1"] });
 
     // The transactions were read just before block 10.
     api.getLatestChainInfo.mockResolvedValueOnce({
@@ -307,9 +240,8 @@ describe("followChainInfo", () => {
     expect(ids(info.transactions)).toStrictEqual(["j1", "g1"]);
   });
 
-  it("should keep a transaction the first read had before its block once", async () => {
-    const chain = makeChain(11, { 7: ["g1"], 11: ["k1"] });
-    const api = blocksReader(chain);
+  it("deduplicates transactions ahead of their block", async () => {
+    const { chain, api } = makeChain(11, { 7: ["g1"], 11: ["k1"] });
     const read = followChainInfo(api);
 
     // The blocks were read just before block 11, the transactions after.
@@ -326,9 +258,8 @@ describe("followChainInfo", () => {
     expect(ids(info.transactions)).toStrictEqual(["k1", "g1"]);
   });
 
-  it("should leave out the transactions of a block the blocks read replaced, and take the new block's", async () => {
-    const chain = makeChain(10, { 9: ["i1"], 10: ["j1"] });
-    const api = blocksReader(chain);
+  it("excludes transactions orphaned during the read", async () => {
+    const { chain, api } = makeChain(10, { 9: ["i1"], 10: ["j1"] });
     const read = followChainInfo(api);
 
     // The transactions were read before block 10 was replaced, the blocks after.
@@ -346,12 +277,11 @@ describe("followChainInfo", () => {
     chain.add(11);
 
     expect(ids((await read(3)).transactions)).toStrictEqual(["j2", "i1"]);
-    expect(api.getLatestChainInfo).toHaveBeenCalledTimes(1);
+    expect(api.getLatestChainInfo).toHaveBeenCalledOnce();
   });
 
-  it("should read the whole lists again when the chain no longer has its newest block", async () => {
-    const chain = makeChain(10, { 9: ["i1"] });
-    const api = blocksReader(chain);
+  it("reloads on a replaced head", async () => {
+    const { chain, api } = makeChain(10, { 9: ["i1"] });
     const read = followChainInfo(api);
 
     await read(3);
@@ -365,10 +295,9 @@ describe("followChainInfo", () => {
 });
 
 describe("followTransactions", () => {
-  it("should read the last block, then the whole list, then only the transactions after that block", async () => {
-    const chain = makeChain(10, { 3: ["c1"], 6: ["f1", "f2"], 9: ["i1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+  const busyList = () => txList(10, { 3: ["c1"], 6: ["f1", "f2"], 9: ["i1"] });
+  it("reads the tip before following transactions", async () => {
+    const { chain, api, read } = busyList();
 
     expect(ids(await read(3))).toStrictEqual(["i1", "f1", "f2"]);
     expect(api.getChainTip.mock.invocationCallOrder[0]).toBeLessThan(
@@ -385,13 +314,11 @@ describe("followTransactions", () => {
 
     expect(ids(await read(3))).toStrictEqual(["m1", "k1", "i1"]);
     expect(api.getTransactionsAfter).toHaveBeenLastCalledWith(12, 211);
-    expect(api.getTransactions).toHaveBeenCalledTimes(1);
+    expect(api.getTransactions).toHaveBeenCalledOnce();
   });
 
-  it("should keep a transaction read after the last block once", async () => {
-    const chain = makeChain(11, { 9: ["i1"], 11: ["k1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+  it("deduplicates transactions ahead of the tip", async () => {
+    const { api, read } = txList(11, { 9: ["i1"], 11: ["k1"] });
 
     // The last block was read before block 11, the transactions after it.
     api.getChainTip.mockResolvedValueOnce({
@@ -404,42 +331,32 @@ describe("followTransactions", () => {
     expect(ids(await read(3))).toStrictEqual(["k1", "i1"]);
   });
 
-  it("should read the whole list again when the chain no longer has the last block it saw", async () => {
-    const chain = makeChain(10, { 9: ["i1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+  it.each([true, false])(
+    "reloads transactions after replacement (anchor current: %s)",
+    async (current) => {
+      const { chain, api, read } = txList();
+      await read(3);
+      // Block 10 was replaced between the two parts of the read.
+      chain.add(10, ["j1"], "another-hash");
+      if (!current) {
+        chain.add(11, ["k1"]);
+        api.getTransactionsAfter.mockResolvedValueOnce({
+          anchor: "hash-10",
+          blocks: [
+            { hash: "hash-11", height: 11, prevblockhash: "another-hash" },
+          ],
+          transactions: [tx("k1", 11)],
+        });
+      }
+      expect(ids(await read(3))).toStrictEqual(
+        current ? ["j1", "i1"] : ["k1", "j1", "i1"],
+      );
+      expect(api.getTransactions).toHaveBeenCalledTimes(2);
+    },
+  );
 
-    await read(3);
-    chain.add(10, ["j1"], "another-hash");
-
-    expect(ids(await read(3))).toStrictEqual(["j1", "i1"]);
-    expect(api.getTransactions).toHaveBeenCalledTimes(2);
-  });
-
-  it("should read the whole list again when the first block after the last it saw doesn't follow it", async () => {
-    const chain = makeChain(10, { 9: ["i1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
-
-    await read(3);
-
-    // Block 10 was replaced between the two parts of the read.
-    chain.add(10, ["j1"], "another-hash");
-    chain.add(11, ["k1"]);
-    api.getTransactionsAfter.mockResolvedValueOnce({
-      anchor: "hash-10",
-      blocks: [{ hash: "hash-11", height: 11, prevblockhash: "another-hash" }],
-      transactions: [tx("k1", 11)],
-    });
-
-    expect(ids(await read(3))).toStrictEqual(["k1", "j1", "i1"]);
-    expect(api.getTransactions).toHaveBeenCalledTimes(2);
-  });
-
-  it("should read the whole list again when more blocks came than a read takes", async () => {
-    const chain = makeChain(10, { 9: ["i1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+  it("reloads on range overflow", async () => {
+    const { chain, api, read } = txList();
 
     await read(3);
 
@@ -451,10 +368,8 @@ describe("followTransactions", () => {
     expect(api.getTransactions).toHaveBeenCalledTimes(2);
   });
 
-  it("should read the whole list again after a failed read", async () => {
-    const chain = makeChain(10, { 9: ["i1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+  it("reloads after failure", async () => {
+    const { api, read } = txList();
 
     await read(3);
     api.getTransactionsAfter.mockRejectedValueOnce(new Error("offline"));
@@ -464,7 +379,7 @@ describe("followTransactions", () => {
     expect(api.getTransactions).toHaveBeenCalledTimes(2);
   });
 
-  it("should read only the transactions under the oldest it holds when asked for more, the oldest block's rest included", async () => {
+  it("extends the page through the oldest partial block", async () => {
     // Two transactions a block over the last 3,000 blocks.
     /** @type {Record<number, string[]>} */
     const txs = {};
@@ -473,9 +388,7 @@ describe("followTransactions", () => {
       txs[h] = h % 10 === 0 ? [`a${h}`, `b${h}`] : [];
     }
 
-    const chain = makeChain(3_000, txs);
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+    const { chain, api, read } = txList(3_000, txs);
 
     // 25 cut a block in two.
     expect(ids(await read(25))).toStrictEqual(ids(chain.lastTransactions(25)));
@@ -483,18 +396,16 @@ describe("followTransactions", () => {
     const more = await read(50);
 
     expect(ids(more)).toStrictEqual(ids(chain.lastTransactions(50)));
-    expect(api.getTransactions).toHaveBeenCalledTimes(1);
-    expect(api.getTransactionsIn).toHaveBeenCalledTimes(1);
+    expect(api.getTransactions).toHaveBeenCalledOnce();
+    expect(api.getTransactionsIn).toHaveBeenCalledOnce();
 
     // And on: the next ones, each once, in order.
     expect(ids(await read(75))).toStrictEqual(ids(chain.lastTransactions(75)));
-    expect(api.getTransactions).toHaveBeenCalledTimes(1);
+    expect(api.getTransactions).toHaveBeenCalledOnce();
   });
 
-  it("should keep the transactions a new block pushed past the list's end, for the next page", async () => {
-    const chain = makeChain(10, { 3: ["c1"], 6: ["f1", "f2"], 9: ["i1"] });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
+  it("retains overflow for the next page", async () => {
+    const { chain, api, read } = busyList();
 
     expect(ids(await read(3))).toStrictEqual(["i1", "f1", "f2"]);
 
@@ -503,17 +414,15 @@ describe("followTransactions", () => {
     expect(ids(await read(3))).toStrictEqual(["k1", "i1", "f1"]);
     expect(ids(await read(4))).toStrictEqual(["k1", "i1", "f1", "f2"]);
     expect(api.getTransactionsIn).not.toHaveBeenCalled();
-    expect(api.getTransactions).toHaveBeenCalledTimes(1);
+    expect(api.getTransactions).toHaveBeenCalledOnce();
   });
 
-  it("should read the whole list again when the blocks under the oldest it holds hold too few", async () => {
-    const chain = makeChain(5_000, {
+  it("reloads when older blocks cannot fill the page", async () => {
+    const { api, read } = txList(5_000, {
       10: ["z1"],
       4_990: ["x1"],
       5_000: ["y1"],
     });
-    const api = transactionsReader(chain);
-    const read = followTransactions(api);
 
     await read(2);
 

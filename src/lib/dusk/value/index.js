@@ -1,3 +1,19 @@
 export { default as compareValues } from "./compareValues";
-export { default as createCompactFormatter } from "./createCompactFormatter";
-export { default as createValueFormatter } from "./createValueFormatter";
+/** @param {string} locale */
+export const createCompactFormatter = (locale) =>
+  new Intl.NumberFormat(locale, {
+    notation: "compact",
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+  }).format;
+/** @param {string} locale @param {number} [minimumFractionDigits] @param {number} [maximumFractionDigits] */
+export const createValueFormatter = (
+  locale,
+  minimumFractionDigits = 0,
+  maximumFractionDigits = 9,
+) =>
+  new Intl.NumberFormat(locale, {
+    minimumFractionDigits,
+    maximumFractionDigits,
+  }).format;
+export const formatNumber = createValueFormatter("en");

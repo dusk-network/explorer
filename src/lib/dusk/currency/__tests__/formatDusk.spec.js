@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDusk, formatDuskExact, formatFee } from "..";
+import { formatDusk, formatDuskExact, formatFee, luxToDusk } from "..";
 
 describe("formatDusk", () => {
-  it("should show at most four decimals, cut and trimmed, with the thousands grouped", () => {
+  it("groups thousands and truncates to four decimals", () => {
     expect(formatDusk(1_481_554_712_345)).toBe("1,481.5547");
     expect(formatDusk(500_000_000)).toBe("0.5");
     expect(formatDusk(2_000_000_000)).toBe("2");
@@ -11,7 +11,7 @@ describe("formatDusk", () => {
     expect(formatDusk(-1_234_567_890)).toBe("−1.2345");
   });
 
-  it("should show stakes without float noise", () => {
+  it("avoids floating point noise", () => {
     // 9,435,908.7 DUSK, which LUX × 1e-9 shows as 9,435,908.700000001
     expect(formatDusk(9_435_908_700_000_000)).toBe("9,435,908.7");
     expect(formatDuskExact(9_435_908_700_000_000)).toBe("9,435,908.7");
@@ -21,7 +21,7 @@ describe("formatDusk", () => {
     );
   });
 
-  it("should show two significant digits under 0.01 DUSK, cut, and never show an amount as zero", () => {
+  it("truncates small amounts to two significant digits", () => {
     expect(formatDusk(1_853_542)).toBe("0.0018");
     expect(formatDusk(99_999)).toBe("0.000099");
     expect(formatDusk(100_000)).toBe("0.0001");
@@ -29,7 +29,7 @@ describe("formatDusk", () => {
     expect(formatDuskExact(99_999)).toBe("0.000099999");
   });
 
-  it("should take anything else as zero", () => {
+  it("defaults invalid amounts to zero", () => {
     expect(formatDusk(Number.NaN)).toBe("0");
     expect(formatDusk(undefined)).toBe("0");
     expect(formatDuskExact("not a number")).toBe("0");
@@ -37,11 +37,15 @@ describe("formatDusk", () => {
 });
 
 describe("formatFee", () => {
-  it("should round a fee to the nearest, with two significant digits under 0.01 DUSK, as the wallets do", () => {
+  it("rounds fees below 0.01 DUSK to two significant digits", () => {
     expect(formatFee(1_853_542)).toBe("0.0019");
     expect(formatFee(1_849_999)).toBe("0.0018");
     expect(formatFee(12_345_678)).toBe("0.0123");
     expect(formatFee(49_999)).toBe("0.00005");
     expect(formatFee(0)).toBe("0");
   });
+});
+it("converts LUX to DUSK", () => {
+  expect(luxToDusk(1e9)).toBe(1);
+  expect(luxToDusk(123_456_789_012)).toBe(123.456789012);
 });

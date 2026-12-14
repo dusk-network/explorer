@@ -1,34 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { gqlTransaction } from "#lib/mock-data/index.js";
-import { STAKE_CONTRACT } from "#lib/network/index.js";
-
-import { transformTransaction, visibilityOf } from "..";
-
-/**
- * What an explanation of a transaction's privacy says is hidden, and what
- * it says is public: the sentences that say each.
- *
- * @param {string} text
- */
-const saidOf = (text) => {
-  const sentences = text.split(/\.\s*/);
-
-  return {
-    hidden: sentences.filter((s) => /\bhidden\b/i.test(s)).join(". "),
-    public: sentences.filter((s) => /\b(public|visible)\b/i.test(s)).join(". "),
-  };
-};
-
+import {
+  transaction as transfer,
+  stake as STAKE_CONTRACT,
+} from "#lib/mock-data/transactions.js";
+import { saidOf } from "#lib/dusk/test-helpers/rows.js";
+import { visibilityOf } from "..";
 /*
  * Who sees what of a transaction, as its type's tooltip and its page say:
  * never a public part called hidden, or a hidden one public.
  */
 describe("visibilityOf", () => {
-  const transfer = transformTransaction(gqlTransaction.tx);
   const shielded = { ...transfer, txtype: "Phoenix" };
 
-  it("should call a public transaction public, everything in it visible", () => {
+  it("explains public transfers", () => {
     const { isPublic, label, seen } = visibilityOf(transfer);
 
     expect([isPublic, label]).toStrictEqual([true, "Public"]);
@@ -38,7 +23,7 @@ describe("visibilityOf", () => {
     });
   });
 
-  it("should say what a shielded transfer hides, and what a shielded call still shows", () => {
+  it("distinguishes shielded calls from transfers", () => {
     const shieldedTransfer = visibilityOf(shielded);
     const withDeposit = visibilityOf({
       ...shielded,

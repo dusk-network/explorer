@@ -1,0 +1,48 @@
+.block-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+
+/* The whole row opens the block. */
+.block-row .block-row__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+}
+
+.block-row .block-row__link:focus-visible {
+  outline: none;
+}
+
+.block-row .block-row__link:focus-visible::after {
+  outline: 2px solid var(--calm-focus);
+  outline-offset: -2px;
+}
+/*
+ * Blocks as the web wallet's History rows: the height, when, and what it held.
+ * The block, then who made it, from a set place that new blocks don't move;
+ * the numbers at the end.
+ */
+.blocks-table td:first-child {
+  width: 13rem;
+}
+
+.blocks-table--brief td:first-child {
+  width: 11rem;
+}
+
+.blocks-table td:nth-child(2) {
+  width: 100%;
+}
+
+/* No transactions, or no generator: there, but quiet. */
+.block__none {
+  color: var(--calm-subtle);
+}
+
+/* How full a block with transactions was, and the fees it took, under their numbers. */
+.block__line {
+  display: block;
+}

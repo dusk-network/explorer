@@ -1,10 +1,9 @@
-<svelte:options immutable={true} />
-
 <script>
-  import { mdiAlertCircleOutline, mdiCheck, mdiChevronDown } from "@mdi/js";
+  import { mdiAlertCircleOutline, mdiCheck } from "@mdi/js";
 
+  import { createDataStore } from "@duskit/svelte-stores";
   import { Anchor, Icon, Switch } from "@duskit/components";
-  import { createValueFormatter } from "#lib/dusk/value/index.js";
+  import { formatNumber } from "#lib/dusk/value/index.js";
   import { formatDuskExact, luxToDusk } from "#lib/dusk/currency/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { formatJson } from "#lib/dusk/json/index.js";
@@ -14,12 +13,16 @@
     AppCopyButton,
     DataCard,
     FullValue,
-    ListItem,
+    DetailList,
     StaleDataNotice,
     TransactionIcon,
   } from "#lib/components/index.js";
   import { PrimaryName } from "#lib/containers/index.js";
-  import { summarizeTransaction, visibilityOf } from "#lib/chain-info/index.js";
+  import {
+    plainTypes,
+    summarizeTransaction,
+    visibilityOf,
+  } from "#lib/chain-info/index.js";
   import {
     bridgeDepositRecipient,
     describeCall,
@@ -34,29 +37,14 @@
 
   import "./TransactionDetails.css";
 
-  /** @type {Transaction} */
-  export let data;
+  /** @type {LoadState & {data:Transaction|null, market:MarketData|null}} */
+  let { data, market, ...load } = $props();
+  let isMemoHex = $state(false);
 
-  /** @type {Error | null}*/
-  export let error;
-
-  /** @type {Boolean} */
-  export let loading;
-
-  /** @type {MarketData | null} */
-  export let market;
-
-  const formatter = createValueFormatter("en");
   const fiatFormatter = new Intl.NumberFormat("en", {
     currency: "usd",
     style: "currency",
   });
-
-  /** @type {boolean} */
-  let isPayloadToggled = false;
-
-  /** @type {boolean} */
-  let isMemoHex = false;
 
   /**
    * An amount in DUSK, every decimal of it, with its value in dollars when
@@ -75,425 +63,271 @@
       : `${formatDuskExact(lux)} DUSK (${fiatFormatter.format(usd)})`;
   };
 
-  $: usdPrice = market?.currentPrice.usd;
-
-  // The card shows the details only once there is data.
-  $: ({ amount, from, to } = data
-    ? summarizeTransaction(data)
-    : { amount: null, from: null, to: null });
-  $: memoText = data ? hexToText(data.memo) : null;
-  $: failed = !!data?.txerror;
-  $: visibility = data ? visibilityOf(data) : null;
-  $: chainId = $appStore.nodeInfo.chain_id;
-  $: contractName = data?.contract
-    ? describeCall(data.contract, data.method, chainId).then(({ name }) => name)
-    : Promise.resolve(null);
-
-  /** What a transaction that calls no contract is, by its method. */
-  const plainKinds = new Map([
-    ["blob", "Data blob"],
-    ["deploy", "Contract deployed"],
-    ["transfer", "Transfer"],
-  ]);
-
-  // What it is, as every detail page heads: a call's plain words, as
-  // "Stake", else "Call to" the function it ran; a transfer to an account
-  // the network's labels name says whom, as "Transfer to BSC bridge".
-  $: kindOf = !data
-    ? Promise.resolve("")
-    : data.contract
-      ? describeCall(data.contract, data.method, chainId).then(
-          ({ label }) => label ?? `Call to ${data.method}`,
-          () => `Call to ${data.method}`,
-        )
-      : Promise.resolve(
-          `${plainKinds.get(data.method) ?? data.method}${toLabel ? ` to ${toLabel}` : ""}`,
-        );
-
-  // Its key fact: the DUSK it moves, or would have moved, exactly: the
-  // value sent, or a call's deposit to its contract.
-  $: movedLux =
-    amount && amount.kind !== "shielded" && amount.lux > 0 ? amount.lux : 0;
-
-  // Who a deposit to DuskEVM pays, from its call data, and the DuskEVM
-  // transaction that paid it: asked of DuskEVM's explorer on this page only.
-  $: duskEvmRecipient = data ? bridgeDepositRecipient(data, chainId) : null;
-  $: duskEvmArrival = duskEvmRecipient
-    ? findDepositArrival(data, duskEvmRecipient, chainId).catch(() => null)
-    : Promise.resolve(null);
-  $: fromLabel =
-    from?.kind === "account" ? labelOf(chainId, from.address) : null;
-  $: toLabel = to?.kind === "account" ? labelOf(chainId, to.address) : null;
+  const chainId = $derived($appStore.nodeInfo.chain_id);
+  const call = $derived(
+    data?.contract
+      ? describeCall(data.contract, data.method, chainId).catch(() => null)
+      : null,
+  );
+  const recipient = $derived(data && bridgeDepositRecipient(data, chainId));
+  // A reset invalidates late replies from the previous transaction.
+  const payment = createDataStore(findDepositArrival);
+  const arrival = $derived($payment.data);
+  $effect(() => {
+    if (!data || !recipient) return;
+    payment.getData(data, recipient, chainId);
+    return payment.reset;
+  });
 </script>
 
-<!-- An amount; one a failure would have sent is struck through: it didn't move. -->
-{#snippet sentAmount(
-  /** @type {string} */ text,
-  /** @type {NodeInteger} */ lux,
-)}
-  {#if failed && lux}<span class="transaction-details__unsent">{text}</span
-    ><span class="sr-only">, nothing sent</span>{:else}{text}{/if}
-{/snippet}
+<DataCard
+  {...load}
+  {data}
+  className="transaction-details detail-page"
+  title="Transaction"
+  variant="detail"
+>
+  {#if data}
+    {@const tx = data}
+    {@const { amount, from, to } = summarizeTransaction(tx)}
+    {@const failed = !!tx.txerror}
+    {@const memoText = hexToText(tx.memo)}
+    {@const visibility = visibilityOf(tx)}
+    {@const movedLux =
+      amount.kind !== "shielded" && amount.lux > 0 ? amount.lux : 0}
+    {@const toLabel =
+      to?.kind === "account" ? labelOf(chainId, to.address) : null}
+    {@const kindOf = call
+      ? call.then((result) => result?.label ?? `Call to ${tx.method}`)
+      : Promise.resolve(
+          `${plainTypes.get(tx.method) ?? tx.method}${toLabel ? ` to ${toLabel}` : ""}`,
+        )}
 
-<!-- The sender or the receiver: an account, by its name if any, or hidden. -->
-{#snippet partyRow(
-  /** @type {string} */ term,
-  /** @type {{ kind: "account", address: string } | { kind: "shielded" }} */ party,
-  /** @type {string | null} */ label,
-  /** @type {string} */ copyName,
-)}
-  <ListItem wide={party.kind === "account"}>
-    <svelte:fragment slot="term">{term}</svelte:fragment>
-    <svelte:fragment slot="definition">
-      {#if party.kind === "account"}
-        <span class="transaction-details__value">
-          {#if label}
-            <span class="transaction-details__label">{label}</span>
-          {:else}
-            <PrimaryName address={party.address} />
-          {/if}
+    <!-- Who sent how much to whom, whether it went through, and when. -->
+    <div class="tx-summary detail-summary">
+      <TransactionIcon transaction={data} />
+      <p class="tx-summary-lines summary-lines">
+        <!--
+        What it did; a transfer to an account the network's labels name says
+        whom, as "Transfer to BSC bridge". Who with, how much and the fee are
+        the rows.
+      -->
+        <span class="tx-summary-text summary-text"
+          >{#await kindOf then kind}{movedLux
+              ? `${kind} of `
+              : kind}{#if movedLux}<span class:tx-unsent={failed}
+                >{`${formatDuskExact(movedLux)} DUSK`}</span
+              >{/if}{/await}</span
+        >
+        <span class="tx-summary-meta summary-meta">
+          <span
+            class="tx-outcome"
+            class:tx-outcome--completed={!data.txerror}
+            class:tx-outcome--failed={!!data.txerror}
+            data-tooltip-id={data.txerror ? "main-tooltip" : undefined}
+            data-tooltip-text={data.txerror || undefined}
+            ><Icon
+              path={data.txerror ? mdiAlertCircleOutline : mdiCheck}
+            />{data.txerror ? "Failed" : "Completed"}</span
+          >
+          <span aria-hidden="true">·</span>
+          <span class="tx-time">{formatDateTime(data.date)}</span>
+        </span>
+      </p>
+    </div>
+
+    {#snippet party(/** @type {string|undefined} */ address)}
+      {#if address}
+        {@const label = labelOf(chainId, address)}
+        <span class="tx-value">
+          {#if label}<span class="tx-label">{label}</span>{:else}<PrimaryName
+              {address}
+            />{/if}
           <AppAnchor
-            className="transaction-details__list-anchor chain-link"
-            href="/accounts/?key={party.address}"
-            ><FullValue value={party.address} /></AppAnchor
+            className="tx-list-anchor chain-link"
+            href="/accounts/?key={address}"
+            ><FullValue value={address} /></AppAnchor
           >
         </span>
-        <AppCopyButton
-          name={copyName}
-          rawValue={party.address}
-          variant="secondary"
-        />
-      {:else}
-        <span class="transaction-details__hidden">Shielded</span>
-      {/if}
-    </svelte:fragment>
-  </ListItem>
-{/snippet}
+      {:else}<span class="tx-hidden">Shielded</span>{/if}
+    {/snippet}
+    {@const sender = from?.kind === "account" ? from.address : undefined}
+    {@const receiver = to?.kind === "account" ? to.address : undefined}
+    {#snippet source()}{@render party(sender)}{/snippet}
+    {#snippet destination()}{@render party(receiver)}{/snippet}
 
-<!-- A DuskEVM address or transaction, which opens on DuskEVM's own explorer. -->
-{#snippet duskEvmRow(
-  /** @type {string} */ term,
-  /** @type {string} */ value,
-  /** @type {string | null} */ href,
-  /** @type {string} */ copyName,
-  /** @type {string} */ after,
-)}
-  <ListItem wide>
-    <svelte:fragment slot="term">{term}</svelte:fragment>
-    <svelte:fragment slot="definition">
-      <span class="transaction-details__value transaction-details__evm"
-        >{#if href}<Anchor
+    {#snippet evm(
+      /** @type {string} */ value,
+      /** @type {string|null} */ href,
+      /** @type {string} */ after,
+    )}
+      <span class="tx-value tx-evm">
+        {#if href}<Anchor
             aria-label="{value} on the DuskEVM explorer"
-            className="transaction-details__evm-address chain-link"
+            className="tx-evm-address chain-link"
             data-tooltip-id="main-tooltip"
             data-tooltip-text="Open on the DuskEVM explorer"
             {href}
             ><FullValue evm {value} /><span
               aria-hidden="true"
-              class="transaction-details__evm-site">↗</span
+              class="tx-evm-site">↗</span
             ></Anchor
-          >{:else}<span class="transaction-details__evm-address"
-            ><FullValue evm {value} /></span
-          >{/if}{after}</span
-      >
-      <AppCopyButton name={copyName} rawValue={value} variant="secondary" />
-    </svelte:fragment>
-  </ListItem>
-{/snippet}
+          >{:else}<span class="tx-evm-address"><FullValue evm {value} /></span
+          >{/if}{after}
+      </span>
+    {/snippet}
+    {#snippet depositTo()}{#if recipient}{@render evm(
+          recipient,
+          duskEvmAddressUrl(recipient, chainId),
+          " on DuskEVM",
+        )}{/if}{/snippet}
+    {#snippet paidBy()}{#if arrival}{@render evm(
+          arrival,
+          duskEvmTransactionUrl(arrival, chainId),
+          "",
+        )}{/if}{/snippet}
 
-<DataCard
-  on:retry
-  {data}
-  {error}
-  {loading}
-  className="transaction-details detail-page"
-  title="Transaction"
-  variant="detail"
->
-  <!-- Who sent how much to whom, whether it went through, and when. -->
-  <div class="transaction-details__summary detail-summary">
-    <TransactionIcon transaction={data} />
-    <p class="transaction-details__summary-lines detail-summary__lines">
-      <!--
-        What it did; a transfer to an account the network's labels name says
-        whom, as "Transfer to BSC bridge". Who with, how much and the fee are
-        the rows.
-      -->
-      <span class="transaction-details__summary-text detail-summary__text"
-        >{#await kindOf then kind}{movedLux
-            ? `${kind} of `
-            : kind}{#if movedLux}<span
-              class:transaction-details__unsent={failed}
-              >{`${formatDuskExact(movedLux)} DUSK`}</span
-            >{/if}{/await}</span
-      >
-      <span class="transaction-details__summary-meta detail-summary__meta">
-        <span
-          class="transaction-details__outcome"
-          class:transaction-details__outcome--completed={!data.txerror}
-          class:transaction-details__outcome--failed={!!data.txerror}
-          data-tooltip-id={data.txerror ? "main-tooltip" : undefined}
-          data-tooltip-text={data.txerror || undefined}
-          ><Icon
-            path={data.txerror ? mdiAlertCircleOutline : mdiCheck}
-          />{data.txerror ? "Failed" : "Completed"}</span
-        >
-        <span aria-hidden="true">·</span>
-        <span class="transaction-details__time"
-          >{formatDateTime(data.date)}</span
+    {#snippet contract()}
+      <span class="tx-value tx-contract">
+        {#await call then result}
+          {#if result?.name}<span class="tx-contract-name">{result.name}</span
+            >{/if}
+        {/await}
+        <span class="tx-contract-id"
+          ><FullValue value={tx.contract ?? ""} /></span
         >
       </span>
-    </p>
-  </div>
+    {/snippet}
 
-  <dl class="transaction-details__list detail-rows">
-    <!-- TRANSACTION ID: this page's own, to copy -->
-    <ListItem wide>
-      <svelte:fragment slot="term">ID</svelte:fragment>
-      <svelte:fragment slot="definition">
-        <span class="transaction-details__value">
-          <FullValue value={data.txid} />
-        </span>
-        <AppCopyButton
-          name="transaction ID"
-          rawValue={data.txid}
-          variant="secondary"
-        />
-      </svelte:fragment>
-    </ListItem>
-
-    {#if from && from.kind !== "contract"}
-      {@render partyRow("From", from, fromLabel, "sender's account")}
-    {/if}
-
-    <!-- TO: a deposit's DuskEVM address, then the transaction that paid it -->
-    {#if duskEvmRecipient}
-      {@render duskEvmRow(
-        "To",
-        duskEvmRecipient,
-        duskEvmAddressUrl(duskEvmRecipient, chainId),
-        "DuskEVM address",
-        " on DuskEVM",
-      )}
-    {/if}
-    {#await duskEvmArrival then hash}
-      {#if hash}
-        {@render duskEvmRow(
-          "DuskEVM transaction",
-          hash,
-          duskEvmTransactionUrl(hash, chainId),
-          "DuskEVM transaction",
-          "",
-        )}
-      {/if}
-    {/await}
-    {#if to && to.kind !== "contract"}
-      {@render partyRow("To", to, toLabel, "receiver's account")}
-    {/if}
-
-    {#if data.contract}
-      <ListItem wide>
-        <svelte:fragment slot="term">Contract</svelte:fragment>
-        <svelte:fragment slot="definition">
-          <span
-            class="transaction-details__value transaction-details__contract"
-          >
-            {#await contractName then name}
-              {#if name}
-                <span class="transaction-details__contract-name">{name}</span>
-              {/if}
-            {/await}
-            <span class="transaction-details__contract-id"
-              ><FullValue value={data.contract} /></span
-            >
-          </span>
-          <AppCopyButton
-            name="contract ID"
-            rawValue={data.contract}
-            variant="secondary"
-          />
-        </svelte:fragment>
-      </ListItem>
-    {/if}
-
-    <ListItem>
-      <svelte:fragment slot="term">Amount</svelte:fragment>
-      <svelte:fragment slot="definition">
-        {#if amount?.kind === "shielded"}
-          <span class="transaction-details__hidden">Shielded</span>
-        {:else if amount}
-          {@render sentAmount(toDuskAndUsd(amount.lux, usdPrice), amount.lux)}
-          <StaleDataNotice />
-        {/if}
-      </svelte:fragment>
-    </ListItem>
-
-    <!-- DEPOSIT, when a transfer also sends DUSK to a contract -->
-    {#if amount?.kind === "value" && amount.lux && data.deposit}
-      <ListItem
-        tooltipText="The DUSK the transfer also sent to the contract it called"
+    {#snippet sent(/** @type {NodeInteger} */ lux)}
+      {@const text = toDuskAndUsd(lux, market?.currentPrice.usd)}
+      {#if failed && lux}<span class="tx-unsent">{text}</span><span
+          class="sr-only">, nothing sent</span
+        >{:else}{text}{/if}
+      <StaleDataNotice />
+    {/snippet}
+    {#snippet value()}
+      {#if amount.kind === "shielded"}<span class="tx-hidden">Shielded</span
+        >{:else}{@render sent(amount.lux)}{/if}
+    {/snippet}
+    {#snippet deposit()}{@render sent(tx.deposit ?? 0)}{/snippet}
+    {#snippet method()}<code class="tx-function">{tx.method}</code>{/snippet}
+    {#snippet visible()}<span class="tx-visibility-label"
+        >{visibility.label}</span
+      >{/snippet}
+    {#snippet memo()}
+      <span class="tx-memo"
+        >{memoText === null || isMemoHex ? tx.memo : memoText}</span
       >
-        <svelte:fragment slot="term">Deposit</svelte:fragment>
-        <svelte:fragment slot="definition">
-          {@render sentAmount(
-            toDuskAndUsd(data.deposit, usdPrice),
-            data.deposit,
-          )}
-          <StaleDataNotice />
-        </svelte:fragment>
-      </ListItem>
-    {/if}
-
-    <ListItem>
-      <svelte:fragment slot="term">Fee</svelte:fragment>
-      <svelte:fragment slot="definition">
-        {formatDuskExact(data.feepaid)} DUSK
-      </svelte:fragment>
-    </ListItem>
-
-    <!-- METHOD: the name of the contract's function the call ran -->
-    {#if data.contract}
-      <ListItem wide>
-        <svelte:fragment slot="term">Method</svelte:fragment>
-        <code class="transaction-details__function" slot="definition"
-          >{data.method}</code
+      {#if memoText !== null}
+        <span class="tx-memo-toggle"
+          ><span aria-hidden="true">Hex</span><Switch
+            aria-label="Show memo as hex"
+            bind:checked={isMemoHex}
+          /></span
         >
-      </ListItem>
-    {/if}
-
-    <!-- VISIBILITY: public or shielded; what that shows everyone, on hover -->
-    {#if visibility}
-      <ListItem tooltipText={visibility.seen}>
-        <svelte:fragment slot="term">Visibility</svelte:fragment>
-        <span class="transaction-details__visibility" slot="definition"
-          ><span class="transaction-details__visibility-label"
-            >{visibility.label}</span
-          >
-        </span>
-      </ListItem>
-    {/if}
-
-    {#if data.memo}
-      <ListItem>
-        <svelte:fragment slot="term">Memo</svelte:fragment>
-        <svelte:fragment slot="definition">
-          <span class="transaction-details__memo"
-            >{memoText === null || isMemoHex ? data.memo : memoText}</span
-          >
-          {#if memoText !== null}
-            <span class="transaction-details__memo-toggle">
-              <span aria-hidden="true">Hex</span>
-              <Switch aria-label="Show memo as hex" bind:checked={isMemoHex} />
-            </span>
-          {/if}
-        </svelte:fragment>
-      </ListItem>
-    {/if}
-
-    <ListItem>
-      <svelte:fragment slot="term">Block</svelte:fragment>
-      <svelte:fragment slot="definition">
-        <AppAnchor
-          className="transaction-details__block-link chain-link"
-          href="/blocks/block?id={data.blockhash}"
-          >{formatter(data.blockheight)}</AppAnchor
-        ></svelte:fragment
-      >
-    </ListItem>
-  </dl>
-
-  <!-- Gas, the nonce and the payload, for those who want them. -->
-  <details class="transaction-details__technical detail-technical">
-    <summary
-      class="transaction-details__technical-summary detail-technical__summary"
-      >Details<Icon
-        className="detail-technical__chevron"
-        path={mdiChevronDown}
-      /></summary
-    >
-    <dl class="transaction-details__list detail-rows">
-      <!-- GAS USED, OF THE TRANSACTION'S LIMIT -->
-      <ListItem
-        tooltipText="The gas the transaction used, of the most it could use. Only the gas used is paid for"
-      >
-        <svelte:fragment slot="term">Gas used</svelte:fragment>
-        <svelte:fragment slot="definition"
-          >{formatter(data.gasspent)} of {formatter(
-            data.gaslimit,
-          )}</svelte:fragment
-        >
-      </ListItem>
-
-      <ListItem
-        tooltipText="The transaction gas price, in LUX (1 DUSK = 1,000,000,000 LUX)"
-      >
-        <svelte:fragment slot="term">Gas price</svelte:fragment>
-        <svelte:fragment slot="definition"
-          >{formatter(data.gasprice)} LUX</svelte:fragment
-        >
-      </ListItem>
-
-      {#if data.txtype.toLowerCase() === "moonlight" && data.nonce}
-        <ListItem
-          tooltipText="The number of transactions sent from this account"
-        >
-          <svelte:fragment slot="term">Nonce</svelte:fragment>
-          <svelte:fragment slot="definition">{data.nonce}</svelte:fragment>
-        </ListItem>
       {/if}
+    {/snippet}
+    {#snippet block()}<AppAnchor
+        className="tx-block-link chain-link"
+        href="/blocks/block?id={tx.blockhash}"
+        >{formatNumber(tx.blockheight)}</AppAnchor
+      >{/snippet}
+    <DetailList
+      rows={[
+        { term: "ID", raw: tx.txid, copy: "transaction ID" },
+        from &&
+          from.kind !== "contract" && {
+            term: "From",
+            value: source,
+            raw: sender,
+            copy: sender ? "sender's account" : undefined,
+          },
+        !!recipient && {
+          term: "To",
+          raw: recipient,
+          copy: "DuskEVM address",
+          value: depositTo,
+        },
+        !!arrival && {
+          term: "DuskEVM transaction",
+          raw: arrival,
+          copy: "DuskEVM transaction",
+          value: paidBy,
+        },
+        to &&
+          to.kind !== "contract" && {
+            term: "To",
+            raw: receiver,
+            value: destination,
+            copy: receiver ? "receiver's account" : undefined,
+          },
+        !!tx.contract && {
+          term: "Contract",
+          raw: tx.contract,
+          copy: "contract ID",
+          value: contract,
+        },
+        { term: "Amount", value },
+        amount.kind === "value" &&
+          !!amount.lux &&
+          !!tx.deposit && {
+            term: "Deposit",
+            value: deposit,
+            help: "The DUSK the transfer also sent to the contract it called",
+          },
+        { term: "Fee", value: `${formatDuskExact(tx.feepaid)} DUSK` },
+        !!tx.contract && { term: "Method", wide: true, value: method },
+        { term: "Visibility", value: visible, help: visibility.seen },
+        !!tx.memo && { term: "Memo", value: memo },
+        { term: "Block", value: block },
+      ]}
+    />
 
-      {#if data.payload}
-        <ListItem wide>
-          <svelte:fragment slot="term">
-            <span class="transaction-details__switch-wrapper detail-switch">
-              Payload
-              <Switch
-                aria-label="Show payload"
-                className="transaction-details__payload-switch"
-                bind:checked={isPayloadToggled}
-              />
-            </span>
-          </svelte:fragment>
-
-          <svelte:fragment slot="definition">
-            {#if isPayloadToggled}
-              <pre
-                class="transaction-details__payload detail-payload">{formatJson(
-                  data.payload,
-                )}</pre>
-            {/if}
-          </svelte:fragment>
-        </ListItem>
-      {/if}
-
-      {#if data.blobHashes.length}
-        <ListItem wide>
-          <svelte:fragment slot="term">Blob hashes</svelte:fragment>
-          <svelte:fragment slot="definition">
-            <ul class="transaction-details__blob-hashes">
-              {#each data.blobHashes as blobHash (blobHash)}
-                <li class="transaction-details__blob-hash">
-                  <FullValue value={blobHash} />
-                  <AppCopyButton
-                    name="blob hash"
-                    rawValue={blobHash}
-                    variant="secondary"
-                  />
-                </li>
-              {/each}
-            </ul>
-          </svelte:fragment>
-        </ListItem>
-      {/if}
-
-      {#if data.txerror}
-        <ListItem wide>
-          <svelte:fragment slot="term">Error</svelte:fragment>
-          <code class="transaction-details__error" slot="definition"
-            >{data.txerror}</code
-          >
-        </ListItem>
-      {/if}
-    </dl>
-  </details>
+    {#snippet blobs()}
+      <ul class="tx-blob-hashes">
+        {#each tx.blobHashes as hash (hash)}
+          <li class="tx-blob-hash">
+            <FullValue value={hash} /><AppCopyButton
+              name="blob hash"
+              rawValue={hash}
+              variant="secondary"
+            />
+          </li>
+        {/each}
+      </ul>
+    {/snippet}
+    {#snippet failure()}<code class="tx-error">{tx.txerror}</code>{/snippet}
+    <DetailList
+      technical
+      rows={[
+        {
+          term: "Gas used",
+          value: `${formatNumber(tx.gasspent)} of ${formatNumber(tx.gaslimit)}`,
+          help: "The gas the transaction used, of the most it could use. Only the gas used is paid for",
+        },
+        {
+          term: "Gas price",
+          value: `${formatNumber(tx.gasprice)} LUX`,
+          help: "The transaction gas price, in LUX (1 DUSK = 1,000,000,000 LUX)",
+        },
+        tx.txtype.toLowerCase() === "moonlight" &&
+          !!tx.nonce && {
+            term: "Nonce",
+            value: tx.nonce,
+            help: "The number of transactions sent from this account",
+          },
+        !!tx.payload && {
+          term: "Payload",
+          payload: () => formatJson(tx.payload),
+        },
+        !!tx.blobHashes.length && {
+          term: "Blob hashes",
+          wide: true,
+          value: blobs,
+        },
+        failed && { term: "Error", wide: true, value: failure },
+      ]}
+    />
+  {/if}
 </DataCard>

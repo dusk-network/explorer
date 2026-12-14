@@ -6,24 +6,17 @@ import { WorldMap } from "..";
 describe("WorldMap", () => {
   afterEach(cleanup);
 
-  it("should draw every place, also two that IP lookups put at one point", () => {
+  it("keeps places with identical coordinates", () => {
     // Two cities, and a country, that a lookup gives the same coordinates.
-    const point = { lat: 49.4527, lon: 11.0783 };
+    const point = {
+      lat: 49.4527,
+      lon: 11.0783,
+      country: "Germany",
+      countryCode: "DE",
+    };
     const nodes = [
-      {
-        ...point,
-        city: "Nuremberg",
-        count: 3,
-        country: "Germany",
-        countryCode: "DE",
-      },
-      {
-        ...point,
-        city: "Fürth",
-        count: 2,
-        country: "Germany",
-        countryCode: "DE",
-      },
+      { ...point, city: "Nuremberg", count: 3 },
+      { ...point, city: "Fürth", count: 2 },
       {
         ...point,
         city: "Nuremberg",

@@ -7,6 +7,11 @@ import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";
 
 vi.mock("@duskdomains/sdk/lens-reader", () => ({ createLensReader: vi.fn() }));
 
+const primary = { primary: { spelling: "tdi.dusk" } };
+const found = {
+  name: "tdi.dusk",
+  url: "https://testnet.dusk.domains/name/tdi.dusk",
+};
 const account = hostProvisioners[0].key;
 const accountBytes = Array.from(decodeBase58(account) ?? []);
 
@@ -85,7 +90,7 @@ afterEach(() => {
 });
 
 describe("resolveDuskName", () => {
-  it("should resolve a name through one reader per network, built from the pinned release", async () => {
+  it("reuses the pinned network reader", async () => {
     vi.stubEnv("VITE_NODE_URL", "https://testnet.nodes.dusk.network");
 
     const { createReader, reader, resolveDuskName } = await setup(2);
@@ -98,7 +103,7 @@ describe("resolveDuskName", () => {
       "tdi.dusk",
       expect.arrayContaining(["moonlight_address"]),
     );
-    expect(createReader).toHaveBeenCalledTimes(1);
+    expect(createReader).toHaveBeenCalledOnce();
     expect(createReader).toHaveBeenCalledWith(releases.testnet, {
       artifactBaseUrl: "https://testnet.dusk.domains/",
       fetch: expect.any(Function),
@@ -116,7 +121,7 @@ describe("resolveDuskName", () => {
       "Active",
       [...accountBytes.slice(0, 95), accountBytes[95] ^ 1],
     ],
-  ])("should reject a name %s", async (_, status, record) => {
+  ])("rejects a name %s", async (_, status, record) => {
     const { reader, resolveDuskName } = await setup(1);
 
     reader.resolve.mockResolvedValue(resolved(status, record));
@@ -124,7 +129,7 @@ describe("resolveDuskName", () => {
     await expect(resolveDuskName("tdi.dusk")).rejects.toThrow();
   });
 
-  it("should reject invalid names and failed lookups, and retry a reader that failed to load", async () => {
+  it("rejects invalid names and retries failed readers", async () => {
     const { createReader, reader, resolveDuskName } = await setup(1);
 
     await expect(resolveDuskName("bad_name.dusk")).rejects.toThrow();
@@ -143,45 +148,36 @@ describe("getPrimaryName", () => {
   it.each([
     [1, "https://dusk.domains/name/tdi.dusk"],
     [2, "https://testnet.dusk.domains/name/tdi.dusk"],
-  ])(
-    "should give the verified primary name on chain %i and its page",
-    async (chainId, url) => {
-      const { reader, getPrimaryName } = await setup(chainId);
+  ])("links verified names on chain %i", async (chainId, url) => {
+    const { reader, getPrimaryName } = await setup(chainId);
 
-      reader.verifyPrimary.mockResolvedValue({
-        primary: { spelling: "tdi.dusk" },
-      });
+    reader.verifyPrimary.mockResolvedValue(primary);
 
-      await expect(getPrimaryName(account)).resolves.toStrictEqual({
-        name: "tdi.dusk",
-        url,
-      });
-      expect(reader.verifyPrimary).toHaveBeenCalledWith(decodeBase58(account));
-    },
-  );
+    await expect(getPrimaryName(account)).resolves.toStrictEqual({
+      name: "tdi.dusk",
+      url,
+    });
+    expect(reader.verifyPrimary).toHaveBeenCalledWith(decodeBase58(account));
+  });
 
-  it("should give null without a verified primary or for other input", async () => {
+  it("requires a verified primary", async () => {
     const { reader, getPrimaryName } = await setup(2);
 
     reader.verifyPrimary.mockResolvedValue(null);
 
     await expect(getPrimaryName(account)).resolves.toBeNull();
     await expect(getPrimaryName("abc")).resolves.toBeNull();
-    expect(reader.verifyPrimary).toHaveBeenCalledTimes(1);
+    expect(reader.verifyPrimary).toHaveBeenCalledOnce();
   });
 
-  it("should look an account up once a session, and retry a failed lookup", async () => {
+  it("caches successes and retries failures", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
     const { reader, getPrimaryName } = await setup(2);
-    const found = {
-      name: "tdi.dusk",
-      url: "https://testnet.dusk.domains/name/tdi.dusk",
-    };
 
     reader.verifyPrimary
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValue({ primary: { spelling: "tdi.dusk" } });
+      .mockResolvedValue(primary);
 
     await expect(getPrimaryName(account)).rejects.toThrow("offline");
     await expect(getPrimaryName(account)).resolves.toStrictEqual(found);
@@ -196,7 +192,7 @@ describe("getPrimaryName", () => {
     vi.useRealTimers();
   });
 
-  it("should look up again alone a name the lens refused for want of gas in a batch", async () => {
+  it("retries gas refusals outside the batch", async () => {
     const { createReader, getPrimaryName } = await setup(2);
     const refused = Object.assign(new Error("Lens refused: GasBudget"), {
       reason: "refused",
@@ -208,20 +204,15 @@ describe("getPrimaryName", () => {
     };
     const direct = {
       resolve: vi.fn(),
-      verifyPrimary: vi
-        .fn()
-        .mockResolvedValue({ primary: { spelling: "tdi.dusk" } }),
+      verifyPrimary: vi.fn().mockResolvedValue(primary),
     };
 
     createReader
       .mockResolvedValueOnce(/** @type {any} */ (batched))
       .mockResolvedValueOnce(/** @type {any} */ (direct));
 
-    await expect(getPrimaryName(account)).resolves.toStrictEqual({
-      name: "tdi.dusk",
-      url: "https://testnet.dusk.domains/name/tdi.dusk",
-    });
-    expect(batched.verifyPrimary).toHaveBeenCalledTimes(1);
+    await expect(getPrimaryName(account)).resolves.toStrictEqual(found);
+    expect(batched.verifyPrimary).toHaveBeenCalledOnce();
     expect(direct.verifyPrimary).toHaveBeenCalledExactlyOnceWith(
       decodeBase58(account),
     );
@@ -230,7 +221,7 @@ describe("getPrimaryName", () => {
     expect(createReader.mock.calls[1][1]).not.toHaveProperty("fetch");
   });
 
-  it("should leave any other failed lookup failed, without reading it again", async () => {
+  it("propagates other failures without retry", async () => {
     const { createReader, reader, getPrimaryName, getPrimaryNames } =
       await setup(2);
     const other = hostProvisioners[1].key;
@@ -253,7 +244,7 @@ describe("getPrimaryName", () => {
     );
     await expect(getPrimaryNames([other])).resolves.toStrictEqual(new Map());
     expect(reader.verifyPrimary).toHaveBeenCalledTimes(2);
-    expect(createReader).toHaveBeenCalledTimes(1);
+    expect(createReader).toHaveBeenCalledOnce();
 
     // Nor is a failure kept: the next lookup reads again.
     reader.verifyPrimary.mockResolvedValue(null);
@@ -266,22 +257,54 @@ describe("getPrimaryName", () => {
     );
   });
 
-  it("should ask the node for its network before the layout has", async () => {
+  it("checks the network before layout loads", async () => {
     const { reader, getPrimaryName } = await setup(undefined);
     const { duskAPI } = await import("#lib/services/index.js");
 
     vi.spyOn(duskAPI, "getNodeInfo").mockResolvedValue(apiNodeInfo);
-    reader.verifyPrimary.mockResolvedValue({
-      primary: { spelling: "tdi.dusk" },
-    });
+    reader.verifyPrimary.mockResolvedValue(primary);
 
-    await expect(getPrimaryName(account)).resolves.toStrictEqual({
-      name: "tdi.dusk",
-      url: "https://testnet.dusk.domains/name/tdi.dusk",
-    });
+    await expect(getPrimaryName(account)).resolves.toStrictEqual(found);
   });
 });
 
+/** Send both lens methods through the SDK transport and let the node
+ * answer only the aggregate. @param {(i:number)=>string} nameAt */
+async function batch(nameAt) {
+  const sdk = await setup(2);
+  const lens = releases.testnet.lens.contractId;
+  const fetchSpy = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (url, init) => {
+      if (!String(url).endsWith("/aggregate"))
+        return new Response("Not in the test", { status: 500 });
+      const names = Array.from({ length: countCalls(init?.body) }, (_, i) =>
+        new TextEncoder().encode(nameAt(i)),
+      );
+      return new Response(aggregateReply(names));
+    });
+  sdk.createReader.mockImplementation(async (_, options) => {
+    const read = (/** @type {string} */ fn, body = new Uint8Array(1)) =>
+      /** @type {typeof fetch} */ (options.fetch)(
+        `https://testnet.nodes.dusk.network/on/contracts:${lens}/${fn}`,
+        {
+          body,
+          headers: { "Content-Type": "application/octet-stream" },
+          method: "POST",
+        },
+      );
+    return /** @type {any} */ ({
+      resolve: () =>
+        read("resolve").then(() => resolved("Active", accountBytes)),
+      verifyPrimary: async (/** @type {Uint8Array} */ endpoint) => {
+        const response = await read("reverse", new Uint8Array(endpoint));
+        const spelling = await response.text();
+        return spelling ? { primary: { spelling } } : null;
+      },
+    });
+  });
+  return { ...sdk, fetchSpy };
+}
 describe("getPrimaryNames", () => {
   const { multicall } = networks.testnet.contracts;
   const accounts = hostProvisioners.slice(0, 5).map(({ key }) => key);
@@ -290,55 +313,15 @@ describe("getPrimaryNames", () => {
     vi.restoreAllMocks();
   });
 
-  it("should look up a list's accounts in one Multicall for Dusk query, each once a session", async () => {
+  it("batches distinct accounts once per session", async () => {
     vi.stubEnv("VITE_NODE_URL", "https://testnet.nodes.dusk.network");
 
-    const { createReader, getPrimaryNames } = await setup(2);
-    const lens = releases.testnet.lens.contractId;
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockImplementation(async (url, init) => {
-        // The node answers the multicall's queries, and nothing else.
-        if (!String(url).endsWith("/aggregate")) {
-          return new Response("Not in the test", { status: 500 });
-        }
-
-        const calls = countCalls(init?.body);
-        const names = Array.from({ length: calls }, (slot, i) =>
-          new TextEncoder().encode(i % 2 ? "" : `name${i}.dusk`),
-        );
-
-        return new Response(aggregateReply(names));
-      });
-
-    // A reader that sends each read through the fetch it was given, as the
-    // SDK's transport does, and reads a name from its reply.
-    createReader.mockImplementation(
-      async (_, options) =>
-        /** @type {any} */ ({
-          resolve: vi.fn(),
-          verifyPrimary: async (/** @type {Uint8Array} */ endpoint) => {
-            const fetch = /** @type {typeof globalThis.fetch} */ (
-              options.fetch
-            );
-            const res = await fetch(
-              `https://testnet.nodes.dusk.network/on/contracts:${lens}/reverse`,
-              {
-                body: new Uint8Array(endpoint),
-                headers: { "Content-Type": "application/octet-stream" },
-                method: "POST",
-              },
-            );
-            const spelling = new TextDecoder().decode(await res.arrayBuffer());
-
-            return spelling ? { primary: { spelling } } : null;
-          },
-        }),
+    const { getPrimaryNames, fetchSpy } = await batch((i) =>
+      i % 2 ? "" : `name${i}.dusk`,
     );
-
     const names = await getPrimaryNames([...accounts, accounts[0], null]);
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledOnce();
     expect(String(fetchSpy.mock.calls[0][0])).toBe(
       `https://testnet.nodes.dusk.network/on/contracts:${multicall}/aggregate`,
     );
@@ -358,20 +341,18 @@ describe("getPrimaryNames", () => {
     // The same accounts again: the names are kept for the session.
     await getPrimaryNames(accounts);
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledOnce();
   });
 });
 
 describe("getSearchedName", () => {
   const other = hostProvisioners[1].key;
 
-  it("should give a searched name only when it leads to the account and isn't its primary", async () => {
+  it("verifies the searched alias against the account", async () => {
     const { reader, getSearchedName } = await setup(2);
 
     reader.resolve.mockResolvedValue(resolved("Active", accountBytes));
-    reader.verifyPrimary.mockResolvedValue({
-      primary: { spelling: "tdi.dusk" },
-    });
+    reader.verifyPrimary.mockResolvedValue(primary);
 
     await expect(
       getSearchedName("Domains.dusk ", account),
@@ -387,7 +368,7 @@ describe("getSearchedName", () => {
     await expect(getSearchedName("domains.dusk", other)).resolves.toBeNull();
   });
 
-  it("should look the name and the account's primary name up in one Multicall for Dusk query", async () => {
+  it("batches forward and reverse lookups", async () => {
     vi.stubEnv("VITE_NODE_URL", "https://testnet.nodes.dusk.network");
     // The account check loads later than the reader, as a chunk of its own
     // does when a page opens on a name: on a link to the page.
@@ -397,42 +378,7 @@ describe("getSearchedName", () => {
       return importOriginal();
     });
 
-    const { createReader, getPrimaryName, getSearchedName } = await setup(2);
-    const lens = releases.testnet.lens.contractId;
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockImplementation(async (url, init) =>
-        String(url).endsWith("/aggregate")
-          ? new Response(
-              aggregateReply(
-                Array.from({ length: countCalls(init?.body) }, () =>
-                  Uint8Array.of(1),
-                ),
-              ),
-            )
-          : new Response("Not in the test", { status: 500 }),
-      );
-
-    // A reader whose reads go through the fetch it was given, as the SDK's
-    // transport sends them.
-    createReader.mockImplementation(async (_, options) => {
-      const read = (/** @type {string} */ fn) =>
-        /** @type {typeof fetch} */ (options.fetch)(
-          `https://testnet.nodes.dusk.network/on/contracts:${lens}/${fn}`,
-          {
-            body: new Uint8Array(1),
-            headers: { "Content-Type": "application/octet-stream" },
-            method: "POST",
-          },
-        );
-
-      return /** @type {any} */ ({
-        resolve: () =>
-          read("resolve").then(() => resolved("Active", accountBytes)),
-        verifyPrimary: () => read("reverse").then(() => null),
-      });
-    });
-
+    const { getPrimaryName, getSearchedName, fetchSpy } = await batch(() => "");
     // A page that already showed a name has its reader: the name it was
     // searched by then waits on the account check alone.
     await getPrimaryName(hostProvisioners[1].key);
@@ -447,7 +393,7 @@ describe("getSearchedName", () => {
     vi.doUnmock("@duskdomains/sdk/accounts");
   });
 
-  it("should give null without a name, for other input and when the lookup fails", async () => {
+  it("omits invalid or unresolved aliases", async () => {
     const { reader, getSearchedName } = await setup(2);
 
     reader.resolve.mockRejectedValue(new Error("offline"));
@@ -459,7 +405,7 @@ describe("getSearchedName", () => {
   });
 });
 
-it("should be off on other networks", async () => {
+it("skips unsupported networks", async () => {
   const { createReader, getPrimaryName, resolveDuskName } = await setup(3);
 
   await expect(resolveDuskName("tdi.dusk")).rejects.toThrow();

@@ -3,21 +3,8 @@
   import { Anchor } from "@duskit/components";
 
   import "./DuskName.css";
-
-  /**
-   * A `.dusk` name and its page on the Dusk Domains site.
-   *
-   * @type {{ name: string, url: string }}
-   */
-  export let name;
-
-  /**
-   * The account's page in the explorer, to link the name to.
-   * Without it, the name is plain text.
-   *
-   * @type {string | undefined}
-   */
-  export let href = undefined;
+  /** @type {{name:{ name: string, url: string }, href?:string}} */
+  let { name, href } = $props();
 </script>
 
 <span class="primary-name-group">

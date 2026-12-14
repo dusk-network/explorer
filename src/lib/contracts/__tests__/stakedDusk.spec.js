@@ -43,7 +43,7 @@ describe("getStakedDusk", () => {
     fetchSpy.mockReset();
   });
 
-  it("should read an account's stDUSK and the hub's token in one Multicall for Dusk query, as testnet answered", async () => {
+  it("batches stDUSK balance and hub token on testnet", async () => {
     fetchSpy.mockResolvedValueOnce(
       new Response(fromHex(recorded.reply), { status: 200 }),
     );
@@ -59,7 +59,7 @@ describe("getStakedDusk", () => {
     expect(toHex(init?.body)).toBe(recorded.request);
   });
 
-  it("should give nothing when the hub names another token, or none", async () => {
+  it("rejects missing or mismatched tokens", async () => {
     // Another token's ID, and none: the hub answers an Option.
     for (const [token, named] of [
       [TESTNET_STDUSK, "ab".repeat(32)],
@@ -78,14 +78,14 @@ describe("getStakedDusk", () => {
     await expect(getStakedDusk(recorded.account, 2)).resolves.toBe(5n);
   });
 
-  it("should read nothing off mainnet and testnet, or for an address that isn't an account's", async () => {
+  it("skips unsupported networks and invalid keys", async () => {
     await expect(getStakedDusk(recorded.account, 3)).resolves.toBeNull();
     await expect(getStakedDusk(recorded.account, null)).resolves.toBeNull();
     await expect(getStakedDusk("not-an-account", 2)).resolves.toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("should fail when the node can't be read", async () => {
+  it("propagates node errors", async () => {
     fetchSpy.mockRejectedValue(new TypeError("Failed to fetch"));
 
     await expect(getStakedDusk(recorded.account, 1)).rejects.toThrow(

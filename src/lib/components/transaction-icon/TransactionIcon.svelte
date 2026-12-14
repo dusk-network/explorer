@@ -1,5 +1,3 @@
-<svelte:options immutable={true} />
-
 <script>
   import {
     mdiArrowBottomLeft,
@@ -14,17 +12,8 @@
   import { Icon } from "@duskit/components";
   import { transactionKind } from "#lib/contracts/index.js";
   import { appStore } from "#lib/stores/index.js";
-
-  /** @type {Transaction} */
-  export let transaction;
-
-  /**
-   * On an account's page, which way a transfer went for the account: an
-   * arrow out, an arrow in, or a circle for one sent to itself.
-   *
-   * @type {"in" | "out" | "self" | undefined}
-   */
-  export let direction = undefined;
+  /** @type {{transaction:Transaction, direction?:"in" | "out" | "self"}} */
+  let { transaction, direction } = $props();
 
   /**
    * The icon of each kind of transaction: what it did, never who it was
@@ -40,13 +29,16 @@
     transfer: mdiArrowTopRight,
   };
 
-  $: kind = transactionKind(transaction, $appStore.nodeInfo.chain_id);
-  $: path =
+  const kind = $derived(
+    transactionKind(transaction, $appStore.nodeInfo.chain_id),
+  );
+  const path = $derived(
     kind === "transfer" && direction === "in"
       ? mdiArrowBottomLeft
       : kind === "transfer" && direction === "self"
         ? mdiSync
-        : ICONS[kind];
+        : ICONS[kind],
+  );
 </script>
 
 <span aria-hidden="true" class="row-icon"><Icon {path} /></span>

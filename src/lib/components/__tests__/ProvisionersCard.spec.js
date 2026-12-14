@@ -43,7 +43,7 @@ describe("Provisioners Card", () => {
     await tick();
   };
 
-  it("should find provisioners by staking or owner address", async () => {
+  it("finds staking and owner addresses", async () => {
     const [first] = hostProvisioners;
     const { container, getByRole } = render(ProvisionersCard, { props });
     const search = getByRole("searchbox");
@@ -61,7 +61,7 @@ describe("Provisioners Card", () => {
     expect(rowsOf(container)).toStrictEqual([]);
   });
 
-  it("should sort by each column, descending first, and say which way", async () => {
+  it("sorts each column with an arrow", async () => {
     /** @type {[string, string, number, number, number][]} */
     const rows = [
       ["a", "y", 3, 2, 1],
@@ -111,7 +111,7 @@ describe("Provisioners Card", () => {
     ]);
   });
 
-  it("should find a provisioner by a .dusk name, with one lookup", async () => {
+  it("resolves a name once", async () => {
     const third = hostProvisioners[2];
     const { container, getByRole } = render(ProvisionersCard, { props });
     const search = getByRole("searchbox");
@@ -144,7 +144,7 @@ describe("Provisioners Card", () => {
   });
 
   it.each([[false], [true]])(
-    "should leave out a provisioner with no stake until asked, then find it, unranked (phone: %s)",
+    "reveals unranked accounts on request (mobile %s)",
     async (isSmallScreen) => {
       // One that left, with only its rewards to claim.
       const noStake = /** @type {HostProvisioner} */ (
@@ -176,11 +176,11 @@ describe("Provisioners Card", () => {
       ).not.toBeNull();
 
       if (isSmallScreen) {
-        expect(found()[0].querySelector(".provisioners-list__rank")).toBeNull();
+        expect(found()[0].querySelector(".stake-rank")).toBeNull();
       } else {
-        expect(
-          found()[0].querySelector(".provisioners-table__rank"),
-        ).toHaveTextContent(/^—$/);
+        expect(found()[0].querySelector(".provisioner-rank")).toHaveTextContent(
+          /^—$/,
+        );
       }
     },
   );

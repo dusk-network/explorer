@@ -35,3 +35,24 @@
     margin-left: calc(-1ch - var(--bracket-gap));
   }
 }
+
+/* The same ledger cards show balances and network statistics. */
+:where(.holding, .stat--primary) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border: 1px solid var(--calm-line2);
+  border-radius: 1rem;
+}
+
+.holding-label,
+.stat-title {
+  color: var(--calm-muted);
+  font-family: var(--mono-font-family);
+  font-size: var(--ledger-font-size);
+  letter-spacing: var(--ledger-letter-spacing);
+  line-height: 1.3;
+  text-transform: uppercase;
+}

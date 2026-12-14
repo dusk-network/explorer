@@ -2,7 +2,7 @@
  * A list or a detail page as the web wallet shows them: on the page itself,
  * under a heading in sentence case, with no box around them.
  */
-.data-card__header {
+.card-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -11,7 +11,7 @@
   margin-bottom: 1.25rem;
 }
 
-.data-card__header-title {
+.card-title {
   margin: 0;
   font-size: 1.75rem;
   font-weight: 500;
@@ -24,13 +24,13 @@
  * same line; and the line above a detail page's summary, as
  * [ TRANSACTION ], quieter. Both in the ledger's type.
  */
-.data-card--section .data-card__header {
+.data-card--section .card-header {
   align-items: baseline;
   margin-bottom: 0.5rem;
 }
 
-.data-card--section .data-card__header-title,
-.data-card--detail .data-card__header-title {
+.data-card--section .card-title,
+.data-card--detail .card-title {
   font-family: var(--mono-font-family);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -40,7 +40,7 @@
 }
 
 /* "All blocks": a text link, in the chain's blue. */
-.data-card__header-link {
+.card-link {
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
@@ -48,26 +48,26 @@
   font-size: 0.84375rem;
 }
 
-.data-card__header-link .dusk-icon {
+.card-link .dusk-icon {
   width: 1rem;
   height: 1rem;
 }
 
 /* A detail page: a small line above the summary, which is the headline. */
-.data-card--detail .data-card__header {
+.data-card--detail .card-header {
   margin-bottom: 0.5rem;
 }
 
-.data-card--detail .data-card__header-title {
+.data-card--detail .card-title {
   color: var(--calm-muted);
   font-size: 0.75rem;
 }
 
-.data-card__content {
+.card-content {
   min-width: 0;
 }
 
-.data-card__footer {
+.card-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -77,13 +77,13 @@
 }
 
 /* How many items of a list show, beside its "Show more" button. */
-.data-card__count {
+.card-count {
   color: var(--calm-muted);
   font-size: 0.8125rem;
 }
 
 /* A first load: the throbber, and what it waits for under it. */
-.data-card__loading {
+.card-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -95,17 +95,16 @@
   font-size: 0.875rem;
 }
 
-.data-card__loading .dusk-throbber {
+.card-loading .dusk-throbber {
   color: var(--calm-text);
 }
 
-.data-card__table,
-.data-card__list {
+.card-list {
   overflow-y: auto;
 }
 
 @media (max-width: 47.99rem) {
-  .data-card--page .data-card__header-title {
+  .data-card--page .card-title {
     font-size: 1.5rem;
   }
 }

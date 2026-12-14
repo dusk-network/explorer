@@ -1,37 +1,37 @@
 import { describe, expect, it } from "vitest";
 
-import { gqlTransaction } from "#lib/mock-data/index.js";
-
-import { amountSign, directionOf, transformTransaction } from "..";
-
+import {
+  transaction as transfer,
+  sender,
+  receiver,
+} from "#lib/mock-data/transactions.js";
+import { directionOf, amountSign, summarizeTransaction } from "..";
 describe("directionOf", () => {
-  const transfer = transformTransaction(gqlTransaction.tx);
-  const sender = String(transfer.from);
-  const receiver = String(transfer.to);
-
-  it("should say which way a transaction went for an account", () => {
-    expect(directionOf(transfer, sender)).toBe("out");
-    expect(directionOf(transfer, receiver)).toBe("in");
+  const summary = summarizeTransaction(transfer);
+  it("identifies transfers relative to an account", () => {
+    expect(directionOf(summary, sender)).toBe("out");
+    expect(directionOf(summary, receiver)).toBe("in");
     // The node leaves the receiver out when it is the sender.
-    expect(directionOf({ ...transfer, to: null }, sender)).toBe("self");
+    expect(
+      directionOf(summarizeTransaction({ ...transfer, to: null }), sender),
+    ).toBe("self");
   });
 
-  it("should give no way without an account, or for one not in it", () => {
-    expect(directionOf(transfer, undefined)).toBeUndefined();
-    expect(directionOf(transfer, "someone else")).toBeUndefined();
+  it("omits direction for unrelated accounts", () => {
+    expect(directionOf(summary, undefined)).toBeUndefined();
+    expect(directionOf(summary, "someone else")).toBeUndefined();
   });
 });
 
-describe("amountSign", () => {
-  it("should sign what came in and what went out", () => {
-    expect(amountSign("in", 1, false)).toBe("+");
-    expect(amountSign("out", 1, false)).toBe("−");
-  });
-
-  it("should leave unsigned what went to itself, nothing, or a failure", () => {
-    expect(amountSign("self", 1, false)).toBe("");
-    expect(amountSign(undefined, 1, false)).toBe("");
-    expect(amountSign("out", 0, false)).toBe("");
-    expect(amountSign("in", 1, true)).toBe("");
-  });
-});
+it.each(
+  /** @type {const} */ ([
+    ["in", 1, false, "+"],
+    ["out", 1, false, "−"],
+    ["self", 1, false, ""],
+    [undefined, 1, false, ""],
+    ["out", 0, false, ""],
+    ["in", 1, true, ""],
+  ]),
+)("signs %s amount %i (failed %s)", (direction, lux, failed, sign) =>
+  expect(amountSign(direction, lux, failed)).toBe(sign),
+);

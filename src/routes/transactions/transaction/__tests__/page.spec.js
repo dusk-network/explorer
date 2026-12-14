@@ -1,3 +1,4 @@
+import { saysPending, saysConfirmed } from "#lib/dusk/test-helpers/pending.js";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 
@@ -12,27 +13,6 @@ vi.mock("$app/state", async (importOriginal) => ({
   },
 }));
 
-/**
- * Whether words say a transaction waits for a block.
- *
- * @param {string} text
- */
-const saysPending = (text) =>
-  /\b(mempool|pending|not yet|not confirmed yet|being processed|once it's in a block)\b/i.test(
-    text,
-  );
-
-/**
- * Whether words say a transaction is confirmed: "confirmed", but for "not
- * (yet) (been) confirmed".
- *
- * @param {string} text
- */
-const saysConfirmed = (text) =>
-  /\bconfirmed\b/i.test(
-    text.replace(/\bnot (?:yet )?(?:been )?confirmed\b/gi, ""),
-  );
-
 /*
  * A transaction the node holds in its mempool, not yet in a block.
  */
@@ -46,7 +26,7 @@ describe("Transaction page", () => {
     vi.doUnmock("$app/state");
   });
 
-  it("should show a transaction in the mempool as being processed, with words that say so, and no details", async () => {
+  it("shows a pending banner without details", async () => {
     // No block has it, the mempool does.
     const fetch = vi
       .fn()
@@ -79,7 +59,7 @@ describe("Transaction page", () => {
     expect(body).toMatch(/\w/);
     expect(saysPending(body)).toBe(true);
     expect(saysConfirmed(body)).toBe(false);
-    expect(container.querySelector(".transaction-details__outcome")).toBeNull();
+    expect(container.querySelector(".tx-outcome")).toBeNull();
     expect(String(fetch.mock.calls[0][1]?.body)).toContain(id);
     expect(fetch).toHaveBeenCalledTimes(2);
   });

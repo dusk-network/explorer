@@ -1,13 +1,8 @@
 <script>
-  import { onMount } from "svelte";
-  import { toStore } from "svelte/store";
-  import { navigating, page } from "$app/state";
-  import {
-    BlockDetails,
-    LatestTransactionsCard,
-  } from "#lib/components/index.js";
+  import { page } from "$app/state";
+  import { BlockDetails, ActivityCard } from "#lib/components/index.js";
   import { duskAPI } from "#lib/services/index.js";
-  import { appStore } from "#lib/stores/index.js";
+
   import { createDataStore } from "@duskit/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getBlock);
@@ -20,41 +15,18 @@
     payloadStore.getData(id);
   };
 
-  const navigation = toStore(() =>
-    navigating.from
-      ? {
-          complete: navigating.complete,
-          from: navigating.from,
-          to: navigating.to,
-        }
-      : null,
-  );
+  $effect(() => {
+    getBlock();
+  });
+  const { data, error, isLoading } = $derived($dataStore);
 
-  onMount(getBlock);
-
-  $: if (
-    $navigation &&
-    $navigation.from.route.id === $navigation.to?.route.id
-  ) {
-    $navigation.complete?.then(getBlock);
-  }
-
-  /** @type {Block} */
-  let data;
-
-  $: ({ isSmallScreen } = $appStore);
-  $: ({ error, isLoading } = $dataStore);
-  // Null until it's here, while the card says it loads.
-  $: {
-    data = /** @type {Block} */ ($dataStore.data);
-  }
-  $: ({ data: payloadData } = $payloadStore);
+  const { data: payloadData } = $derived($payloadStore);
 </script>
 
 <section class="block">
   <div class="block__details">
     <BlockDetails
-      on:retry={getBlock}
+      retry={getBlock}
       {data}
       {error}
       loading={isLoading}
@@ -62,13 +34,12 @@
     />
   </div>
   <div class="block__transactions">
-    <LatestTransactionsCard
-      on:retry={getBlock}
+    <ActivityCard
+      retry={getBlock}
       txns={data?.transactions.data}
       {error}
       loading={isLoading}
-      isOnHomeScreen={false}
-      {isSmallScreen}
+      mode="block"
     />
   </div>
 </section>

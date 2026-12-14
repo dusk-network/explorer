@@ -50,7 +50,10 @@ const land = drawn
 
     return `M${units(startX)},${units(startY)}l${steps.join(" ")}z`;
   })
-  .join("");
+  .join("")
+  // SVG permits .5 instead of 0.5 and a minus sign separates coordinates.
+  .replace(/\b0\./g, ".")
+  .replace(/[ ,]-/g, "-");
 
 writeFileSync(
   new URL("land.js", folder),

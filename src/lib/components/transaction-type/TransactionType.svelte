@@ -1,37 +1,10 @@
 <script>
+  import { plainTypes } from "#lib/chain-info/index.js";
   import { describeCall } from "#lib/contracts/index.js";
   import { appStore } from "#lib/stores/index.js";
-  import "./TransactionType.css";
 
-  export let data;
-
-  /**
-   * Which way the transaction went for the account whose page lists it: a
-   * transfer then says so, as the web wallet's History does.
-   *
-   * @type {"in" | "out" | "self" | undefined}
-   */
-  export let direction = undefined;
-
-  /**
-   * Whether a call with no plain words for it is named by its contract, or
-   * "Contract call" for one with no name. A row whose receiver already is
-   * the contract names the function alone.
-   *
-   * @type {boolean}
-   */
-  export let nameContract = true;
-
-  /**
-   * Plain words for a transaction that calls no contract.
-   *
-   * @type {Map<string, string>}
-   */
-  const plainTypes = new Map([
-    ["blob", "Data blob"],
-    ["deploy", "Contract deployed"],
-    ["transfer", "Transfer"],
-  ]);
+  /** @type {{data:Transaction, direction?:"in" | "out" | "self", nameContract?:boolean}} */
+  let { data, direction, nameContract = true } = $props();
 
   /** @type {Record<"in" | "out" | "self", string>} */
   const directionWords = {
@@ -40,41 +13,38 @@
     self: "Sent to itself",
   };
 
-  $: transferDirection =
-    !data.contract && data.method === "transfer" ? direction : undefined;
+  const transferDirection = $derived(
+    !data.contract && data.method === "transfer" ? direction : undefined,
+  );
 
   // What the transaction did and the function a call ran, as main gives
   // them: a call's plain words, as "Claim rewards · withdraw", unless the
   // words already say it; else the contract's name, or "Contract call", and
   // the function, or the function alone where the row names the contract.
-  $: callLabel = data.contract
-    ? describeCall(data.contract, data.method, $appStore.nodeInfo.chain_id)
-        .then(
-          ({ label, name }) =>
-            label ?? (nameContract ? (name ?? "Contract call") : null) ?? "",
-        )
-        .catch(() => (nameContract ? "Contract call" : ""))
-    : Promise.resolve(plainTypes.get(data.method) ?? data.method);
+  const callLabel = $derived(
+    data.contract
+      ? describeCall(data.contract, data.method, $appStore.nodeInfo.chain_id)
+          .then(
+            ({ label, name }) =>
+              label ?? (nameContract ? (name ?? "Contract call") : null) ?? "",
+          )
+          .catch(() => (nameContract ? "Contract call" : ""))
+      : Promise.resolve(plainTypes.get(data.method) ?? data.method),
+  );
 </script>
 
-<div class="transaction-type">
-  <span class="transaction-type__call">
-    {#if transferDirection}
-      <span class="transaction-type__label transaction-type__direction"
-        >{directionWords[transferDirection]}</span
-      >
-    {:else}
-      {#await callLabel then text}
-        {#if text}
-          <span class="transaction-type__label">{text}</span>
-        {/if}
-        {#if data.contract && data.method && data.method.toLowerCase() !== text.toLowerCase()}
-          {#if text}<span aria-hidden="true">·</span>{/if}
-          <code class="transaction-type__method">{data.method}</code>
-        {:else if !text && data.contract}
-          <span class="transaction-type__label">Contract call</span>
-        {/if}
-      {/await}
+{#if transferDirection}
+  {directionWords[transferDirection]}
+{:else}
+  {#await callLabel then text}
+    {#if text}
+      {text}
     {/if}
-  </span>
-</div>
+    {#if data.contract && data.method && data.method.toLowerCase() !== text.toLowerCase()}
+      {#if text}<span aria-hidden="true">·</span>{/if}
+      <code class="tx-function">{data.method}</code>
+    {:else if !text && data.contract}
+      Contract call
+    {/if}
+  {/await}
+{/if}

@@ -3,6 +3,13 @@ import { get } from "svelte/store";
 import { apiNodeInfo } from "#lib/mock-data/index.js";
 
 describe("appStore", () => {
+  const initialNodeInfo = {
+    bootstrapping_nodes: [],
+    chain_id: undefined,
+    kadcast_address: "",
+    version: "",
+    version_build: "",
+  };
   const originalTouchStart = window.ontouchstart;
   const originalMaxTouchPoints = navigator.maxTouchPoints;
 
@@ -26,7 +33,7 @@ describe("appStore", () => {
     });
   });
 
-  it("should be a readable store holding the information needed throughout the whole application", async () => {
+  it("exposes read-only app settings", async () => {
     const { appStore } = await import("..");
     const { env } = import.meta;
 
@@ -40,63 +47,35 @@ describe("appStore", () => {
       hasTouchSupport: false,
       isSmallScreen: false,
       marketDataFetchInterval: Number(env.VITE_MARKET_DATA_REFETCH_INTERVAL),
-      nodeInfo: {
-        bootstrapping_nodes: [],
-        chain_id: undefined,
-        kadcast_address: "",
-        version: "",
-        version_build: "",
-      },
+      nodeInfo: initialNodeInfo,
       provisionersFetchInterval: Number(env.VITE_PROVISIONERS_REFETCH_INTERVAL),
       transactionsListEntries: Number(env.VITE_TRANSACTIONS_LIST_ENTRIES),
     });
   });
 
-  it("should use default values for the fetch intervals if the env vars are missing", async () => {
-    vi.stubEnv("VITE_REFETCH_INTERVAL", "");
-    vi.stubEnv("VITE_MARKET_DATA_REFETCH_INTERVAL", "");
-    vi.stubEnv("VITE_PROVISIONERS_REFETCH_INTERVAL", "");
-
+  it("falls back to the default polling intervals and page sizes", async () => {
+    for (const key of [
+      "REFETCH_INTERVAL",
+      "MARKET_DATA_REFETCH_INTERVAL",
+      "PROVISIONERS_REFETCH_INTERVAL",
+      "BLOCKS_LIST_ENTRIES",
+      "CHAIN_INFO_ENTRIES",
+      "TRANSACTIONS_LIST_ENTRIES",
+    ])
+      vi.stubEnv("VITE_" + key, "");
     const { appStore } = await import("..");
-    const {
-      fetchInterval,
-      marketDataFetchInterval,
-      provisionersFetchInterval,
-    } = get(appStore);
-
-    expect(fetchInterval).toBe(10000);
-    expect(marketDataFetchInterval).toBe(120000);
-    expect(provisionersFetchInterval).toBe(30000);
-
+    expect(get(appStore)).toMatchObject({
+      fetchInterval: 10000,
+      marketDataFetchInterval: 120000,
+      provisionersFetchInterval: 30000,
+      blocksListEntries: 100,
+      chainInfoEntries: 15,
+      transactionsListEntries: 25,
+    });
     vi.unstubAllEnvs();
   });
-
-  it("should use default values for list entry counts if the env vars are missing", async () => {
-    vi.stubEnv("VITE_BLOCKS_LIST_ENTRIES", "");
-    vi.stubEnv("VITE_CHAIN_INFO_ENTRIES", "");
-    vi.stubEnv("VITE_TRANSACTIONS_LIST_ENTRIES", "");
-
+  it("updates node information", async () => {
     const { appStore } = await import("..");
-    const { blocksListEntries, chainInfoEntries, transactionsListEntries } =
-      get(appStore);
-
-    expect(blocksListEntries).toBe(100);
-    expect(chainInfoEntries).toBe(15);
-    expect(transactionsListEntries).toBe(25);
-
-    vi.unstubAllEnvs();
-  });
-
-  it("should expose a service method to set the node info", async () => {
-    const { appStore } = await import("..");
-
-    const initialNodeInfo = {
-      bootstrapping_nodes: [],
-      chain_id: undefined,
-      kadcast_address: "",
-      version: "",
-      version_build: "",
-    };
 
     expect(get(appStore).nodeInfo).toStrictEqual(initialNodeInfo);
 

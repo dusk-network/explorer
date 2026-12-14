@@ -1,14 +1,13 @@
 <script>
   import { Anchor } from "@duskit/components";
   import { shortId } from "#lib/dusk/string/index.js";
-  import { createValueFormatter } from "#lib/dusk/value/index.js";
+  import { formatNumber } from "#lib/dusk/value/index.js";
   import {
     AppCopyButton,
     DuskAmount,
     DuskName,
     FullValue,
-    ListItem,
-    OverviewPanelDetailsItem,
+    DetailList,
   } from "#lib/components/index.js";
   import { getPrimaryName, getSearchedName } from "#lib/dusk-domains/index.js";
   import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
@@ -18,57 +17,24 @@
 
   import "./AccountOverview.css";
 
-  export let accountAddress;
-  export let errorFetchingAccountStatus;
-  export let accountBalance;
-
-  /**
-   * The stake of the account's key: `undefined` while it loads and `null`
-   * when there is none.
-   *
-   * @type {AccountStake | null | undefined}
-   */
-  export let stake = undefined;
-
-  /** @type {boolean} */
-  export let errorFetchingStake = false;
-
-  /**
-   * The stDUSK the account holds, from staking with Sozu: shown only when
-   * there is some.
-   *
-   * @type {bigint | null}
-   */
-  export let stakedDusk = null;
-
-  /**
-   * The last block, to tell when the stake takes part: `null` until it is
-   * known, or when it couldn't be read.
-   *
-   * @type {{ date: Date, height: number } | null}
-   */
-  export let tip = null;
-
-  /**
-   * The `.dusk` name searched for to reach this account, if any. It leads
-   * the header once it resolves to the account, and the account's primary
-   * name follows; it shows nothing more when it is the primary name.
-   *
-   * @type {string | null}
-   */
-  export let searchedName = null;
-
-  $: searchedNameShown = getSearchedName(searchedName, accountAddress).catch(
-    () => null,
-  );
-  $: primaryNameShown = searchedNameShown.then((searched) =>
-    searched ? getPrimaryName(accountAddress).catch(() => null) : null,
-  );
+  /** @type {{
+   * accountAddress:string, errorFetchingAccountStatus:boolean, accountBalance?:NodeInteger,
+   * stake?:AccountStake|null, errorFetchingStake?: boolean, stakedDusk?: bigint|null,
+   * tip?:{date:Date,height:number}|null, searchedName?:string|null
+   * }} */
+  let {
+    accountAddress,
+    errorFetchingAccountStatus,
+    accountBalance,
+    stake,
+    errorFetchingStake = false,
+    stakedDusk,
+    tip,
+    searchedName = null,
+  } = $props();
 
   /** Blocks come every 10 seconds, on mainnet and testnet alike. */
   const BLOCK_MS = 10_000;
-
-  const formatter = createValueFormatter("en");
 
   /**
    * When a block comes, or came, as the last block and the block time
@@ -81,46 +47,62 @@
     new Date(last.date.getTime() + (height - last.height) * BLOCK_MS);
 
   // An account with a stake is a provisioner.
-  $: isProvisioner = !!(stake && (stake.active || stake.inactive));
-  $: kindWord = isProvisioner ? "Provisioner" : "Account";
+  const isProvisioner = $derived(!!(stake && (stake.active || stake.inactive)));
+  const kindWord = $derived(isProvisioner ? "Provisioner" : "Account");
 
   // As lists show addresses: the first and last six characters.
-  $: shortAddress = shortId(accountAddress);
+  const shortAddress = $derived(shortId(accountAddress));
 
   // What the network's labels call the account, before any primary name.
-  $: label = labelOf($appStore.nodeInfo.chain_id, accountAddress);
+  const label = $derived(labelOf($appStore.nodeInfo.chain_id, accountAddress));
 
   // The `.dusk` name the heading gives: the one searched for, or else, for
   // an account the labels don't name, its primary name.
-  $: headingName = searchedNameShown.then(
-    (searched) =>
-      searched ??
-      (label ? null : getPrimaryName(accountAddress).catch(() => null)),
-  );
+  const { headingName, primaryNameShown } = $derived.by(() => {
+    // Read the label and address synchronously so late network information
+    // re-evaluates the heading and each request stays on its original account.
+    const address = accountAddress;
+    const labelled = !!label;
+    const searched = getSearchedName(searchedName, address).catch(() => null);
+    const primary = searched.then((name) =>
+      name || !labelled ? getPrimaryName(address).catch(() => null) : null,
+    );
+    return {
+      headingName: searched.then((name) => name ?? primary),
+      primaryNameShown: searched.then((name) => (name ? primary : null)),
+    };
+  });
+  const holdings = $derived([
+    {
+      label: "Public balance",
+      failed: errorFetchingAccountStatus,
+      lux: accountBalance,
+    },
+    {
+      label: "Native stake",
+      failed: errorFetchingStake,
+      lux:
+        stake === undefined
+          ? undefined
+          : (stake?.active ?? 0n) + (stake?.inactive ?? 0n),
+      sozu: stakedDusk,
+    },
+    {
+      label: "Stake rewards",
+      failed: errorFetchingStake,
+      lux: stake === undefined ? undefined : (stake?.reward ?? 0n),
+    },
+  ]);
 </script>
-
-<!-- An amount the account holds, once it is read. -->
-{#snippet held(
-  /** @type {boolean} */ failed,
-  /** @type {NodeInteger | undefined} */ lux,
-)}
-  {#if failed}
-    <p>N/A</p>
-  {:else if lux !== undefined}
-    <DuskAmount className="account-overview-panel__balance" {lux} />
-  {:else}
-    <p class="account-overview-panel__loading">Loading…</p>
-  {/if}
-{/snippet}
 
 <!--
   Whose page it is: its name, or its address short, then the address in full.
   Then what it holds, with its stake with Sozu if any beside its own, and for
   a provisioner, its stake.
 -->
-<section class="account-overview-panel">
+<section class="account-overview">
   <!-- As the line above a transaction's or a block's summary. -->
-  <p class="account-overview-panel__kind">
+  <p class="account-kind">
     <span aria-hidden="true" class="ledger-bracket">[</span>{kindWord}<span
       aria-hidden="true"
       class="ledger-bracket">]</span
@@ -130,21 +112,17 @@
     The heading holds its name, or what it is and its address, as every
     detail page heads: "Provisioner 271zWx…F9MFrk". Its link sits beside it.
   -->
-  <div class="account-overview-panel__title">
-    <h1 class="account-overview-panel__header">
+  <div class="account-title">
+    <h1 class="account-header">
       {#await headingName}
-        {`${kindWord} `}<span class="account-overview-panel__address"
-          >{shortAddress}</span
-        >
+        {`${kindWord} `}<span class="account-address">{shortAddress}</span>
       {:then name}
         {#if name}
           {name.name}
         {:else if label}
           {label}
         {:else}
-          {`${kindWord} `}<span class="account-overview-panel__address"
-            >{shortAddress}</span
-          >
+          {`${kindWord} `}<span class="account-address">{shortAddress}</span>
         {/if}
       {/await}
     </h1>
@@ -162,12 +140,12 @@
   </div>
   {#await primaryNameShown then primary}
     {#if primary}
-      <p class="account-overview-panel__searched-name">
+      <p class="account-searched-name">
         Primary name: <DuskName name={primary} />
       </p>
     {/if}
   {/await}
-  <div class="account-overview-panel__address-row">
+  <div class="account-address-row">
     <FullValue value={accountAddress} />
     <AppCopyButton
       name="account"
@@ -176,81 +154,68 @@
     />
   </div>
 
-  <div class="account-overview-panel__details">
-    <OverviewPanelDetailsItem subtitle="Public balance">
-      {@render held(errorFetchingAccountStatus, accountBalance)}
-    </OverviewPanelDetailsItem>
-
-    <OverviewPanelDetailsItem subtitle="Native stake">
-      {@render held(
-        errorFetchingStake,
-        stake === undefined
-          ? undefined
-          : (stake?.active ?? 0n) + (stake?.inactive ?? 0n),
-      )}
-      <!-- What the account also staked with Sozu, when it holds stDUSK. -->
-      {#if stakedDusk}
-        <p class="account-overview-panel__sozu">
-          Also staked with Sozu: <span
-            class="account-overview-panel__sozu-amount"
-            title="{formatDuskExact(stakedDusk)} stDUSK"
-            >{formatDusk(stakedDusk)} stDUSK</span
-          >
-        </p>
-      {/if}
-    </OverviewPanelDetailsItem>
-
-    <OverviewPanelDetailsItem subtitle="Stake rewards">
-      {@render held(
-        errorFetchingStake,
-        stake === undefined ? undefined : (stake?.reward ?? 0n),
-      )}
-    </OverviewPanelDetailsItem>
+  <div class="account-details">
+    <!-- Each holding keeps its own loading and failure state. -->
+    {#each holdings as { label, failed, lux, sozu } (label)}
+      <div class="holding">
+        <p class="holding-label">{label}</p>
+        <div class="holding-value">
+          {#if failed}<p>N/A</p>{:else if lux !== undefined}<DuskAmount
+              className="account-balance"
+              {lux}
+            />{:else}<p class="account-loading">Loading…</p>{/if}
+          {#if sozu}
+            <p class="account-sozu">
+              Also staked with Sozu: <span
+                class="account-sozu-amount"
+                title="{formatDuskExact(sozu)} stDUSK"
+                >{formatDusk(sozu)} stDUSK</span
+              >
+            </p>
+          {/if}
+        </div>
+      </div>
+    {/each}
   </div>
 
   {#if stake && isProvisioner}
-    <dl class="account-overview-panel__stake detail-rows">
-      <ListItem>
-        <svelte:fragment slot="term">Active stake</svelte:fragment>
-        <span title="{formatDuskExact(stake.active)} DUSK" slot="definition"
-          >{formatDusk(stake.active)} DUSK</span
+    {@const { active, inactive, faults, hardFaults } = stake}
+    {#snippet eligibility()}{#if tip}
+        <span title="Block {formatNumber(stake.eligibility)}"
+          >{stake.eligibility > tip.height ? "From about" : "Since about"}
+          {formatDateTime(estimateDate(stake.eligibility, tip), {
+            seconds: false,
+            // A day for a past one; a coming one keeps its hour.
+            time: stake.eligibility > tip.height,
+          })}</span
         >
-      </ListItem>
-      <ListItem>
-        <svelte:fragment slot="term">Inactive stake</svelte:fragment>
-        <span title="{formatDuskExact(stake.inactive)} DUSK" slot="definition"
-          >{formatDusk(stake.inactive)} DUSK</span
-        >
-      </ListItem>
-      <ListItem
-        tooltipText="When the stake takes part in consensus and starts to earn rewards"
-      >
-        <svelte:fragment slot="term">Eligibility</svelte:fragment>
-        <svelte:fragment slot="definition">
-          {#if tip}
-            <span title="Block {formatter(stake.eligibility)}"
-              >{stake.eligibility > tip.height ? "From about" : "Since about"}
-              {formatDateTime(estimateDate(stake.eligibility, tip), {
-                seconds: false,
-                // A day for a past one; a coming one keeps its hour.
-                time: stake.eligibility > tip.height,
-              })}</span
-            >
-          {:else}
-            From block {formatter(stake.eligibility)}
-          {/if}
-        </svelte:fragment>
-      </ListItem>
-      <ListItem
-        tooltipText="Soft slashes for missed duties, hard slashes for faults"
-      >
-        <svelte:fragment slot="term">Slashes</svelte:fragment>
-        <svelte:fragment slot="definition"
-          >{stake.faults} soft, {stake.hardFaults} hard</svelte:fragment
-        >
-      </ListItem>
-    </dl>
+      {:else}
+        From block {formatNumber(stake.eligibility)}
+      {/if}{/snippet}
+    {#snippet activeStake()}<span title="{formatDuskExact(active)} DUSK"
+        >{formatDusk(active)} DUSK</span
+      >{/snippet}
+    {#snippet inactiveStake()}<span title="{formatDuskExact(inactive)} DUSK"
+        >{formatDusk(inactive)} DUSK</span
+      >{/snippet}
+    <DetailList
+      className="account-stake detail-rows"
+      rows={[
+        { term: "Active stake", value: activeStake },
+        { term: "Inactive stake", value: inactiveStake },
+        {
+          term: "Eligibility",
+          value: eligibility,
+          help: "When the stake takes part in consensus and starts to earn rewards",
+        },
+        {
+          term: "Slashes",
+          value: `${faults} soft, ${hardFaults} hard`,
+          help: "Soft slashes for missed duties, hard slashes for faults",
+        },
+      ]}
+    />
   {/if}
 
-  <p class="account-overview-panel__note">Shielded funds aren't shown.</p>
+  <p class="account-note">Shielded funds aren't shown.</p>
 </section>

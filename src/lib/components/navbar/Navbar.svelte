@@ -1,12 +1,11 @@
 <script>
-  import { createEventDispatcher } from "svelte";
   import {
     mdiAccountGroupOutline,
     mdiCubeOutline,
     mdiHomeOutline,
     mdiSwapHorizontal,
   } from "@mdi/js";
-  import { toStore } from "svelte/store";
+
   import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
@@ -16,11 +15,7 @@
     DUSK_WORDMARK_LETTERS,
     DUSK_WORDMARK_VIEW_BOX,
   } from "#lib/dusk/icons/index.js";
-  import {
-    AppAnchor,
-    NavList,
-    SearchNotification,
-  } from "#lib/components/index.js";
+  import { AppAnchor, SearchNotification } from "#lib/components/index.js";
   import { SearchField } from "#lib/containers/index.js";
   import {
     isConnected,
@@ -35,25 +30,25 @@
   } from "#lib/navigation/index.js";
   import { appStore } from "#lib/stores/index.js";
 
+  import { Icon } from "@duskit/components";
   import "./Navbar.css";
 
   /**
    * The search that found nothing, whose notice shows until it is closed.
    *
-   * @type {{ query: string, res: Error, suggestion?: string } | null}
+   * @type {SearchMiss | null}
    */
-  let notificationData = null;
+  let notificationData = $state(null);
 
-  /** @type {SearchField} */
+  /** @type {ReturnType<typeof SearchField>} */
   let searchField;
 
   /**
    * Whether a text field has the focus: on a phone the pages bar then
    * makes way for the keyboard.
    */
-  let typing = false;
+  let typing = $state(false);
 
-  /** @type {NavListProp} */
   const navigation = [
     { icon: mdiHomeOutline, link: "/", title: "Home" },
     { icon: mdiCubeOutline, link: "/blocks", title: "Blocks" },
@@ -81,11 +76,6 @@
     );
   };
 
-  /** @param {FocusEvent} event */
-  function handleFocusIn(event) {
-    typing = isField(event.target);
-  }
-
   /**
    * "/" puts the cursor in the search, unless something is typed in a
    * field: then it is the character typed.
@@ -109,10 +99,10 @@
     searchField?.focus();
   }
 
-  const dispatch = createEventDispatcher();
-
   // A search that found nothing replaces the page below until it is closed.
-  $: dispatch("searchMiss", !!notificationData);
+  /** @type {{onSearchMiss:(miss:boolean)=>void}} */
+  let { onSearchMiss } = $props();
+  $effect(() => onSearchMiss(!!notificationData));
 
   /**
    * The query of the search page a search that found nothing is opening,
@@ -128,7 +118,7 @@
    * searches again. From one search to the next, the page searched from
    * stays the one before.
    *
-   * @param {{ query: string, res: Error, suggestion?: string }} miss
+   * @param {SearchMiss} miss
    */
   function showMiss(miss) {
     const shown = searchQueryOf(page.url);
@@ -192,75 +182,74 @@
     }
   });
 
-  const pageUrl = toStore(() => page.url);
+  const { nodeInfo } = $derived($appStore);
+  const known = $derived(isConnected(nodeInfo));
+  const connected = $derived(known && $nodeAnswers);
 
-  $: ({ nodeInfo } = $appStore);
-  $: known = isConnected(nodeInfo);
-  $: connected = known && $nodeAnswers;
-  $: networkName = networkLabel(nodeInfo);
-  $: current = currentPage(
-    $pageUrl.pathname,
-    navigation.map(({ link }) => link),
-    resolve("/").replace(/\/$/, ""),
+  const current = $derived(
+    currentPage(
+      page.url.pathname,
+      navigation.map(({ link }) => link),
+      resolve("/").replace(/\/$/, ""),
+    ),
   );
 </script>
 
 <svelte:window
-  on:focusin={handleFocusIn}
-  on:focusout={() => {
+  onfocusin={(event) => (typing = isField(event.target))}
+  onfocusout={() => {
     typing = false;
   }}
-  on:keydown={handleKeydown}
+  onkeydown={handleKeydown}
 />
 
 <nav class="dusk-navbar" class:dusk-navbar--typing={typing}>
-  <AppAnchor
-    aria-label="Dusk Explorer, home"
-    className="dusk-navbar__brand"
-    href="/"
-  >
+  <AppAnchor aria-label="Dusk Explorer, home" className="nav-brand" href="/">
     <!-- The Dusk wordmark, a thin line and the app's name, as the wallet's. -->
     <svg
       aria-hidden="true"
-      class="dusk-navbar__wordmark"
+      class="nav-wordmark"
       viewBox={DUSK_WORDMARK_VIEW_BOX}
     >
       <path d={DUSK_WORDMARK_GLYPH} fill-rule="evenodd" />
       <path d={DUSK_WORDMARK_LETTERS} />
     </svg>
-    <span aria-hidden="true" class="dusk-navbar__divider"></span>
-    <span class="dusk-navbar__app-label">Explorer</span>
+    <span aria-hidden="true" class="nav-divider"></span>
+    <span class="nav-app-label">Explorer</span>
   </AppAnchor>
 
-  <NavList
-    aria-label="Explorer pages"
-    className="dusk-navbar__pages"
-    {current}
-    {navigation}
-  />
-
-  <div class="dusk-navbar__search">
-    <SearchField
-      bind:this={searchField}
-      on:invalid={(e) => showMiss(e.detail)}
-    />
+  <nav class="nav-pages" aria-label="Explorer pages">
+    {#each navigation as { title, icon, link } (link)}
+      <AppAnchor
+        href={link}
+        aria-current={current === link ? "page" : undefined}
+        className="nav-link"
+      >
+        <Icon aria-hidden="true" className="nav-icon" path={icon} /><span
+          >{title}</span
+        >
+      </AppAnchor>
+    {/each}
+  </nav>
+  <div class="nav-search">
+    <SearchField bind:this={searchField} onInvalid={showMiss} />
 
     {#if notificationData}
       <SearchNotification
         data={notificationData}
-        on:close={closeMiss}
-        on:suggest={(e) => {
+        onClose={closeMiss}
+        onSuggest={(query) => {
           notificationData = null;
-          searchField.search(e.detail);
+          searchField.search(query);
         }}
-        className="dusk-navbar__menu--search-notification"
+        className="nav-notice"
       />
     {/if}
   </div>
 
   <!-- The network, and a dot that says whether its node answers. -->
   <span
-    class="dusk-navbar__network"
+    class="nav-network"
     data-tooltip-id={known && !connected ? "main-tooltip" : undefined}
     data-tooltip-text={known && !connected
       ? "The node isn't answering"
@@ -268,10 +257,10 @@
   >
     <span
       aria-hidden="true"
-      class="dusk-navbar__network-dot"
-      class:dusk-navbar__network-dot--online={connected}
+      class="nav-network-dot"
+      class:nav-network-dot--online={connected}
     ></span>
-    {networkName}
+    {networkLabel(nodeInfo)}
     {#if known && !connected}
       <span class="sr-only">, not answering</span>
     {/if}

@@ -1,5 +1,5 @@
 /* A filter field, as the web wallet's: filled, rounded, quiet. */
-.provisioners-card__search {
+.stake-filter-search {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9,7 +9,7 @@
 }
 
 /* Those with no stake, only rewards left: off by default. */
-.provisioners-card__no-stake {
+.stake-filter-no-stake {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -17,7 +17,7 @@
   font-size: 0.875rem;
 }
 
-.provisioners-card__search .dusk-textbox {
+.stake-filter-search .dusk-textbox {
   width: 100%;
   max-width: 26rem;
   height: 2.375rem;
@@ -29,19 +29,10 @@
   font-size: 0.875rem;
 }
 
-.provisioners-card__search .dusk-textbox::placeholder {
-  color: var(--calm-subtle);
-  opacity: 1;
+.stake-filter-search .dusk-textbox:read-write:enabled:focus {
+  outline: none;
 }
-
-.provisioners-card__search .dusk-textbox:read-write:enabled:focus {
-  outline: 0 none;
-  box-shadow:
-    0 0 0 1px var(--calm-focus),
-    0 0 0 3px var(--calm-focus-ring);
-}
-
-.provisioners-card__empty {
+.stake-filter-empty {
   margin: 0;
   padding: 1.25rem 0;
   border-top: 1px solid var(--calm-line);
@@ -51,7 +42,7 @@
 }
 
 @media (max-width: 47.99rem) {
-  .provisioners-card__search .dusk-textbox {
+  .stake-filter-search .dusk-textbox {
     max-width: none;
     height: 2.75rem;
     font-size: 1rem;

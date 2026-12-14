@@ -114,26 +114,6 @@ const wider = (window, count) =>
   count < PAGE / 4 ? window * 8 : count < PAGE / 2 ? window * 2 : window;
 
 /**
- * The heights read already that the cursor reached, if any.
- *
- * @param {Covered[]} below
- * @param {number} cursor
- */
-const reachedAt = (below, cursor) => below.find((range) => range.hi === cursor);
-
-/**
- * The highest height read already under the cursor, or -1.
- *
- * @param {Covered[]} below
- * @param {number} cursor
- */
-const floorUnder = (below, cursor) =>
-  Math.max(
-    -1,
-    ...below.filter((range) => range.hi < cursor).map((range) => range.hi),
-  );
-
-/**
  * An account's public transactions, a page at a time: `next(size)` gives
  * the next `size` of them, newest first, and whether that was the last.
  *
@@ -142,7 +122,7 @@ const floorUnder = (below, cursor) =>
  */
 export function createAccountHistory(api, address) {
   const at = {
-    /** Heights read under the cursor, not reached yet, highest first. */
+    /** Windows read under the cursor. Each starts above the previous one, so the top of the stack is always the next window to reach. */
     below: /** @type {Covered[]} */ ([]),
 
     /** The highest height not read yet; -1 once all are. */
@@ -190,24 +170,11 @@ export function createAccountHistory(api, address) {
     // them: they come with the next visit.
     const upToTop = entries.filter((entry) => entry.height <= top);
 
-    if (!full) {
-      take(upToTop, 0);
-
-      return;
-    }
+    if (!full) return take(upToTop, 0);
 
     const hi = Math.min(top, completeTo);
 
-    at.below =
-      hi >= 0
-        ? [
-            {
-              entries: newestFirst(upToTop.filter((e) => e.height <= hi)),
-              hi,
-              lo: 0,
-            },
-          ]
-        : [];
+    if (hi >= 0) save(0, hi, upToTop);
     at.cursor = top;
   }
 
@@ -251,32 +218,26 @@ export function createAccountHistory(api, address) {
 
     const hi = range.completeTo;
 
-    at.below = [
-      ...at.below,
-      {
-        entries: newestFirst(range.entries.filter((e) => e.height <= hi)),
-        hi,
-        lo: from,
-      },
-    ].sort((a, b) => b.hi - a.hi);
+    save(from, hi, range.entries);
     at.window = Math.max(1, Math.floor((hi - from + 2) / 2));
   }
 
+  /** @param {number} lo @param {number} hi @param {Entry[]} entries */
+  function save(lo, hi, entries) {
+    at.below.push({ lo, hi, entries: entries.filter((e) => e.height <= hi) });
+  }
   /** One step down from the cursor: heights read already, or a window. */
   async function step() {
-    const reached = reachedAt(at.below, at.cursor);
+    const reached = at.below.at(-1);
 
-    if (reached) {
-      at.below = at.below.filter((range) => range !== reached);
+    if (reached?.hi === at.cursor) {
+      at.below.pop();
       take(reached.entries, reached.lo);
 
       return;
     }
 
-    const from = Math.max(
-      floorUnder(at.below, at.cursor) + 1,
-      at.cursor - at.window + 1,
-    );
+    const from = Math.max((reached?.hi ?? -1) + 1, at.cursor - at.window + 1);
     const range = rangeOf(await read({ from, to: at.cursor }), at.cursor);
 
     if (!range.full) {

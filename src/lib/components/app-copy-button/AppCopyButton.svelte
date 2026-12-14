@@ -1,16 +1,7 @@
-<svelte:options immutable={true} />
-
 <script>
   import { CopyButton } from "@duskit/components";
-
-  /** What it copies, as its label says: "Copy block hash". */
-  export let name;
-
-  /** @type {string} */
-  export let rawValue;
-
-  /** @type {"secondary" | "tertiary"} */
-  export let variant = "tertiary";
+  /** @type {{name:string, rawValue:string, variant?:"secondary" | "tertiary"}} */
+  let { name, rawValue, variant = "tertiary" } = $props();
 </script>
 
 <CopyButton

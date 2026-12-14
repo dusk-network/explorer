@@ -1,12 +1,7 @@
-<svelte:options immutable={true} />
-
 <script>
   import { get } from "svelte/store";
-  import {
-    DataCard,
-    ProvisionersList,
-    ProvisionersTable,
-  } from "#lib/components/index.js";
+  import { DataCard, Provisioners } from "#lib/components/index.js";
+  import { untrack } from "svelte";
   import { Button, Switch, Textbox } from "@duskit/components";
   import { isDuskName, resolveDuskName } from "#lib/dusk-domains/index.js";
   import { compareValues } from "#lib/dusk/value/index.js";
@@ -14,83 +9,45 @@
 
   import "./ProvisionersCard.css";
 
-  /** @type {HostProvisioner[] | null}*/
-  export let provisioners;
-
-  /** @type {Error | null}*/
-  export let error;
-
-  /** @type {Boolean} */
-  export let loading;
-
-  /** @type {boolean} */
-  export let isSmallScreen;
-
+  /** @type {LoadState & {provisioners:HostProvisioner[]|null,isSmallScreen:boolean}} */
+  let { provisioners, isSmallScreen, ...load } = $props();
   const ITEMS_TO_DISPLAY = get(appStore).chainInfoEntries;
 
-  let itemsToDisplay = ITEMS_TO_DISPLAY;
+  let itemsToDisplay = $state(ITEMS_TO_DISPLAY);
 
-  /** @type {string} */
-  let query = "";
-
-  /** Whether the list also shows those with no stake, only rewards left. */
-  let showNoStake = false;
-
-  /** @param {HostProvisioner} p */
-  const hasActiveStake = (p) =>
-    p.amount !== 0 || p.locked_amt !== 0 || p.eligibility !== 0;
-
-  /**
-   * A provisioner with its owner, ranked later.
-   *
-   * @param {HostProvisioner} p
-   * @returns {EnrichedProvisioner}
-   */
-  const withOwner = (p) => {
-    const [ownerType, ownerAddress] = Object.entries(p.owner ?? {})[0] ?? [
-      "",
-      "",
-    ];
-
-    return {
-      ...p,
-      hasSeparateOwner: Boolean(ownerAddress) && ownerAddress !== p.key,
-      ownerAddress,
-      ownerType,
-      rank: 0,
-    };
-  };
-
-  /**
-   * Whether a provisioner's staking or owner address contains the query.
-   *
-   * @param {EnrichedProvisioner} p
-   * @param {string} search
-   */
-  const matches = (p, search) =>
-    p.key.toLowerCase().includes(search) ||
-    p.ownerAddress.toLowerCase().includes(search);
-
-  $: all = Array.isArray(provisioners) ? provisioners : [];
-
-  /** @type {EnrichedProvisioner[]} */
-  $: withStake = all
-    .filter(hasActiveStake)
-    .map(withOwner)
-    .toSorted((a, b) => compareValues(b.amount ?? 0, a.amount ?? 0))
-    .map((p, index) => ({ ...p, rank: index + 1 }));
-
-  // After those with a stake and unranked, the most rewards first.
-  /** @type {EnrichedProvisioner[]} */
-  $: withNoStake = all
-    .filter((p) => !hasActiveStake(p))
-    .map(withOwner)
-    .toSorted((a, b) => compareValues(b.reward ?? 0, a.reward ?? 0));
-
-  /** @type {EnrichedProvisioner[]} */
-  $: enrichedProvisioners = showNoStake
-    ? [...withStake, ...withNoStake]
-    : withStake;
+  let query = $state("");
+  let showNoStake = $state(false);
+  // Rank by stake before filtering. Those with only rewards stay unranked.
+  const { ranked, unranked } = $derived.by(() => {
+    /** @type {EnrichedProvisioner[]} */
+    const ranked = [];
+    /** @type {EnrichedProvisioner[]} */
+    const unranked = [];
+    for (const p of provisioners ?? []) {
+      const [ownerType, ownerAddress] = Object.entries(p.owner ?? {})[0] ?? [
+        "",
+        "",
+      ];
+      const group =
+        p.amount !== 0 || p.locked_amt !== 0 || p.eligibility !== 0
+          ? ranked
+          : unranked;
+      group.push({
+        ...p,
+        ownerType,
+        ownerAddress,
+        rank: 0,
+        hasSeparateOwner: !!ownerAddress && ownerAddress !== p.key,
+      });
+    }
+    ranked
+      .sort((a, b) => compareValues(b.amount ?? 0, a.amount ?? 0))
+      .forEach((p, i) => {
+        p.rank = i + 1;
+      });
+    unranked.sort((a, b) => compareValues(b.reward ?? 0, a.reward ?? 0));
+    return { ranked, unranked };
+  });
 
   /**
    * What each `.dusk` name searched for resolved to: the account, or why
@@ -99,46 +56,41 @@
    *
    * @type {Record<string, { account?: string, error?: string }>}
    */
-  let lookups = {};
+  let lookups = $state({});
 
-  /** @param {string} name */
-  function lookUp(name) {
-    const known = lookups[name];
-
-    if (known && !known.error) {
-      return;
-    }
-
-    lookups = { ...lookups, [name]: {} };
-    resolveDuskName(name).then(
+  const search = $derived(query.trim().toLowerCase());
+  const name = $derived(isDuskName(search) ? search : null);
+  $effect(() => {
+    const key = name;
+    if (!key) return;
+    const known = untrack(() => lookups[key]);
+    if (known && !known.error) return;
+    lookups[key] = {};
+    resolveDuskName(key).then(
       (account) => {
-        lookups = { ...lookups, [name]: { account } };
+        lookups[key] = { account };
       },
-      (/** @type {Error} */ failure) => {
-        lookups = { ...lookups, [name]: { error: failure.message } };
+      (failure) => {
+        lookups[key] = { error: failure.message };
       },
     );
-  }
+  });
+  const result = $derived(name ? lookups[name] : null);
+  const all = $derived(showNoStake ? [...ranked, ...unranked] : ranked);
+  const found = $derived(
+    !search
+      ? all
+      : all.filter(({ key, ownerAddress }) =>
+          [key, ownerAddress].some((address) =>
+            name
+              ? address === result?.account
+              : address.toLowerCase().includes(search),
+          ),
+        ),
+  );
 
-  $: search = query.trim().toLowerCase();
-  $: nameSearched = isDuskName(search) ? search : null;
-  $: if (nameSearched) {
-    lookUp(nameSearched);
-  }
-  $: searchedName = nameSearched
-    ? { name: nameSearched, ...lookups[nameSearched] }
-    : null;
-  $: foundProvisioners = searchedName
-    ? enrichedProvisioners.filter(
-        (p) =>
-          p.key === searchedName?.account ||
-          p.ownerAddress === searchedName?.account,
-      )
-    : search
-      ? enrichedProvisioners.filter((p) => matches(p, search))
-      : enrichedProvisioners;
-  $: displayedProvisioners = foundProvisioners.slice(0, itemsToDisplay);
-  $: hasMore = itemsToDisplay < foundProvisioners.length;
+  const shown = $derived(found.slice(0, itemsToDisplay));
+  const hasMore = $derived(itemsToDisplay < found.length);
 
   const loadMoreItems = () => {
     itemsToDisplay += ITEMS_TO_DISPLAY;
@@ -146,62 +98,49 @@
 </script>
 
 <DataCard
-  on:retry
+  {...load}
   data={provisioners}
   emptyText="No provisioners yet."
-  {error}
-  {loading}
   title="Provisioners"
 >
-  <div class="provisioners-card__search">
+  <div class="stake-filter-search">
     <Textbox
       aria-label="Search provisioners by staking or owner account, or .dusk name"
       bind:value={query}
       placeholder="Staking or owner account, or .dusk name"
       type="search"
     />
-    {#if withNoStake.length}
-      <span class="provisioners-card__no-stake">
+    {#if unranked.length}
+      <span class="stake-filter-no-stake">
         <Switch
           aria-label="Show provisioners with no stake"
           bind:checked={showNoStake}
         />
-        Show {withNoStake.length} with no stake
+        Show {unranked.length} with no stake
       </span>
     {/if}
   </div>
-  {#if !displayedProvisioners.length}
-    <p class="provisioners-card__empty">
-      {#if searchedName?.error}
-        {searchedName.error}
-      {:else if searchedName && !searchedName.account}
-        Looking up {searchedName.name}…
-      {:else if searchedName}
-        No provisioner for {searchedName.name}
+  {#if !shown.length}
+    <p class="stake-filter-empty">
+      {#if result?.error}
+        {result.error}
+      {:else if name && !result?.account}
+        Looking up {name}…
+      {:else if name}
+        No provisioner for {name}
       {:else}
         No provisioner matches “{query.trim()}”
       {/if}
     </p>
-  {:else if isSmallScreen}
-    <div class="data-card__list">
-      {#each displayedProvisioners as provisioner (provisioner)}
-        <ProvisionersList data={provisioner} />
-      {/each}
-    </div>
   {:else}
-    <ProvisionersTable
-      data={displayedProvisioners}
-      className="data-card__table"
-    />
+    <Provisioners data={shown} mobile={isSmallScreen} />
   {/if}
-  <svelte:fragment slot="footer">
-    {#if foundProvisioners.length}
-      <span class="data-card__count"
-        >{displayedProvisioners.length} of {foundProvisioners.length}</span
-      >
+  {#snippet footer()}
+    {#if found.length}
+      <span class="card-count">{shown.length} of {found.length}</span>
     {/if}
     {#if hasMore}
       <Button on:click={loadMoreItems} text="Show more" variant="secondary" />
     {/if}
-  </svelte:fragment>
+  {/snippet}
 </DataCard>

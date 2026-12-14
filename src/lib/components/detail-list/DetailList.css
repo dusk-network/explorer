@@ -1,6 +1,0 @@
-.detail-list {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  margin: 0;
-  font-size: 0.875rem;
-}

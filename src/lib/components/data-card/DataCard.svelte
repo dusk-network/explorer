@@ -1,8 +1,5 @@
-<svelte:options immutable={true} />
-
 <script>
   import { mdiAlertCircleOutline, mdiChevronRight } from "@mdi/js";
-  import { createEventDispatcher } from "svelte";
 
   import { AppAnchor } from "#lib/components/index.js";
   import { Button, Icon, Throbber } from "@duskit/components";
@@ -10,46 +7,33 @@
 
   import "./DataCard.css";
 
-  /** @type {Block[] | Transaction[] | HostProvisioner[] | Block | Transaction | null}*/
-  export let data;
+  /** @type {LoadState & {
+   * data: unknown, title: string, headerLink?: {href:string,label:string},
+   * className?: string, emptyText?:string, variant?:"page"|"section"|"detail",
+   * children: Children, footer?:Children
+   * }} */
+  let {
+    data,
+    title,
+    error,
+    loading,
+    retry,
+    headerLink,
+    className,
+    emptyText = "Nothing to show.",
+    variant = "page",
+    children,
+    footer,
+  } = $props();
 
-  /** @type {Error | null}*/
-  export let error;
-
-  /** @type {Boolean} */
-  export let loading;
-
-  /** @type {String}*/
-  export let title;
-
-  /**
-   * The link beside a section's head to the whole list, as "All blocks".
-   *
-   * @type {{ href: string, label: string } | undefined}
-   */
-  export let headerLink = undefined;
-
-  /** @type {string | Undefined} */
-  export let className = undefined;
-
-  /** What the card says when there is nothing to show. */
-  export let emptyText = "Nothing to show.";
-
-  /**
-   * How the title reads: a page's heading, the heading of a section of the
-   * home page, with its link to the whole list beside it, or the small line
-   * above a detail page's summary.
-   *
-   * @type {"page" | "section" | "detail"}
-   */
-  export let variant = "page";
-
-  const dispatch = createEventDispatcher();
-
-  $: classes = makeClassName(["data-card", `data-card--${variant}`, className]);
-  $: hasEmptyData = Array.isArray(data) && data.length === 0;
+  const classes = $derived(
+    makeClassName(["data-card", `data-card--${variant}`, className]),
+  );
+  const hasEmptyData = $derived(Array.isArray(data) && data.length === 0);
   // What its first load waits for, as its title names it.
-  $: loadingWords = `Loading ${variant === "detail" ? "the " : ""}${title.toLowerCase()}…`;
+  const loadingWords = $derived(
+    `Loading ${variant === "detail" ? "the " : ""}${title.toLowerCase()}…`,
+  );
 </script>
 
 <!--
@@ -57,7 +41,7 @@
   padding and rounding it would all take back.
 -->
 <div class={classes}>
-  <header class="data-card__header">
+  <header class="card-header">
     <!--
       A page's title as written. A section's head, or the line above a
       detail page's summary, in the ledger's type between brackets that are
@@ -65,7 +49,7 @@
     -->
     <svelte:element
       this={variant === "section" ? "h2" : "h1"}
-      class="data-card__header-title"
+      class="card-title"
       >{#if variant === "page"}{title}{:else}<span
           aria-hidden="true"
           class="ledger-bracket">[</span
@@ -73,9 +57,7 @@
         >{/if}</svelte:element
     >
     {#if headerLink}
-      <AppAnchor
-        className="data-card__header-link chain-link"
-        href={headerLink.href}
+      <AppAnchor className="card-link chain-link" href={headerLink.href}
         >{headerLink.label}<Icon
           aria-hidden="true"
           path={mdiChevronRight}
@@ -86,7 +68,7 @@
   </header>
   {#if loading && !data}
     <!-- What it waits for, with the throbber, from the first moment. -->
-    <p class="data-card__loading">
+    <p class="card-loading">
       <Throbber aria-hidden="true" size={40} />
       <span>{loadingWords}</span>
     </p>
@@ -101,9 +83,7 @@
           <p class="alert__error-message">{error.message}</p>
         {/if}
         <Button
-          on:click={() => {
-            dispatch("retry");
-          }}
+          on:click={() => retry?.()}
           size="small"
           text="Try again"
           variant="secondary"
@@ -113,12 +93,12 @@
       {/if}
     </div>
   {:else if data}
-    <div class="data-card__content">
-      <slot />
+    <div class="card-content">
+      {@render children()}
     </div>
-    {#if $$slots.footer}
-      <footer class="data-card__footer">
-        <slot name="footer" />
+    {#if footer}
+      <footer class="card-footer">
+        {@render footer()}
       </footer>
     {/if}
   {/if}

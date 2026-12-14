@@ -1,10 +1,7 @@
 <script>
-  import { toStore } from "svelte/store";
   import { page } from "$app/state";
 
-  const pageUrl = toStore(() => page.url);
-
-  $: query = $pageUrl.searchParams.get("q")?.trim();
+  const query = $derived(page.url.searchParams.get("q")?.trim());
 </script>
 
 <!--

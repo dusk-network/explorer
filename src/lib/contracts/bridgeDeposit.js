@@ -32,9 +32,7 @@ function fromBase64(base64) {
  */
 export function bridgeDepositOf(tx, chainId) {
   const network = networkOf(chainId);
-  /** @type {{ call?: { fn_args?: unknown } }} */
-  const payload = /** @type {any} */ (tx.payload) ?? {};
-  const fnArgs = payload.call?.fn_args;
+  const fnArgs = tx.payload?.call?.fn_args;
   const call =
     network && typeof fnArgs === "string"
       ? decodeBridgeCall(network, {

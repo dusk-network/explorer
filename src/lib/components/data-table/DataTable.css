@@ -1,0 +1,44 @@
+/*
+ * The web wallet's History table: small muted headers in the ledger's type,
+ * rows on hairlines.
+ */
+.table-container {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 0 1rem 0.625rem;
+  border-bottom: 1px solid var(--calm-line2);
+  color: var(--calm-subtle);
+  font-family: var(--mono-font-family);
+  font-size: var(--ledger-font-size);
+  font-weight: 400;
+  letter-spacing: var(--ledger-letter-spacing);
+  text-align: left;
+  text-transform: uppercase;
+  text-wrap: nowrap;
+}
+
+.table td {
+  padding: var(--row-padding, 0.5rem) 1rem;
+  border-bottom: 1px solid var(--calm-line);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.table .align-right {
+  text-align: right;
+}
+
+.table tbody tr:hover {
+  background-color: var(--calm-s1);
+}

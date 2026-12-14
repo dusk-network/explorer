@@ -1,3 +1,4 @@
+import { words, valueOf } from "#lib/dusk/test-helpers/rows.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 
@@ -11,7 +12,7 @@ describe("Block Details", () => {
 
   afterEach(cleanup);
 
-  it("should round the average gas price to two decimals, in LUX", () => {
+  it("rounds average gas price to 0.01 LUX", () => {
     const { container } = render(BlockDetails, {
       data: {
         ...data,
@@ -25,15 +26,10 @@ describe("Block Details", () => {
       payload: "",
     });
 
-    // In its own row, found by the name of its field.
-    const row = Array.from(container.querySelectorAll("dt")).find((dt) =>
-      /average gas price/i.test(dt.textContent ?? ""),
-    )?.nextElementSibling;
-
-    expect(row?.textContent?.trim()).toBe("1.23 LUX");
+    expect(valueOf(container, /average gas price/i)).toBe("1.23 LUX");
   });
 
-  it("should head with the word Block and its height, then its time and how many transactions it holds", () => {
+  it("shows height, UTC time and transaction count", () => {
     const { container } = render(BlockDetails, {
       data,
       error: null,
@@ -42,18 +38,12 @@ describe("Block Details", () => {
     });
 
     // What people read, screenshot and share: never the height alone.
-    expect(
-      container
-        .querySelector(".block-details__summary-text")
-        ?.textContent?.replace(/\s+/g, " ")
-        .trim(),
-    ).toBe("Block 495,868");
+    expect(words(container.querySelector(".block-summary-text"))).toBe(
+      "Block 495,868",
+    );
     // The tests run in UTC: block 495,868 was made at 1713298022.
-    expect(
-      container
-        .querySelector(".block-details__summary-meta")
-        ?.textContent?.replace(/\s+/g, " ")
-        .trim(),
-    ).toBe("16 Apr 2024, 8:07:02 PM UTC · 2 transactions");
+    expect(words(container.querySelector(".block-summary-meta"))).toBe(
+      "16 Apr 2024, 8:07:02 PM UTC · 2 transactions",
+    );
   });
 });

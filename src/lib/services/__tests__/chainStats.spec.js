@@ -26,6 +26,7 @@ const provisioner = (key, eligibility) => ({
 describe("createChainStats", () => {
   /** @type {ReturnType<typeof createFakeNode>} */
   let node;
+  const advance = vi.advanceTimersByTimeAsync;
 
   /** @type {(() => void)[]} */
   let stops = [];
@@ -36,6 +37,7 @@ describe("createChainStats", () => {
    * @param {(input: any, init?: any) => Promise<Response>} [fetch]
    */
   const showStats = (fetch = node.fetch) => {
+    vi.stubGlobal("WebSocket", node.WebSocket);
     vi.stubGlobal("fetch", fetch);
 
     const head = createChainHead({
@@ -43,14 +45,7 @@ describe("createChainStats", () => {
       linger: 0,
       read: () => duskAPI.getChainTip(),
     });
-    const stats = createChainStats({
-      api: {
-        getProvisioners: () => duskAPI.getProvisioners(),
-        getTxCount: () => duskAPI.getTxCount(),
-      },
-      head,
-    });
-
+    const stats = createChainStats({ api: duskAPI, head });
     stops.push(stats.subscribe(() => {}));
 
     return stats;
@@ -63,19 +58,19 @@ describe("createChainStats", () => {
   afterEach(async () => {
     stops.forEach((stop) => stop());
     stops = [];
-    await vi.advanceTimersByTimeAsync(1_000);
+    await advance(1_000);
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
   /** Ten seconds, then a block with `count` transactions. */
   const nextBlock = async (count = 0) => {
-    await vi.advanceTimersByTimeAsync(10_000);
+    await advance(10_000);
     node.mine(count);
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
   };
 
-  it("should count the stakes again at each block, and read the provisioners only every five minutes", async () => {
+  it("updates stakes per block and refreshes the roster every five minutes", async () => {
     const tip = 1_000_000;
 
     node = createFakeNode({
@@ -86,11 +81,10 @@ describe("createChainStats", () => {
       ],
       tip,
     });
-    vi.stubGlobal("WebSocket", node.WebSocket);
 
     const stats = showStats();
 
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
 
     expect(get(stats).data).toMatchObject({
       activeProvisioners: 1,
@@ -112,13 +106,13 @@ describe("createChainStats", () => {
     expect(node.requests("/on/node/provisioners")).toHaveLength(2);
   });
 
-  it("should read the provisioners again when an epoch starts", async () => {
+  it("refreshes stakes at epoch boundaries", async () => {
     const tip = EPOCH * 500 - 2;
 
     node = createFakeNode({ tip });
-    vi.stubGlobal("WebSocket", node.WebSocket);
+
     showStats();
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
 
     await nextBlock();
     expect(node.requests("/on/node/provisioners")).toHaveLength(1);
@@ -131,13 +125,12 @@ describe("createChainStats", () => {
     expect(node.requests("/on/node/provisioners")).toHaveLength(2);
   });
 
-  it("should read the transaction count again for a block with transactions, and only then", async () => {
+  it("recounts only nonempty blocks", async () => {
     node = createFakeNode();
-    vi.stubGlobal("WebSocket", node.WebSocket);
 
     const stats = showStats();
 
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
 
     const counted = get(stats).data?.txCount?.total ?? 0;
 
@@ -153,11 +146,11 @@ describe("createChainStats", () => {
     expect(node.requests("/on/stats/tx_count")).toHaveLength(2);
   });
 
-  it("should read the transaction count again after blocks it may have missed", async () => {
+  it("recounts after a gap", async () => {
     node = createFakeNode();
-    vi.stubGlobal("WebSocket", node.WebSocket);
+
     showStats();
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
 
     // A block the socket didn't bring, then one it did.
     const [socket] = node.sockets;
@@ -170,9 +163,8 @@ describe("createChainStats", () => {
     expect(node.requests("/on/stats/tx_count")).toHaveLength(2);
   });
 
-  it("should leave out the stakes it can't read, and read them again at the next block", async () => {
+  it("retries unavailable stakes next block", async () => {
     node = createFakeNode();
-    vi.stubGlobal("WebSocket", node.WebSocket);
 
     let refuse = true;
     const stats = showStats(async (input, init) =>
@@ -181,7 +173,7 @@ describe("createChainStats", () => {
         : node.fetch(input, init),
     );
 
-    await vi.advanceTimersByTimeAsync(0);
+    await advance(0);
 
     expect(get(stats).data).toStrictEqual({
       lastBlock: node.tip,
@@ -198,9 +190,8 @@ describe("createChainStats", () => {
     });
   });
 
-  it("should read the transaction count again for a block with transactions that came during a read", async () => {
+  it("recounts transactions received during a read", async () => {
     node = createFakeNode();
-    vi.stubGlobal("WebSocket", node.WebSocket);
 
     // Each count answers 15 seconds after it was asked, as it was then.
     const stats = showStats(async (input, init) => {
@@ -213,7 +204,7 @@ describe("createChainStats", () => {
       return response;
     });
 
-    await vi.advanceTimersByTimeAsync(20_000);
+    await advance(20_000);
 
     const counted = get(stats).data?.txCount?.total ?? 0;
 

@@ -10,7 +10,7 @@ import explainSearchMiss from "../search-field/explainSearchMiss";
 describe("explainSearchMiss", () => {
   const shielded = encodeBase58(new Uint8Array(64).fill(7));
 
-  it("should tell each kind of miss apart, suggesting no name for them", () => {
+  it("distinguishes misses without suggestions", () => {
     const misses = [
       "99999999", // a height past the last block
       "ab".repeat(32), // a whole ID that nothing has
@@ -29,7 +29,7 @@ describe("explainSearchMiss", () => {
     );
   });
 
-  it("should take a shortened ID however it is written", () => {
+  it("accepts common ID abbreviations", () => {
     for (const query of ["dc3f73...1c204a", "DC3F73..1C204A"]) {
       expect(explainSearchMiss(query)).toStrictEqual(
         explainSearchMiss("dc3f73…1c204a"),
@@ -37,7 +37,7 @@ describe("explainSearchMiss", () => {
     }
   });
 
-  it("should offer the .dusk name a word could be", () => {
+  it("suggests valid .dusk names", () => {
     expect(explainSearchMiss(" Alice ").suggestion).toBe("alice.dusk");
     expect(explainSearchMiss("dusk-domains").suggestion).toBe(
       "dusk-domains.dusk",
@@ -47,7 +47,7 @@ describe("explainSearchMiss", () => {
     expect(explainSearchMiss("alice.").suggestion).toBe("alice.dusk");
   });
 
-  it("should give anything else one explanation, and no name", () => {
+  it("groups unrecognized input together", () => {
     for (const query of ["-alice", "a b", "0x12ab"]) {
       expect(explainSearchMiss(query)).toStrictEqual(
         explainSearchMiss("bad_name"),

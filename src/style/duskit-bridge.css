@@ -105,3 +105,82 @@
   --calm-test-bg: #1b1830;
   --calm-test-line: rgb(185 174 255 / 0.28);
 }
+
+/* Copy: a quiet round button, as small as the words beside it. */
+.dusk-button.dusk-copy-button.dusk-icon-button {
+  width: 2rem;
+  height: 2rem;
+  min-block-size: 0;
+  padding: 0;
+  color: var(--calm-muted);
+  font-size: 1rem;
+}
+
+.dusk-button.dusk-copy-button.dusk-icon-button .dusk-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.dusk-button.dusk-copy-button.dusk-icon-button:enabled:hover {
+  background-color: var(--calm-s2);
+  color: var(--calm-text);
+  scale: 1;
+}
+
+/* A switch takes no more height in its row than its track. */
+.dusk-switch {
+  margin-block: calc(
+    (
+        var(--interactive-toggle-standard-indicator-size) -
+          var(--interactive-control-standard-min-block-size)
+      ) /
+      2
+  );
+}
+
+/* A tooltip: small words on a raised surface, with an edge. */
+.dusk-tooltip {
+  --display-label-text-size: 0.8125rem;
+  --display-box-compact-padding-block: 0.375rem;
+  --display-box-compact-padding-inline: 0.625rem;
+  --display-box-radius-slight-size: 0.5rem;
+
+  box-shadow: 0 0 0 1px var(--calm-line2);
+}
+
+/* A notice in the page, such as a transaction not confirmed yet: neutral. */
+.dusk-banner {
+  --feedback-surface-soft-info-bg-color: var(--calm-s1);
+  --feedback-surface-soft-info-text-color: var(--calm-text);
+  --feedback-box-border-width: 0;
+  --feedback-box-standard-padding-block: 1rem;
+  --feedback-box-standard-padding-inline: 1.25rem;
+  --feedback-box-radius-rounded-size: 1rem;
+  --feedback-box-standard-gap: 0.75rem;
+  --feedback-box-compact-gap: 0;
+  --feedback-message-text-size: 0.875rem;
+  --feedback-heading-text-size: 1rem;
+  --display-icon-prominent-size: 1.25rem;
+}
+
+.dusk-banner .dusk-banner__title {
+  font-weight: 500;
+}
+
+.dusk-banner .dusk-banner__icon {
+  color: var(--calm-muted);
+}
+
+/* Search and provisioner filters use the same text field treatments. */
+.stake-filter-search .dusk-textbox:read-write:enabled:focus,
+.textbox-button:focus-within {
+  box-shadow:
+    0 0 0 1px var(--calm-focus),
+    0 0 0 3px var(--calm-focus-ring);
+}
+
+.stake-filter-search .dusk-textbox::placeholder,
+.dusk-textbox.textbox-button__input::placeholder {
+  color: var(--calm-subtle);
+  opacity: 1;
+}

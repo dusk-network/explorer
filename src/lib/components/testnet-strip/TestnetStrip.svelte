@@ -4,7 +4,7 @@
 
   import "./TestnetStrip.css";
 
-  $: ({ nodeInfo } = $appStore);
+  const { nodeInfo } = $derived($appStore);
 </script>
 
 <!--

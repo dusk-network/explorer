@@ -1,3 +1,41 @@
+/* Plain words, and a line under the page shown. */
+
+.nav-pages .nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--link-padding, 0.875rem);
+  color: var(--calm-muted);
+  font-size: 0.90625rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-pages .nav-link:is(:hover, [aria-current]) {
+  color: var(--calm-text);
+  text-decoration: none;
+}
+
+.nav-link[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--link-padding, 0.875rem) -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--calm-text);
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid var(--calm-focus);
+  outline-offset: -4px;
+  border-radius: 0.5rem;
+}
+
+/* The icons show where the list is the phone's bar. */
+.nav-icon {
+  display: none;
+}
+
 /*
  * The web wallet's top bar: the name, the pages, the search and the
  * network. Narrower screens put the search on a row of its own under the
@@ -28,9 +66,7 @@
   pointer-events: none;
 }
 
-.dusk-navbar__brand,
-.dusk-navbar__brand:visited,
-.dusk-navbar__brand:hover {
+.dusk-navbar .nav-brand {
   grid-area: brand;
   display: flex;
   align-items: center;
@@ -44,14 +80,14 @@
   white-space: nowrap;
 }
 
-.dusk-navbar__brand:focus-visible {
+.nav-brand:focus-visible {
   outline: 2px solid var(--calm-focus);
   outline-offset: 2px;
   border-radius: 0.5rem;
 }
 
 /* The wordmark, a thin line and EXPLORER in tracked mono. */
-.dusk-navbar .dusk-navbar__wordmark {
+.dusk-navbar .nav-wordmark {
   display: block;
   width: calc(1.25rem * 129 / 31);
   height: 1.25rem;
@@ -59,14 +95,14 @@
   fill: currentColor;
 }
 
-.dusk-navbar__divider {
+.nav-divider {
   width: 1px;
   height: 1rem;
   background-color: color-mix(in oklab, var(--calm-text), transparent 72%);
   flex: 0 0 auto;
 }
 
-.dusk-navbar__app-label {
+.nav-app-label {
   font-family: var(--mono-font-family);
   font-size: 0.75rem;
   font-weight: 500;
@@ -75,19 +111,21 @@
   text-transform: uppercase;
 }
 
-.dusk-navbar__pages {
+.nav-pages {
+  display: flex;
+  align-items: stretch;
   grid-area: pages;
   align-self: stretch;
   min-width: 0;
 }
 
-.dusk-navbar__search {
+.nav-search {
   grid-area: search;
   min-width: 0;
   padding-top: 0.875rem;
 }
 
-.dusk-navbar__network {
+.nav-network {
   grid-area: network;
   display: inline-flex;
   align-items: center;
@@ -101,7 +139,7 @@
   white-space: nowrap;
 }
 
-.dusk-navbar__network-dot {
+.nav-network-dot {
   width: 0.4375rem;
   height: 0.4375rem;
   border-radius: 50%;
@@ -109,12 +147,12 @@
   flex: 0 0 auto;
 }
 
-.dusk-navbar__network-dot--online {
+.nav-network-dot--online {
   background-color: var(--calm-online);
 }
 
 /* Under the search, in the page's flow. */
-.dusk-navbar .dusk-navbar__menu--search-notification {
+.dusk-navbar .nav-notice {
   margin: 1rem 0 1.5rem;
 }
 
@@ -132,17 +170,17 @@
     margin: 0 -1.25rem 0 -1.5rem;
   }
 
-  .dusk-navbar__search {
+  .nav-search {
     display: contents;
   }
 
-  .dusk-navbar__search > form {
+  .nav-search > form {
     grid-area: search;
     width: min(23.75rem, 30vw);
   }
 
   /* Where the page would start, at a reading width. */
-  .dusk-navbar .dusk-navbar__menu--search-notification {
+  .dusk-navbar .nav-notice {
     grid-area: notice;
     justify-self: start;
     width: min(40rem, 100%);
@@ -159,31 +197,27 @@
       "search search";
   }
 
-  .dusk-navbar__brand,
-  .dusk-navbar__brand:visited,
-  .dusk-navbar__brand:hover {
+  .dusk-navbar .nav-brand {
     margin-right: 0;
   }
 
-  .dusk-navbar .dusk-navbar__wordmark {
+  .dusk-navbar .nav-wordmark {
     width: calc(1.125rem * 129 / 31);
     height: 1.125rem;
   }
 
-  .dusk-navbar__app-label {
+  .nav-app-label {
     font-size: 0.6875rem;
     letter-spacing: 0.16em;
   }
 
-  .dusk-navbar__search {
+  .nav-search {
     padding-top: 0.75rem;
   }
 
-  .dusk-navbar__pages.dusk-nav-list {
+  .nav-pages {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     z-index: 10;
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
@@ -194,8 +228,7 @@
     background-color: var(--calm-panel);
   }
 
-  .dusk-navbar__pages .dusk-nav-list__link,
-  .dusk-navbar__pages .dusk-nav-list__link:visited {
+  .nav-pages .nav-link {
     flex-direction: column;
     justify-content: center;
     gap: 0.25rem;
@@ -205,48 +238,39 @@
     font-size: 0.75rem;
   }
 
-  .dusk-navbar__pages .dusk-nav-list__link--current,
-  .dusk-navbar__pages .dusk-nav-list__link--current:visited {
+  .nav-pages .nav-link[aria-current] {
     color: var(--calm-text);
   }
 
-  .dusk-navbar__pages .dusk-nav-list__link--current::after {
+  .nav-pages .nav-link[aria-current]::after {
     content: none;
   }
 
-  .dusk-navbar__pages .dusk-nav-list__icon {
+  .nav-pages .nav-icon {
     display: block;
     width: 1.375rem;
     height: 1.375rem;
   }
 
-  .dusk-navbar__pages .dusk-nav-list__title {
+  .nav-pages .nav-link > span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   /* The keyboard needs the room while a field is being typed in. */
-  .dusk-navbar--typing .dusk-navbar__pages.dusk-nav-list {
+  .dusk-navbar--typing .nav-pages {
     display: none;
   }
 }
 
 /* Between phones and wide screens: the pages a little closer together. */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
-  .dusk-navbar__brand,
-  .dusk-navbar__brand:visited,
-  .dusk-navbar__brand:hover {
+  .dusk-navbar .nav-brand {
     margin-right: 0.5rem;
   }
 
-  .dusk-navbar__pages .dusk-nav-list__link,
-  .dusk-navbar__pages .dusk-nav-list__link:visited {
-    padding: 0 0.625rem;
-  }
-
-  .dusk-navbar__pages .dusk-nav-list__link--current::after {
-    left: 0.625rem;
-    right: 0.625rem;
+  .nav-pages {
+    --link-padding: 0.625rem;
   }
 }

@@ -1,6 +1,6 @@
 <script>
   import { mdiMagnify } from "@mdi/js";
-  import { createEventDispatcher, onMount } from "svelte";
+
   import { page } from "$app/state";
 
   import { Button, Textbox } from "@duskit/components";
@@ -11,65 +11,18 @@
   import explainSearchMiss from "./explainSearchMiss";
   import "./SearchField.css";
 
-  /** @type {String}*/
-  let value = "";
+  /** @type {{onInvalid:(miss:SearchMiss)=>void}} */
+  let { onInvalid } = $props();
+  let value = $state("");
 
   /** @type {Textbox<any>} */
   let field;
-
-  /** The field's width: fixed from 1280 px, the row's below. */
-  let width = "380px";
-
-  onMount(() => {
-    const observer = new ResizeObserver(([entry]) => {
-      width = entry.target.clientWidth < 1280 ? "100%" : "380px";
-    });
-
-    observer.observe(document.documentElement);
-
-    return () => observer.disconnect();
-  });
 
   /**
    * The searches made so far: only the latest one's answer counts, so a
    * slow miss can't stand in for a newer search's page.
    */
   let searches = 0;
-
-  const dispatch = createEventDispatcher();
-
-  /**
-   * Tells why a search found nothing. What was typed stays in the box,
-   * to correct it.
-   *
-   * @param {string} query
-   * @param {Error} res
-   * @param {string} [suggestion] A `.dusk` name to search instead
-   */
-  const notFound = (query, res, suggestion) =>
-    dispatch("invalid", { query, res, suggestion });
-
-  /** @param {string} query */
-  function explainMiss(query) {
-    const { message, suggestion } = explainSearchMiss(query);
-
-    notFound(query, new Error(message), suggestion);
-  }
-
-  /**
-   * Opens what a search found. Found from the page of a search that found
-   * nothing, typed, suggested or made again, it takes that page's place in
-   * the history: Back then skips the search that found nothing.
-   *
-   * @param {string} path
-   */
-  function open(path) {
-    value = "";
-
-    return searchQueryOf(page.url) === null
-      ? goto(path)
-      : goto(path, { replaceState: true });
-  }
 
   /**
    * Searches for the given text, as if typed in the box.
@@ -91,64 +44,59 @@
     field.focus();
   }
 
-  function submitHandler() {
+  // Only the most recent submission may open a page or report a miss.
+  async function submitHandler() {
     const query = value.trim();
     const current = ++searches;
-
-    /**
-     * Runs an answer's step only if no search came after it.
-     *
-     * @template {any[]} T
-     * @param {(...args: T) => unknown} step
-     */
-    const ifLatest =
-      (step) =>
-      (/** @type {T} */ ...args) =>
-        current === searches ? step(...args) : undefined;
-
-    if (!query) {
-      return;
-    }
-
-    if (isDuskName(query)) {
-      resolveDuskName(query).then(
-        ifLatest((address) =>
-          open(
-            `/accounts/?key=${address}&name=${encodeURIComponent(query.toLowerCase())}`,
-          ),
-        ),
-        ifLatest((res) => notFound(query, res)),
-      );
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9]+$/.test(query)) {
-      explainMiss(query);
-      return;
-    }
-
-    duskAPI.search(query).then(
-      ifLatest((data) => {
-        switch (data?.type) {
-          case "block":
-            return open(`/blocks/block?id=${data.id}`);
-          case "transaction":
-            return open(`/transactions/transaction?id=${data.id}`);
-          case "account":
-            return open(`/accounts/?key=${data.id}`);
-          default:
-            return explainMiss(query);
+    if (!query) return;
+    const byName = isDuskName(query);
+    let path;
+    try {
+      if (byName) {
+        const address = await resolveDuskName(query);
+        path = `/accounts/?key=${address}&name=${encodeURIComponent(query.toLowerCase())}`;
+      } else if (/^[a-zA-Z0-9]+$/.test(query)) {
+        const result = await duskAPI.search(query);
+        if (result) {
+          const { type, id } = result;
+          path =
+            type === "account"
+              ? `/accounts/?key=${id}`
+              : `/${type}s/${type}?id=${id}`;
         }
-      }),
-      ifLatest(() =>
-        notFound(query, new Error("The search failed. Please try again.")),
-      ),
-    );
+      }
+    } catch (error) {
+      if (current === searches)
+        onInvalid({
+          query,
+          res:
+            byName && error instanceof Error
+              ? error
+              : new Error("The search failed. Please try again."),
+          suggestion: undefined,
+        });
+      return;
+    }
+    if (current !== searches) return;
+    if (!path) {
+      const { message, suggestion } = explainSearchMiss(query);
+      onInvalid({ query, res: new Error(message), suggestion });
+      return;
+    }
+    value = "";
+    // A hit from a missed search replaces it so Back skips the miss.
+    if (searchQueryOf(page.url) === null) goto(path);
+    else goto(path, { replaceState: true });
   }
 </script>
 
-<form on:submit|preventDefault={submitHandler}>
-  <div class="textbox-button" style="width: {width};">
+<form
+  onsubmit={(event) => {
+    event.preventDefault();
+    submitHandler();
+  }}
+>
+  <div class="textbox-button">
     <Textbox
       aria-label="Search by account, block, transaction or .dusk name"
       className="textbox-button__input"

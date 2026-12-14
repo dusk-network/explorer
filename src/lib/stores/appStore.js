@@ -1,37 +1,19 @@
-import { get, writable } from "svelte/store";
+import { writable } from "svelte/store";
 import { browser } from "$app/env";
 
 const maxWidthMediaQuery = window.matchMedia("(max-width: 1024px)");
-const browserDefaults = browser
-  ? {
-      darkMode: window.matchMedia("(prefers-color-scheme: dark)").matches,
-    }
-  : {
-      darkMode: false,
-    };
-const DEFAULT_FETCH_INTERVAL = 10000;
-const DEFAULT_MARKET_FETCH_INTERVAL = 120000;
-const DEFAULT_PROVISIONERS_FETCH_INTERVAL = 30000;
-const DEFAULT_BLOCKS_LIST_ENTRIES = 100;
-const DEFAULT_CHAIN_INFO_ENTRIES = 15;
-const DEFAULT_TRANSACTIONS_LIST_ENTRIES = 25;
-
+const env = import.meta.env;
 /** @type {AppStoreContent} */
 const initialState = {
-  ...browserDefaults,
-  blocksListEntries:
-    Number(import.meta.env.VITE_BLOCKS_LIST_ENTRIES) ||
-    DEFAULT_BLOCKS_LIST_ENTRIES,
-  chainInfoEntries:
-    Number(import.meta.env.VITE_CHAIN_INFO_ENTRIES) ||
-    DEFAULT_CHAIN_INFO_ENTRIES,
-  fetchInterval:
-    Number(import.meta.env.VITE_REFETCH_INTERVAL) || DEFAULT_FETCH_INTERVAL,
+  darkMode:
+    browser && window.matchMedia("(prefers-color-scheme: dark)").matches,
+  blocksListEntries: Number(env.VITE_BLOCKS_LIST_ENTRIES) || 100,
+  chainInfoEntries: Number(env.VITE_CHAIN_INFO_ENTRIES) || 15,
+  fetchInterval: Number(env.VITE_REFETCH_INTERVAL) || 10000,
   hasTouchSupport: "ontouchstart" in window || navigator.maxTouchPoints > 0,
   isSmallScreen: maxWidthMediaQuery.matches,
   marketDataFetchInterval:
-    Number(import.meta.env.VITE_MARKET_DATA_REFETCH_INTERVAL) ||
-    DEFAULT_MARKET_FETCH_INTERVAL,
+    Number(env.VITE_MARKET_DATA_REFETCH_INTERVAL) || 120000,
   nodeInfo: {
     bootstrapping_nodes: [],
     chain_id: undefined,
@@ -40,34 +22,16 @@ const initialState = {
     version_build: "",
   },
   provisionersFetchInterval: Number(
-    import.meta.env.VITE_PROVISIONERS_REFETCH_INTERVAL ||
-      DEFAULT_PROVISIONERS_FETCH_INTERVAL,
+    env.VITE_PROVISIONERS_REFETCH_INTERVAL || 30000,
   ),
-  transactionsListEntries: Number(
-    import.meta.env.VITE_TRANSACTIONS_LIST_ENTRIES ||
-      DEFAULT_TRANSACTIONS_LIST_ENTRIES,
-  ),
+  transactionsListEntries: Number(env.VITE_TRANSACTIONS_LIST_ENTRIES || 25),
 };
-const store = writable(initialState);
-const { set, subscribe } = store;
-
-maxWidthMediaQuery.addEventListener("change", (event) => {
-  set({
-    ...get(store),
-    isSmallScreen: event.matches,
-  });
-});
-
-/** @param {NodeInfo} nodeInfo */
-const setNodeInfo = (nodeInfo) => {
-  set({
-    ...get(store),
-    nodeInfo,
-  });
-};
-
+const { subscribe, update } = writable(initialState);
+maxWidthMediaQuery.addEventListener("change", ({ matches }) =>
+  update((state) => ({ ...state, isSmallScreen: matches })),
+);
 /** @type {AppStore} */
 export default {
-  setNodeInfo,
   subscribe,
+  setNodeInfo: (nodeInfo) => update((state) => ({ ...state, nodeInfo })),
 };

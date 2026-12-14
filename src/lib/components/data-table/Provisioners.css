@@ -1,0 +1,107 @@
+/* A provisioner on a phone: a quiet card of labels and values. */
+.provisioners-list.detail-list {
+  margin-bottom: 0.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--calm-line2);
+  border-radius: 0.875rem;
+}
+
+.provisioners-list .detail-term:first-of-type,
+.provisioners-list .detail-value:first-of-type {
+  border-top: 0 none;
+}
+
+.provisioners-table [data-tooltip-id],
+.provisioners-list [data-tooltip-id] {
+  cursor: help;
+}
+
+/* Addresses are case-sensitive: shown as they are, in Söhne Mono. */
+.staking-address {
+  font-family: var(--mono-font-family);
+  font-feature-settings:
+    "calt" 0,
+    "liga" 0;
+  font-size: 0.8125rem;
+}
+
+.stake-rank,
+.provisioner-rank,
+.stake-muted {
+  color: var(--calm-muted);
+  white-space: nowrap;
+}
+/* Provisioners as the web wallet's History rows: who, what they stake, earn and lost. */
+.provisioners-table {
+  --row-padding: 0.625rem;
+}
+
+.stake-key {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.provisioner-muted {
+  color: var(--calm-subtle);
+}
+
+/*
+ * Narrower than 1280 px, the line under a stake breaks between its parts,
+ * each whole, so the table fits the page.
+ */
+@media (max-width: 79.99rem) {
+  .provisioners-table .stake-note {
+    white-space: normal;
+  }
+
+  .stake-note > span {
+    white-space: nowrap;
+  }
+}
+
+.stake-note,
+.provisioners-table .row-amount {
+  display: block;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  color: var(--calm-text);
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid var(--calm-focus);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.sort-arrow {
+  font-size: 0.875em;
+}
+
+/*
+ * The amounts' headers line up with them, at the right. A sort's arrow
+ * hangs after the label, in the cell's padding, so the label stays put.
+ */
+
+.align-right .sort-button {
+  position: relative;
+}
+
+.align-right .sort-arrow {
+  position: absolute;
+  left: calc(100% + 0.125rem);
+}

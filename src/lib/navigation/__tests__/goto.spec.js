@@ -2,7 +2,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import * as appNavigation from "$app/navigation";
 import { resolve } from "$app/paths";
 
-import { goto } from "..";
+import { addBasePath, goto } from "..";
 
 describe("goto", () => {
   const base = resolve("/").replace(/\/$/, "");
@@ -16,30 +16,17 @@ describe("goto", () => {
     gotoSpy.mockRestore();
   });
 
-  it("should add the defined base path to Svelte's `goto` calls for absolute paths", async () => {
-    await goto("/");
-    await goto("/foo/path");
-
-    expect(gotoSpy).toHaveBeenCalledTimes(2);
-    expect(gotoSpy).toHaveBeenNthCalledWith(1, `${base}/`);
-    expect(gotoSpy).toHaveBeenNthCalledWith(2, `${base}/foo/path`);
-  });
-
-  it("should add nothing for relative paths and complete string URLs", async () => {
-    await goto("foo/bar");
-    await goto("http://example.com/");
-
-    expect(gotoSpy).toHaveBeenCalledTimes(2);
-    expect(gotoSpy).toHaveBeenNthCalledWith(1, "foo/bar");
-    expect(gotoSpy).toHaveBeenNthCalledWith(2, "http://example.com/");
-  });
-
-  it("should do nothing if the received path is an URL object", async () => {
-    const url = new URL("http://www.example.com/");
-
-    await goto(url);
-
-    expect(gotoSpy).toHaveBeenCalledTimes(1);
-    expect(gotoSpy).toHaveBeenCalledWith(url);
+  const url = new URL("http://www.example.com/");
+  it.each([
+    ["/", base + "/"],
+    ["/foo/path", base + "/foo/path"],
+    ["/some-path", base + "/some-path"],
+    ["foo/bar", "foo/bar"],
+    ["http://example.com/", "http://example.com/"],
+    [url, url],
+  ])("adds the base only to absolute paths (%s)", async (path, expected) => {
+    expect(addBasePath(path)).toBe(expected);
+    await goto(path);
+    expect(gotoSpy).toHaveBeenCalledExactlyOnceWith(expected);
   });
 });
