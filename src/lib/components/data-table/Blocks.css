@@ -17,7 +17,7 @@
 }
 
 .block-row .block-row__link:focus-visible::after {
-  outline: 2px solid var(--calm-focus);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: -2px;
 }
 /*
@@ -39,7 +39,7 @@
 
 /* No transactions, or no generator: there, but quiet. */
 .block__none {
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
 }
 
 /* How full a block with transactions was, and the fees it took, under their numbers. */

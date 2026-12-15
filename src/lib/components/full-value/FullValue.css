@@ -1,5 +1,5 @@
 .full-value {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-family: var(--mono-font-family);
   font-feature-settings:
     "calt" 0,
@@ -10,7 +10,7 @@
 }
 
 .full-value__end {
-  color: var(--calm-text);
+  color: var(--on-background-color);
   font-weight: 500;
 }
 

@@ -4,9 +4,9 @@
   height: 2.1875rem;
   padding: 0 1rem;
   overflow: hidden;
-  border-bottom: 1px solid var(--calm-test-line);
-  background-color: var(--calm-test-bg);
-  color: var(--calm-test);
+  border-bottom: 1px solid var(--feedback-testnet-border-color);
+  background-color: var(--feedback-testnet-bg-color);
+  color: var(--feedback-testnet-text-color);
   font-size: 0.84375rem;
   font-weight: 500;
   line-height: 2.125rem;

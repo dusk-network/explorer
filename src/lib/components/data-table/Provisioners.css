@@ -2,7 +2,7 @@
 .provisioners-list.detail-list {
   margin-bottom: 0.75rem;
   padding: 0 0.875rem;
-  border: 1px solid var(--calm-line2);
+  border: 1px solid var(--layout-boundary-hairline-strong-color);
   border-radius: 0.875rem;
 }
 
@@ -28,7 +28,7 @@
 .stake-rank,
 .provisioner-rank,
 .stake-muted {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   white-space: nowrap;
 }
 /* Provisioners as the web wallet's History rows: who, what they stake, earn and lost. */
@@ -43,7 +43,7 @@
 }
 
 .provisioner-muted {
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
 }
 
 /*
@@ -79,11 +79,11 @@
 }
 
 .sort-button:hover {
-  color: var(--calm-text);
+  color: var(--on-background-color);
 }
 
 .sort-button:focus-visible {
-  outline: 2px solid var(--calm-focus);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }

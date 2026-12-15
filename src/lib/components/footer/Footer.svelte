@@ -2,7 +2,7 @@
   import { networks } from "@dusk-network/networks";
 
   import { addBasePath } from "#lib/navigation/index.js";
-  import { Anchor } from "@duskit/components";
+  import { Anchor } from "@duskit/ui";
   import { networkOf } from "#lib/network/index.js";
   import { appStore } from "#lib/stores/index.js";
   import "./Footer.css";

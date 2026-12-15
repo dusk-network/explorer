@@ -7,7 +7,7 @@
   import { getStakedDusk } from "#lib/contracts/index.js";
   import { duskAPI } from "#lib/services/index.js";
   import { appStore } from "#lib/stores/index.js";
-  import { createDataStore } from "@duskit/svelte-stores";
+  import { createDataStore } from "@duskit/ui/svelte-stores";
 
   const key = $derived(page.url.searchParams.get("key"));
   const searchedName = $derived(page.url.searchParams.get("name"));
@@ -106,6 +106,6 @@
 <style>
   .account-missing {
     margin: 0;
-    color: var(--calm-muted);
+    color: var(--layout-muted-text-color);
   }
 </style>

@@ -1,6 +1,6 @@
 import { derived, get } from "svelte/store";
 
-import { createPollingDataStore } from "@duskit/svelte-stores";
+import { createPollingDataStore } from "@duskit/ui/svelte-stores";
 
 import { isMainnet } from "#lib/network/index.js";
 import { duskAPI } from "#lib/services/index.js";

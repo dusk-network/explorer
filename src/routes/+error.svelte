@@ -34,7 +34,7 @@
 
   .error-message__status {
     margin: 0;
-    color: var(--calm-muted);
+    color: var(--layout-muted-text-color);
     font-size: 0.875rem;
   }
 
@@ -47,7 +47,7 @@
 
   .error-message__detail {
     margin: 0;
-    color: var(--calm-muted);
+    color: var(--layout-muted-text-color);
     font-family: var(--mono-font-family);
     font-size: 0.8125rem;
     overflow-wrap: anywhere;

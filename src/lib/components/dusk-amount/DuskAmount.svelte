@@ -1,6 +1,5 @@
 <script>
   import { formatDusk, formatDuskExact } from "#lib/dusk/currency/index.js";
-  import { makeClassName } from "@duskit/string";
   /** @type {{className?:string, lux:bigint | number | string}} */
   let { className, lux } = $props();
 
@@ -8,7 +7,7 @@
 </script>
 
 <p
-  class={makeClassName(["dusk-amount", className])}
+  class={["dusk-amount", className]}
   data-tooltip-id="main-tooltip"
   data-tooltip-place="right"
   data-tooltip-text="{formatDuskExact(lux)} DUSK"

@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
 
-import { rejectAfter, resolveAfter } from "@duskit/promise";
+import { rejectAfter, resolveAfter } from "@duskit/ui/promise";
 import { duskAPI } from "#lib/services/index.js";
 
 /**

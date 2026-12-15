@@ -1,5 +1,5 @@
 <script>
-  import { Button } from "@duskit/components";
+  import { Button } from "@duskit/ui";
   import { get } from "svelte/store";
   import { appStore } from "#lib/stores/index.js";
   import { accountsOf } from "#lib/chain-info/index.js";
@@ -66,7 +66,7 @@
   {#if count < total || more}
     <Button
       disabled={waiting}
-      on:click={showMore}
+      onclick={showMore}
       text={waiting ? "Loading…" : "Show more"}
       variant="secondary"
     />

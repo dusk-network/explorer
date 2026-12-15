@@ -1,5 +1,5 @@
 <script>
-  import { CopyButton } from "@duskit/components";
+  import { CopyButton } from "@duskit/ui";
   /** @type {{name:string, rawValue:string, variant?:"secondary" | "tertiary"}} */
   let { name, rawValue, variant = "tertiary" } = $props();
 </script>

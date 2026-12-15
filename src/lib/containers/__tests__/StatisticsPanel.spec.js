@@ -4,7 +4,7 @@ import { act, cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
 import * as mockData from "#lib/mock-data/index.js";
-import { resolveAfter } from "@duskit/promise";
+import { resolveAfter } from "@duskit/ui/promise";
 import figure from "#lib/dusk/test-helpers/figure.js";
 import { duskAPI } from "#lib/services/index.js";
 import {

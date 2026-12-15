@@ -18,6 +18,6 @@
 <style>
   .search-page {
     margin: 0;
-    color: var(--calm-muted);
+    color: var(--layout-muted-text-color);
   }
 </style>

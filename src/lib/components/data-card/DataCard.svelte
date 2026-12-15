@@ -2,8 +2,7 @@
   import { mdiAlertCircleOutline, mdiChevronRight } from "@mdi/js";
 
   import { AppAnchor } from "#lib/components/index.js";
-  import { Button, Icon, Throbber } from "@duskit/components";
-  import { makeClassName } from "@duskit/string";
+  import { Button, Icon, Throbber } from "@duskit/ui";
 
   import "./DataCard.css";
 
@@ -26,9 +25,6 @@
     footer,
   } = $props();
 
-  const classes = $derived(
-    makeClassName(["data-card", `data-card--${variant}`, className]),
-  );
   const hasEmptyData = $derived(Array.isArray(data) && data.length === 0);
   // What its first load waits for, as its title names it.
   const loadingWords = $derived(
@@ -40,7 +36,7 @@
   On the page itself, with no box around it: not a Duskit Card, whose surface,
   padding and rounding it would all take back.
 -->
-<div class={classes}>
+<div class={["data-card", `data-card--${variant}`, className]}>
   <header class="card-header">
     <!--
       A page's title as written. A section's head, or the line above a
@@ -83,7 +79,7 @@
           <p class="alert__error-message">{error.message}</p>
         {/if}
         <Button
-          on:click={() => retry?.()}
+          onclick={() => retry?.()}
           size="small"
           text="Try again"
           variant="secondary"

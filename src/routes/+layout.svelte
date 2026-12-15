@@ -1,11 +1,7 @@
 <script>
   import { onMount } from "svelte";
 
-  import {
-    NotificationProvider,
-    ToastContainer,
-    Tooltip,
-  } from "@duskit/components";
+  import { NotificationProvider, ToastContainer, Tooltip } from "@duskit/ui";
   import { Footer, Navbar, TestnetStrip } from "#lib/components/index.js";
   import { appStore } from "#lib/stores/index.js";
   import { nodeAnswers } from "#lib/network/index.js";

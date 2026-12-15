@@ -9,7 +9,7 @@
     mdiSync,
   } from "@mdi/js";
 
-  import { Icon } from "@duskit/components";
+  import { Icon } from "@duskit/ui";
   import { transactionKind } from "#lib/contracts/index.js";
   import { appStore } from "#lib/stores/index.js";
   /** @type {{transaction:Transaction, direction?:"in" | "out" | "self"}} */

@@ -2,9 +2,9 @@
 .search-notification.dusk-card {
   gap: 0.375rem;
   padding: 1rem 0.75rem 1.125rem 1.25rem;
-  border: 1px solid var(--calm-line2);
+  border: 1px solid var(--layout-boundary-hairline-strong-color);
   border-radius: 1rem;
-  background-color: var(--calm-s1);
+  background-color: var(--surface-color);
 }
 
 .miss-header {
@@ -28,12 +28,12 @@
   min-block-size: 0;
   padding: 0;
   background-color: transparent;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
 }
 
 .miss-header .miss-close:enabled:hover {
-  background-color: var(--calm-s2);
-  color: var(--calm-text);
+  background-color: var(--surface-layer-color);
+  color: var(--on-background-color);
   scale: 1;
 }
 
@@ -47,7 +47,7 @@
 
 .miss-content {
   display: flex;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.875rem;
 }
 

@@ -1,4 +1,4 @@
-import { unixTsToDate } from "@duskit/date";
+import { unixTsToDate } from "@duskit/ui/date";
 
 import { transformTransaction } from ".";
 

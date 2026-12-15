@@ -56,16 +56,16 @@
 
 /* The outcome in its colour: green when it went through, red when it failed. */
 .tx-outcome--completed {
-  color: var(--calm-online-text);
+  color: var(--status-success-color);
 }
 
 .tx-outcome--failed {
-  color: var(--calm-danger);
+  color: var(--status-error-color);
 }
 
 /* An amount a failure would have sent: it didn't move. */
 .tx-unsent {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   text-decoration: line-through;
 }
 
@@ -84,13 +84,13 @@
 
 .tx-evm {
   display: inline;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
 }
 
 /* After the address, a quiet arrow says it opens another site. */
 .tx-evm-site {
   margin-left: 0.25rem;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.8rem;
 }
 
@@ -109,7 +109,7 @@
 
 .tx-error,
 .tx-hidden {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
 }
 
 .tx-memo {
@@ -123,7 +123,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.75rem;
 }
 

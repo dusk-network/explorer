@@ -12,6 +12,8 @@ and this project adheres to
 
 ### Changed
 
+- Upgrade to `@duskit/css` 3 and `@duskit/ui` 6, whose own tokens replace the explorer's copies of them
+
 ### Removed
 
 ### Fixed

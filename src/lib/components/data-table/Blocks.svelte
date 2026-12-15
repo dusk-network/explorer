@@ -1,6 +1,6 @@
 <script>
   import { mdiCubeOutline } from "@mdi/js";
-  import { Icon } from "@duskit/components";
+  import { Icon } from "@duskit/ui";
   import {
     AppAnchor,
     RelativeTime,

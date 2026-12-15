@@ -12,7 +12,7 @@ import {
   decodeU64,
 } from "@dusk-network/app-core/sozu";
 
-import { failureToRejection } from "@duskit/http";
+import { failureToRejection } from "@duskit/ui/http";
 import { hexToBytes } from "#lib/dusk/string/index.js";
 import { networkOf } from "#lib/network/index.js";
 import { makeNodeUrl } from "#lib/url/index.js";

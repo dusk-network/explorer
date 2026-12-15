@@ -5,14 +5,14 @@
   display: flex;
   align-items: center;
   padding: 0 var(--link-padding, 0.875rem);
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.90625rem;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .nav-pages .nav-link:is(:hover, [aria-current]) {
-  color: var(--calm-text);
+  color: var(--on-background-color);
   text-decoration: none;
 }
 
@@ -22,11 +22,11 @@
   inset: auto var(--link-padding, 0.875rem) -1px;
   height: 2px;
   border-radius: 2px;
-  background: var(--calm-text);
+  background: var(--on-background-color);
 }
 
 .nav-link:focus-visible {
-  outline: 2px solid var(--calm-focus);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: -4px;
   border-radius: 0.5rem;
 }
@@ -53,7 +53,7 @@
   align-items: center;
   column-gap: 0.5rem;
   padding: 0 var(--page-gutter);
-  background-color: var(--calm-s0);
+  background-color: var(--background-color);
 }
 
 /* The bar's line, under its first row, across the whole width. */
@@ -62,7 +62,7 @@
   grid-area: 1 / 1 / 2 / -1;
   align-self: stretch;
   margin: 0 calc(-1 * var(--page-gutter));
-  border-bottom: 1px solid var(--calm-line);
+  border-bottom: 1px solid var(--layout-boundary-hairline-color);
   pointer-events: none;
 }
 
@@ -73,7 +73,7 @@
   gap: 0.75rem;
   min-height: 44px;
   margin-right: 1.375rem;
-  color: var(--calm-text);
+  color: var(--on-background-color);
   font-size: 0.96875rem;
   font-weight: 500;
   text-decoration: none;
@@ -81,7 +81,7 @@
 }
 
 .nav-brand:focus-visible {
-  outline: 2px solid var(--calm-focus);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
   border-radius: 0.5rem;
 }
@@ -98,7 +98,11 @@
 .nav-divider {
   width: 1px;
   height: 1rem;
-  background-color: color-mix(in oklab, var(--calm-text), transparent 72%);
+  background-color: color-mix(
+    in oklab,
+    var(--on-background-color),
+    transparent 72%
+  );
   flex: 0 0 auto;
 }
 
@@ -133,8 +137,8 @@
   height: 2.375rem;
   padding: 0 0.875rem;
   border-radius: 999px;
-  background-color: var(--calm-s1);
-  color: var(--calm-text);
+  background-color: var(--surface-color);
+  color: var(--on-background-color);
   font-size: 0.875rem;
   white-space: nowrap;
 }
@@ -143,12 +147,12 @@
   width: 0.4375rem;
   height: 0.4375rem;
   border-radius: 50%;
-  background-color: var(--calm-pending);
+  background-color: var(--status-warning-color);
   flex: 0 0 auto;
 }
 
 .nav-network-dot--online {
-  background-color: var(--calm-online);
+  background-color: var(--status-success-color);
 }
 
 /* Under the search, in the page's flow. */
@@ -224,8 +228,8 @@
     grid-auto-flow: column;
     height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--calm-line);
-    background-color: var(--calm-panel);
+    border-top: 1px solid var(--layout-boundary-hairline-color);
+    background-color: var(--surface-color);
   }
 
   .nav-pages .nav-link {
@@ -234,12 +238,12 @@
     gap: 0.25rem;
     min-height: 44px;
     padding: 0 0.25rem;
-    color: var(--calm-subtle);
+    color: var(--layout-subtle-text-color);
     font-size: 0.75rem;
   }
 
   .nav-pages .nav-link[aria-current] {
-    color: var(--calm-text);
+    color: var(--on-background-color);
   }
 
   .nav-pages .nav-link[aria-current]::after {

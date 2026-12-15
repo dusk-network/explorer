@@ -7,7 +7,7 @@
   aspect-ratio: 954 / 410;
   width: 100%;
   height: auto;
-  color: var(--calm-text);
+  color: var(--on-background-color);
 }
 
 /*
@@ -15,7 +15,7 @@
  * and back, slowly, once every 3 seconds. Still where motion is reduced.
  */
 .nodes-world-map__location {
-  color: var(--chain-blue);
+  color: var(--text-accent-primary-color);
   cursor: default;
   outline: none;
   animation-name: nodes-world-map-pulse;
@@ -45,7 +45,7 @@
 
 .nodes-world-map__location-core {
   fill: currentColor;
-  stroke: var(--calm-s0);
+  stroke: var(--background-color);
   stroke-width: 1.5px;
 }
 

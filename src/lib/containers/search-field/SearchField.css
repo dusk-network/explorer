@@ -9,7 +9,7 @@
   height: 2.375rem;
   padding: 0 0.75rem 0 0.25rem;
   border-radius: 0.625rem;
-  background-color: var(--calm-s1);
+  background-color: var(--surface-color);
 }
 
 .dusk-textbox.textbox-button__input {
@@ -22,7 +22,7 @@
   border: 0 none;
   border-radius: 0;
   background-color: transparent;
-  color: var(--calm-text);
+  color: var(--on-background-color);
   font-size: 0.875rem;
 }
 
@@ -41,7 +41,7 @@
   padding: 0;
   border-radius: 50%;
   background-color: transparent;
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
 }
 
 .textbox-button > .dusk-button.dusk-icon-button .dusk-icon {
@@ -50,8 +50,8 @@
 }
 
 .textbox-button > .dusk-button.dusk-icon-button:enabled:hover {
-  background-color: var(--calm-s2);
-  color: var(--calm-text);
+  background-color: var(--surface-layer-color);
+  color: var(--on-background-color);
   opacity: 1;
   scale: 1;
 }

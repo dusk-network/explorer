@@ -1,8 +1,8 @@
 <script>
   import { mdiAlertCircleOutline, mdiCheck } from "@mdi/js";
 
-  import { createDataStore } from "@duskit/svelte-stores";
-  import { Anchor, Icon, Switch } from "@duskit/components";
+  import { createDataStore } from "@duskit/ui/svelte-stores";
+  import { Anchor, Icon, Switch } from "@duskit/ui";
   import { formatNumber } from "#lib/dusk/value/index.js";
   import { formatDuskExact, luxToDusk } from "#lib/dusk/currency/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";

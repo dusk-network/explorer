@@ -1,8 +1,8 @@
 import { PRICE_URL } from "@dusk-network/app-core/prices";
 import { decodeBase58 } from "@dusk-network/app-core/account";
 
-import { unixTsToDate } from "@duskit/date";
-import { failureToRejection } from "@duskit/http";
+import { unixTsToDate } from "@duskit/ui/date";
+import { failureToRejection } from "@duskit/ui/http";
 import { parseJson } from "#lib/dusk/json/index.js";
 import { makeNodeUrl } from "#lib/url/index.js";
 import { STAKE_CONTRACT } from "#lib/network/index.js";

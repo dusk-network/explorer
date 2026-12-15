@@ -18,8 +18,8 @@
 }
 
 .block-nav .dusk-anchor-button[aria-disabled="true"] {
-  background-color: var(--calm-s1);
-  color: var(--calm-subtle);
+  background-color: var(--surface-color);
+  color: var(--layout-subtle-text-color);
   opacity: 0.4;
 }
 

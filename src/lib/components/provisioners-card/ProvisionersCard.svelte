@@ -2,7 +2,7 @@
   import { get } from "svelte/store";
   import { DataCard, Provisioners } from "#lib/components/index.js";
   import { untrack } from "svelte";
-  import { Button, Switch, Textbox } from "@duskit/components";
+  import { Button, Switch, Textbox } from "@duskit/ui";
   import { isDuskName, resolveDuskName } from "#lib/dusk-domains/index.js";
   import { compareValues } from "#lib/dusk/value/index.js";
   import { appStore } from "#lib/stores/index.js";
@@ -140,7 +140,7 @@
       <span class="card-count">{shown.length} of {found.length}</span>
     {/if}
     {#if hasMore}
-      <Button on:click={loadMoreItems} text="Show more" variant="secondary" />
+      <Button onclick={loadMoreItems} text="Show more" variant="secondary" />
     {/if}
   {/snippet}
 </DataCard>

@@ -9,7 +9,7 @@
     bridgeDepositRecipient,
     describeCall,
   } from "#lib/contracts/index.js";
-  import { Anchor } from "@duskit/components";
+  import { Anchor } from "@duskit/ui";
   import { shortId } from "#lib/dusk/string/index.js";
   import { duskEvmAddressUrl, labelOf } from "#lib/network/index.js";
   import { appStore } from "#lib/stores/index.js";

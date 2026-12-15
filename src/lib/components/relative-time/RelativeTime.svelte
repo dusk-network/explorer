@@ -1,5 +1,5 @@
 <script>
-  import { Rerender } from "@duskit/components";
+  import { Rerender } from "@duskit/ui";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { getRelativeTimeString } from "#lib/dusk/string/index.js";
   /** @type {{date:Date}} */

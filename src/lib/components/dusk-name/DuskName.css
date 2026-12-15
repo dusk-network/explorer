@@ -18,7 +18,7 @@
 
 .primary-name__site {
   position: relative;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.8rem;
   text-decoration: none;
 }

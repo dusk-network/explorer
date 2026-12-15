@@ -13,7 +13,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.875rem;
 }
 
@@ -25,7 +25,7 @@
   padding: 0 0.875rem;
   border: 0 none;
   border-radius: 0.625rem;
-  background-color: var(--calm-s1);
+  background-color: var(--surface-color);
   font-size: 0.875rem;
 }
 
@@ -35,8 +35,8 @@
 .stake-filter-empty {
   margin: 0;
   padding: 1.25rem 0;
-  border-top: 1px solid var(--calm-line);
-  color: var(--calm-muted);
+  border-top: 1px solid var(--layout-boundary-hairline-color);
+  color: var(--layout-muted-text-color);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
