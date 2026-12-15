@@ -1,1 +1,1 @@
-export { formatJson, parseJson } from "./exactJson";
+export { formatJson } from "./formatJson";

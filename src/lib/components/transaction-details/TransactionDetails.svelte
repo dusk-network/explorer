@@ -1,8 +1,8 @@
 <script>
   import { mdiAlertCircleOutline, mdiCheck } from "@mdi/js";
 
-  import { createDataStore } from "@duskit/svelte-stores";
-  import { Anchor, Icon, Switch } from "@duskit/components";
+  import { createDataStore } from "@duskit/ui/svelte-stores";
+  import { Anchor, Icon, Switch } from "@duskit/ui";
   import { formatNumber } from "#lib/dusk/value/index.js";
   import { formatDuskExact, luxToDusk } from "#lib/dusk/currency/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
@@ -94,7 +94,7 @@
     {@const memoText = hexToText(tx.memo)}
     {@const visibility = visibilityOf(tx)}
     {@const movedLux =
-      amount.kind !== "shielded" && amount.lux > 0 ? amount.lux : 0}
+      amount.kind !== "shielded" && Number(amount.lux) > 0 ? amount.lux : 0}
     {@const toLabel =
       to?.kind === "account" ? labelOf(chainId, to.address) : null}
     {@const kindOf = call
@@ -317,9 +317,9 @@
             value: tx.nonce,
             help: "The number of transactions sent from this account",
           },
-        !!tx.payload && {
+        {
           term: "Payload",
-          payload: () => formatJson(tx.payload),
+          payload: () => formatJson(tx.json),
         },
         !!tx.blobHashes.length && {
           term: "Blob hashes",

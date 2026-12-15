@@ -5,8 +5,8 @@
   align-items: center;
   gap: 0.75rem 1.75rem;
   padding: 1.25rem 0 1.75rem;
-  border-top: 1px solid var(--calm-line);
-  color: var(--calm-muted);
+  border-top: 1px solid var(--layout-boundary-hairline-color);
+  color: var(--layout-muted-text-color);
   font-size: 0.8125rem;
 }
 
@@ -30,12 +30,12 @@
 
 .footer .footer__link,
 .footer .footer__link:visited {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   text-decoration: none;
 }
 
 .footer .footer__link:hover {
-  color: var(--calm-text);
+  color: var(--on-background-color);
   text-decoration: underline;
 }
 

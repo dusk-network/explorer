@@ -99,7 +99,7 @@
           muted={failed || amount.lux === 0}
           sign={amountSign(direction, amount.lux, failed)}
           unit={mobile}
-          unsent={failed && amount.lux > 0}
+          unsent={failed && Number(amount.lux) > 0}
         />
       {/if}
       {#if mobile || brief}

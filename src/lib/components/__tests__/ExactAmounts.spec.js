@@ -11,7 +11,7 @@ import {
 } from "#lib/mock-data/index.js";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
-import { encodeDepositArgs } from "@dusk-network/app-core/duskevm";
+import { encodeDepositArgs } from "@dusk-network/protocols/duskevm";
 
 import { calculateStats } from "#lib/chain-info/index.js";
 import { bridgeDepositRecipient } from "#lib/contracts/index.js";

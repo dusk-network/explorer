@@ -1,6 +1,6 @@
 <script>
   import { mdiAlertOutline } from "@mdi/js";
-  import { Icon } from "@duskit/components";
+  import { Icon } from "@duskit/ui";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { marketDataStore } from "#lib/stores/index.js";
 

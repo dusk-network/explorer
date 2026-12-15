@@ -1,10 +1,10 @@
 <script>
   import { page } from "$app/state";
   import { TransactionDetails } from "#lib/components/index.js";
-  import { Banner } from "@duskit/components";
+  import { Banner } from "@duskit/ui";
   import { duskAPI } from "#lib/services/index.js";
   import { marketDataStore } from "#lib/stores/index.js";
-  import { createDataStore } from "@duskit/svelte-stores";
+  import { createDataStore } from "@duskit/ui/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getTransaction);
   const getTransaction = async () => {

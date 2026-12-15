@@ -1,7 +1,11 @@
 import cached from "#lib/dusk/cached.js";
 import { networkFor } from "@dusk-network/networks";
-import { decodeBase58 } from "@dusk-network/app-core/account";
-import { nameProblem, toDuskName } from "@duskdomains/sdk/names";
+import {
+  createDuskNames,
+  lensReadGas,
+  nameProblem,
+  normalizeDuskName,
+} from "@dusk-network/protocols/domains";
 import { get } from "svelte/store";
 
 import { duskAPI } from "#lib/services/index.js";
@@ -13,6 +17,8 @@ import { makeNodeUrl } from "#lib/url/index.js";
 /** @typedef {{ name: string, url: string }} PrimaryName */
 
 /** @typedef {import("@duskdomains/sdk/lens-reader").LensReader} LensReader */
+
+/** @typedef {import("@dusk-network/protocols/domains").DuskNameResult} DuskNameResult */
 
 /**
  * The lens reader of each network, whose reads in one task go through
@@ -31,16 +37,11 @@ const readers = { batched: new Map(), direct: new Map() };
 const primaryNames = new Map();
 
 /**
- * The gas a lens read takes inside a multicall, as the SDK's client gives it
- * (client.ts, LENS_READS and lensGas): the lens shares its gas among every
- * read it may make, and refuses (GasBudget) when a share is short.
+ * The lookups of each network, which keep a name's answer for a minute.
  *
- * @type {Map<string, number>}
+ * @type {Map<string, import("@dusk-network/protocols/domains").DuskNames>}
  */
-const LENS_READS = new Map([
-  ["resolve", 90],
-  ["reverse", 203],
-]);
+const lookups = new Map();
 
 /**
  * The reply a lens read is planned for in a multicall until one is seen:
@@ -51,17 +52,14 @@ const LENS_REPLY_ESTIMATE = 1536;
 /** What can be wrong with a name's labels, which the message spells out. */
 const LABEL_PROBLEMS = ["characters", "hyphen", "length"];
 
-/** @type {Promise<typeof import("@duskdomains/sdk/accounts")> | undefined} */
-let accountCheck;
+const LOOKUP_FAILED = "The name could not be looked up. Please try again.";
 
 /**
  * @param {unknown} cause
  * @returns {never}
  */
 const lookupFailed = (cause) => {
-  throw new Error("The name could not be looked up. Please try again.", {
-    cause,
-  });
+  throw new Error(LOOKUP_FAILED, { cause });
 };
 
 /**
@@ -108,18 +106,13 @@ function getReader(release, kind = "batched") {
         ...(batching
           ? {
               fetch: batching.createMulticallFetch({
-                gasFor: (contractId, fnName) => {
-                  const reads = LENS_READS.get(fnName);
-
-                  return isLens(contractId) && reads
-                    ? BigInt(reads) * 4_000_000n + 30_000_000n
-                    : 0n;
-                },
+                gasFor: (contractId, fnName) =>
+                  isLens(contractId) ? lensReadGas(fnName) : 0n,
                 multicallId:
                   networkFor(release.chainId)?.contracts.multicall ?? null,
                 nodeUrl,
                 replyEstimate: (contractId, fnName) =>
-                  isLens(contractId) && LENS_READS.has(fnName)
+                  isLens(contractId) && lensReadGas(fnName) > 0n
                     ? LENS_REPLY_ESTIMATE
                     : undefined,
               }),
@@ -131,59 +124,69 @@ function getReader(release, kind = "batched") {
 }
 
 /**
- * The check of the account a name points to, a curve check: loaded with the
- * first name looked up, and again after a failed load. Once loaded, it
- * holds no lookup back a task, so lookups started together share a query.
+ * A lens reader that loads with its first read, as `getReader` loads one.
+ *
+ * @param {Release} release
+ * @param {"batched" | "direct"} kind
+ * @returns {import("@dusk-network/protocols/domains").DuskNamesReader}
  */
-function loadAccounts() {
-  if (!accountCheck) {
-    accountCheck = import("@duskdomains/sdk/accounts");
-    accountCheck.catch(() => {
-      accountCheck = undefined;
+const loadingReader = (release, kind) => ({
+  resolve: (name, recordKeys) =>
+    getReader(release, kind).then((reader) => reader.resolve(name, recordKeys)),
+  verifyPrimary: (endpoint) =>
+    getReader(release, kind).then((reader) => reader.verifyPrimary(endpoint)),
+});
+
+/**
+ * The network's lookups: through the batched reader, and again alone
+ * through the direct one for a read the lens refused for want of gas in
+ * the batch. Any other failure stays a failure.
+ *
+ * @param {Release} release
+ */
+function lookupsOf(release) {
+  let found = lookups.get(release.network);
+
+  if (!found) {
+    found = createDuskNames({
+      alone: loadingReader(release, "direct"),
+      reader: loadingReader(release, "batched"),
     });
+    lookups.set(release.network, found);
   }
 
-  return accountCheck;
+  return found;
 }
 
 /**
- * Whether a lookup failed for want of gas in a multicall, which a query of
- * its own does not run into: the SDK's client then reads again alone.
+ * Why a name gave no account, in words for the person who searched it.
  *
- * @param {unknown} error
+ * @param {DuskNameResult} result
+ * @param {string} query
  */
-const isShortOfGas = (error) => {
-  const { reason, refusal } =
-    /** @type {{ reason?: string, refusal?: { cause?: string | null, code?: string } }} */ (
-      error ?? {}
-    );
+function problemWith(result, query) {
+  if (result.ok) {
+    return "This name has no public address.";
+  }
 
-  return (
-    reason === "refused" &&
-    (refusal?.code === "GasBudget" ||
-      refusal?.code === "ReadFailed" ||
-      refusal?.cause === "GasBudget")
-  );
-};
-
-/**
- * A read through the batched reader, made again alone through the direct
- * one when the lens refused it for want of gas in the batch. Any other
- * failure stays a failure.
- *
- * @template T
- * @param {Release} release
- * @param {(reader: LensReader) => Promise<T>} read
- * @returns {Promise<T>}
- */
-const readLens = (release, read) =>
-  getReader(release)
-    .then(read)
-    .catch((error) =>
-      isShortOfGas(error)
-        ? getReader(release, "direct").then(read)
-        : Promise.reject(error),
-    );
+  switch (result.reason) {
+    case "invalid_name":
+      return LABEL_PROBLEMS.includes(nameProblem(query) ?? "")
+        ? "This is not a valid .dusk name. Names use a–z, 0–9 and hyphens, and don't start or end with a hyphen."
+        : "This is not a valid .dusk name.";
+    case "not_registered":
+      // A released name was registered once: it expired.
+      return result.rawStatus === "Released"
+        ? "This name has expired."
+        : "This name is not registered.";
+    case "expired":
+      return "This name has expired.";
+    case "no_account":
+      return "This name has no public address.";
+    default:
+      return LOOKUP_FAILED;
+  }
+}
 
 /**
  * Resolves a `.dusk` name to the Moonlight account in its
@@ -202,30 +205,13 @@ export async function resolveDuskName(query) {
     );
   }
 
-  const name = toDuskName(query);
+  const result = await lookupsOf(release).resolveName(query);
 
-  if (!name) {
-    throw new Error(
-      LABEL_PROBLEMS.includes(nameProblem(query) ?? "")
-        ? "This is not a valid .dusk name. Names use a–z, 0–9 and hyphens, and don't start or end with a hyphen."
-        : "This is not a valid .dusk name.",
-    );
+  if (result.ok && result.account) {
+    return result.account;
   }
 
-  const { resolveAccounts } = await loadAccounts().catch(lookupFailed);
-  const { account, status } = await readLens(release, (reader) =>
-    resolveAccounts(reader, name),
-  ).catch(lookupFailed);
-
-  if (status === "Absent") {
-    throw new Error("This name is not registered.");
-  } else if (status !== "Active") {
-    throw new Error("This name has expired.");
-  } else if (!account) {
-    throw new Error("This name has no public address.");
-  }
-
-  return account;
+  throw new Error(problemWith(result, query));
 }
 
 /**
@@ -281,15 +267,13 @@ export async function getPrimaryNames(addresses) {
  * @returns {Promise<PrimaryName | null>}
  */
 export async function getSearchedName(name, address) {
-  const canonical = toDuskName(name ?? "");
+  const canonical = normalizeDuskName(name);
 
   if (!canonical) {
     return null;
   }
 
-  // Both lookups start once the account check has loaded: one query.
-  await loadAccounts().catch(() => undefined);
-
+  // Both lookups start in this task: one query.
   const [account, primary, release] = await Promise.all([
     resolveDuskName(canonical).catch(() => null),
     getPrimaryName(address).catch(() => null),
@@ -318,16 +302,13 @@ const nameUrl = (release, name) =>
  * @returns {Promise<PrimaryName | null>}
  */
 async function lookUpPrimaryName(release, address) {
-  const endpoint = decodeBase58(address);
+  const primary = await lookupsOf(release).primaryName(address);
 
-  if (endpoint?.length !== 96) {
-    return null;
+  if (!primary.ok) {
+    throw new Error("The primary name could not be looked up.");
   }
 
-  const primary = await readLens(release, (reader) =>
-    reader.verifyPrimary(endpoint),
-  );
-  const name = primary?.primary.spelling;
-
-  return name ? { name, url: nameUrl(release, name) } : null;
+  return primary.name
+    ? { name: primary.name, url: nameUrl(release, primary.name) }
+    : null;
 }

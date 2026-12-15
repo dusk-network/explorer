@@ -48,6 +48,7 @@ describe("transformBlock", () => {
         gaslimit: 500000000,
         gasprice: 1,
         gasspent: gasspent,
+        json: "{}",
         memo: blockData.transactions[i].tx.memo,
         method: "transfer",
         nonce: undefined,

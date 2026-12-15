@@ -1,15 +1,12 @@
 <script>
-  import {
-    formatContractId,
-    formatEvmAddress,
-  } from "@dusk-network/app-core/format";
+  import { formatContractId, formatEvmAddress } from "@dusk-network/primitives";
 
   import { AppAnchor } from "#lib/components/index.js";
   import {
     bridgeDepositRecipient,
     describeCall,
   } from "#lib/contracts/index.js";
-  import { Anchor } from "@duskit/components";
+  import { Anchor } from "@duskit/ui";
   import { shortId } from "#lib/dusk/string/index.js";
   import { duskEvmAddressUrl, labelOf } from "#lib/network/index.js";
   import { appStore } from "#lib/stores/index.js";

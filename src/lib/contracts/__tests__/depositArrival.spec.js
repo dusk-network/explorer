@@ -5,20 +5,22 @@ import {
   payment,
 } from "#lib/mock-data/transactions.js";
 import { describe, expect, it, vi } from "vitest";
-import { encodeDepositArgs } from "@dusk-network/app-core/duskevm";
+import { parseJsonExact } from "@dusk-network/primitives";
+import { encodeDepositArgs } from "@dusk-network/protocols/duskevm";
 
 import { findDepositArrival } from "..";
 
 describe("findDepositArrival", () => {
   /**
    * A deposit to DuskEVM on testnet, in a block of 06:39:09 UTC, as the
-   * explorer reads it from the node: its amount as a JavaScript number.
+   * explorer reads it from the node: its amount past 2^53 LUX as the
+   * digits the node wrote.
    *
    * @param {bigint} lux
    */
   const depositOf = (lux) => ({
     ...deposit,
-    deposit: Number(lux),
+    deposit: /** @type {NodeInteger} */ (parseJsonExact(String(lux))),
     payload: {
       call: {
         fn_args: Buffer.from(

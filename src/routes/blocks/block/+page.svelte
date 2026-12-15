@@ -3,7 +3,7 @@
   import { BlockDetails, ActivityCard } from "#lib/components/index.js";
   import { duskAPI } from "#lib/services/index.js";
 
-  import { createDataStore } from "@duskit/svelte-stores";
+  import { createDataStore } from "@duskit/ui/svelte-stores";
 
   const dataStore = createDataStore(duskAPI.getBlock);
   const payloadStore = createDataStore(duskAPI.getBlockDetails);

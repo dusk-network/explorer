@@ -1,5 +1,5 @@
 <script>
-  import { formatContractId } from "@dusk-network/app-core/format";
+  import { formatContractId } from "@dusk-network/primitives";
   import {
     AppAnchor,
     AppCopyButton,

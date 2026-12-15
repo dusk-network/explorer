@@ -4,7 +4,8 @@
  *
  * @param {HostProvisioner} provisioner
  */
-const isValid = (provisioner) => provisioner.amount >= 1e12;
+const isValid = (provisioner) =>
+  BigInt(provisioner.amount) >= 1_000_000_000_000n;
 
 /**
  * Sums the provisioners' amounts, exactly: added as numbers, a total past

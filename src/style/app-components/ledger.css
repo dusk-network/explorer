@@ -7,7 +7,7 @@
 
   display: inline-block;
   width: 1ch;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -43,16 +43,16 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.125rem 1.25rem 1.25rem;
-  border: 1px solid var(--calm-line2);
+  border: 1px solid var(--layout-boundary-hairline-strong-color);
   border-radius: 1rem;
 }
 
 .holding-label,
 .stat-title {
-  color: var(--calm-muted);
-  font-family: var(--mono-font-family);
-  font-size: var(--ledger-font-size);
-  letter-spacing: var(--ledger-letter-spacing);
+  color: var(--layout-muted-text-color);
+  font-family: var(--display-label-mono-text-family);
+  font-size: var(--display-label-mono-text-size);
+  letter-spacing: var(--display-label-mono-text-letter-spacing);
   line-height: 1.3;
   text-transform: uppercase;
 }

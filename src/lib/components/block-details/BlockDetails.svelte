@@ -5,10 +5,10 @@
     DataCard,
     DetailList,
   } from "#lib/components/index.js";
-  import { Icon, ProgressBar } from "@duskit/components";
+  import { Icon, ProgressBar } from "@duskit/ui";
   import { formatDuskExact } from "#lib/dusk/currency/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
-  import { formatJson, parseJson } from "#lib/dusk/json/index.js";
+  import { formatJson } from "#lib/dusk/json/index.js";
   import { createValueFormatter, formatNumber } from "#lib/dusk/value/index.js";
   import "./BlockDetails.css";
 
@@ -105,7 +105,7 @@
         {
           term: "Header",
           toggle: "block header",
-          payload: () => (payload ? formatJson(parseJson(payload)) : "—"),
+          payload: () => (payload ? formatJson(payload) : "—"),
         },
       ]}
     />

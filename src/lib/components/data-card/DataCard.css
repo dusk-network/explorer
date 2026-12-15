@@ -34,7 +34,7 @@
   font-family: var(--mono-font-family);
   font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: var(--ledger-letter-spacing);
+  letter-spacing: var(--display-label-mono-text-letter-spacing);
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -59,7 +59,7 @@
 }
 
 .data-card--detail .card-title {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.75rem;
 }
 
@@ -78,7 +78,7 @@
 
 /* How many items of a list show, beside its "Show more" button. */
 .card-count {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.8125rem;
 }
 
@@ -91,12 +91,12 @@
   gap: 0.625rem;
   min-height: 7rem;
   margin: 0;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.875rem;
 }
 
 .card-loading .dusk-throbber {
-  color: var(--calm-text);
+  color: var(--on-background-color);
 }
 
 .card-list {
@@ -116,8 +116,8 @@
   align-items: flex-start;
   gap: 0.5rem;
   padding: 1.25rem 0;
-  border-top: 1px solid var(--calm-line);
-  color: var(--calm-muted);
+  border-top: 1px solid var(--layout-boundary-hairline-color);
+  color: var(--layout-muted-text-color);
   font-size: 0.875rem;
 }
 
@@ -134,12 +134,12 @@
 .alert__title .dusk-icon {
   width: 1.125rem;
   height: 1.125rem;
-  color: var(--calm-danger);
+  color: var(--status-error-color);
 }
 
 .alert__error-message {
   max-width: 44rem;
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
   font-family: var(--mono-font-family);
   font-size: 0.78125rem;
   overflow-wrap: anywhere;

@@ -16,12 +16,12 @@
 
 .table th {
   padding: 0 1rem 0.625rem;
-  border-bottom: 1px solid var(--calm-line2);
-  color: var(--calm-subtle);
-  font-family: var(--mono-font-family);
-  font-size: var(--ledger-font-size);
+  border-bottom: 1px solid var(--layout-boundary-hairline-strong-color);
+  color: var(--layout-subtle-text-color);
+  font-family: var(--display-label-mono-text-family);
+  font-size: var(--display-label-mono-text-size);
   font-weight: 400;
-  letter-spacing: var(--ledger-letter-spacing);
+  letter-spacing: var(--display-label-mono-text-letter-spacing);
   text-align: left;
   text-transform: uppercase;
   text-wrap: nowrap;
@@ -29,7 +29,7 @@
 
 .table td {
   padding: var(--row-padding, 0.5rem) 1rem;
-  border-bottom: 1px solid var(--calm-line);
+  border-bottom: 1px solid var(--layout-boundary-hairline-color);
   font-size: 0.875rem;
   font-weight: 400;
   white-space: nowrap;
@@ -40,5 +40,5 @@
 }
 
 .table tbody tr:hover {
-  background-color: var(--calm-s1);
+  background-color: var(--surface-color);
 }

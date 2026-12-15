@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { networks } from "@dusk-network/networks";
-import { decodeBase58 } from "@dusk-network/app-core/account";
+import { decodeBase58 } from "@dusk-network/primitives";
 import { PINNED_RELEASES as releases } from "@duskdomains/sdk/releases";
 
 import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";
@@ -8,6 +8,7 @@ import { apiNodeInfo, hostProvisioners } from "#lib/mock-data/index.js";
 vi.mock("@duskdomains/sdk/lens-reader", () => ({ createLensReader: vi.fn() }));
 
 const primary = { primary: { spelling: "tdi.dusk" } };
+const PRIMARY_FAILED = "The primary name could not be looked up.";
 const found = {
   name: "tdi.dusk",
   url: "https://testnet.dusk.domains/name/tdi.dusk",
@@ -111,35 +112,49 @@ describe("resolveDuskName", () => {
     });
   });
 
+  const unregistered = "This name is not registered.";
+  const expired = "This name has expired.";
+  const noAddress = "This name has no public address.";
+
   it.each([
-    ["not registered", "Absent", null],
-    ["in grace", "Grace", null],
-    ["with no address", "Active", null],
-    ["with a short address", "Active", accountBytes.slice(1)],
+    ["not registered", "Absent", null, unregistered],
+    ["in grace", "Grace", null, expired],
+    ["released", "Released", null, expired],
+    ["expired", "Expired", null, expired],
+    ["with no address", "Active", null, noAddress],
+    ["with a short address", "Active", accountBytes.slice(1), noAddress],
     [
       "with an address that isn't a key",
       "Active",
       [...accountBytes.slice(0, 95), accountBytes[95] ^ 1],
+      noAddress,
     ],
-  ])("rejects a name %s", async (_, status, record) => {
+  ])("rejects a name %s", async (_, status, record, message) => {
     const { reader, resolveDuskName } = await setup(1);
 
     reader.resolve.mockResolvedValue(resolved(status, record));
 
-    await expect(resolveDuskName("tdi.dusk")).rejects.toThrow();
+    await expect(resolveDuskName("tdi.dusk")).rejects.toThrow(message);
   });
 
   it("rejects invalid names and retries failed readers", async () => {
     const { createReader, reader, resolveDuskName } = await setup(1);
 
-    await expect(resolveDuskName("bad_name.dusk")).rejects.toThrow();
+    await expect(resolveDuskName("bad_name.dusk")).rejects.toThrow(
+      "This is not a valid .dusk name. Names use a–z, 0–9 and hyphens, and don't start or end with a hyphen.",
+    );
+    await expect(resolveDuskName("tdi")).rejects.toThrow(
+      /^This is not a valid \.dusk name\.$/,
+    );
     expect(createReader).not.toHaveBeenCalled();
 
+    const failed = "The name could not be looked up. Please try again.";
+
     createReader.mockRejectedValueOnce(new Error("offline"));
-    await expect(resolveDuskName("tdi.dusk")).rejects.toThrow();
+    await expect(resolveDuskName("tdi.dusk")).rejects.toThrow(failed);
 
     reader.resolve.mockRejectedValueOnce(new Error("HTTP 500"));
-    await expect(resolveDuskName("tdi.dusk")).rejects.toThrow();
+    await expect(resolveDuskName("tdi.dusk")).rejects.toThrow(failed);
     expect(createReader).toHaveBeenCalledTimes(2);
   });
 });
@@ -179,7 +194,8 @@ describe("getPrimaryName", () => {
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValue(primary);
 
-    await expect(getPrimaryName(account)).rejects.toThrow("offline");
+    // A failed lookup says so, whatever failed.
+    await expect(getPrimaryName(account)).rejects.toThrow(PRIMARY_FAILED);
     await expect(getPrimaryName(account)).resolves.toStrictEqual(found);
     await expect(getPrimaryName(account)).resolves.toStrictEqual(found);
     expect(reader.verifyPrimary).toHaveBeenCalledTimes(2);
@@ -239,9 +255,7 @@ describe("getPrimaryName", () => {
         }),
       );
 
-    await expect(getPrimaryName(account)).rejects.toThrow(
-      "Lens evidence does not check",
-    );
+    await expect(getPrimaryName(account)).rejects.toThrow(PRIMARY_FAILED);
     await expect(getPrimaryNames([other])).resolves.toStrictEqual(new Map());
     expect(reader.verifyPrimary).toHaveBeenCalledTimes(2);
     expect(createReader).toHaveBeenCalledOnce();
@@ -370,18 +384,13 @@ describe("getSearchedName", () => {
 
   it("batches forward and reverse lookups", async () => {
     vi.stubEnv("VITE_NODE_URL", "https://testnet.nodes.dusk.network");
-    // The account check loads later than the reader, as a chunk of its own
-    // does when a page opens on a name: on a link to the page.
-    vi.doMock("@duskdomains/sdk/accounts", async (importOriginal) => {
-      await new Promise((resolve) => setTimeout(resolve, 10));
-
-      return importOriginal();
-    });
 
     const { getPrimaryName, getSearchedName, fetchSpy } = await batch(() => "");
-    // A page that already showed a name has its reader: the name it was
-    // searched by then waits on the account check alone.
-    await getPrimaryName(hostProvisioners[1].key);
+    // A page that already showed a name has its reader. A read alone in its
+    // task goes as it is, which the node here doesn't answer.
+    await expect(getPrimaryName(hostProvisioners[1].key)).rejects.toThrow(
+      PRIMARY_FAILED,
+    );
     fetchSpy.mockClear();
 
     await expect(
@@ -390,7 +399,6 @@ describe("getSearchedName", () => {
     expect(fetchSpy).toHaveBeenCalledOnce();
     expect(countCalls(fetchSpy.mock.calls[0][1]?.body)).toBe(2);
     fetchSpy.mockRestore();
-    vi.doUnmock("@duskdomains/sdk/accounts");
   });
 
   it("omits invalid or unresolved aliases", async () => {

@@ -59,7 +59,7 @@
 }
 
 .tx-row-link:focus-visible {
-  outline: 2px solid var(--calm-focus);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: -2px;
 }
 /*
@@ -102,7 +102,7 @@
   flex: none;
 }
 .tx-arrow {
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
   font-weight: 400;
 }
 
@@ -124,7 +124,7 @@
 
 .tx-row-time,
 .tx-fee {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   white-space: nowrap;
 }
 

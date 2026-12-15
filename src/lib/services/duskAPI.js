@@ -1,9 +1,9 @@
-import { PRICE_URL } from "@dusk-network/app-core/prices";
-import { decodeBase58 } from "@dusk-network/app-core/account";
+import { createAccountHistory } from "@dusk-network/archive";
+import { PRICE_URL } from "@dusk-network/protocols/prices";
+import { decodeBase58, parseJsonExact } from "@dusk-network/primitives";
 
-import { unixTsToDate } from "@duskit/date";
-import { failureToRejection } from "@duskit/http";
-import { parseJson } from "#lib/dusk/json/index.js";
+import { unixTsToDate } from "@duskit/ui/date";
+import { failureToRejection } from "@duskit/ui/http";
 import { makeNodeUrl } from "#lib/url/index.js";
 import { STAKE_CONTRACT } from "#lib/network/index.js";
 
@@ -30,7 +30,6 @@ import {
   transactionsInQuery,
   transactionsQuery,
 } from "./gql-queries";
-import { createAccountHistory } from "./accountHistory";
 
 /** @type {(blocks: GQLBlock[]) => Block[]} */
 const transformBlocks = (blocks) => blocks.map(transformBlock);
@@ -52,12 +51,12 @@ const oneLine = (query) =>
 
 /**
  * The node's JSON, read exactly: it writes amounts as bare numbers, and
- * one past 2^53 LUX is a bigint (`parseJson`).
+ * one past 2^53 LUX is its decimal text (`parseJsonExact`).
  *
  * @param {Response} res
  * @returns {Promise<any>}
  */
-const readExact = (res) => res.text().then(parseJson);
+const readExact = (res) => res.text().then((text) => parseJsonExact(text));
 
 /**
  * A GraphQL query, its values written in, sent as plain text with no

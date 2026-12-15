@@ -1,5 +1,5 @@
 <script>
-  import { Icon, Switch } from "@duskit/components";
+  import { Icon, Switch } from "@duskit/ui";
   import { mdiInformationOutline, mdiChevronDown } from "@mdi/js";
   import { AppCopyButton, FullValue } from "#lib/components/index.js";
 

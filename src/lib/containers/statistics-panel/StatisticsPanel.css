@@ -30,7 +30,7 @@
 
 /* Where the rings' places come from, under the map: no word left alone. */
 .stats-face-caption {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.8125rem;
   text-wrap: pretty;
 }
@@ -100,7 +100,7 @@
   width: 0.4375rem;
   height: 0.4375rem;
   border-radius: 50%;
-  background-color: var(--calm-online);
+  background-color: var(--status-success-color);
   flex: 0 0 auto;
 }
 
@@ -109,13 +109,13 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background-color: var(--calm-online);
+  background-color: var(--status-success-color);
   opacity: 0;
   animation: statistics-panel-live 1.6s ease-out 1;
 }
 
 .stats-live--waiting .stats-live-dot {
-  background-color: var(--calm-subtle);
+  background-color: var(--layout-subtle-text-color);
 }
 
 .stats-live--waiting .stats-live-dot::after {
@@ -168,7 +168,7 @@
 }
 
 .stat-unit {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.875rem;
 }
 
@@ -176,7 +176,7 @@
   align-self: center;
   width: 1rem;
   height: 1rem;
-  color: var(--calm-pending);
+  color: var(--status-warning-color);
 }
 
 /*
@@ -185,17 +185,17 @@
  * it is longer than the card is wide.
  */
 .stat-note {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.8125rem;
   line-height: 1.35;
 }
 
 .stat-note--down {
-  color: var(--calm-danger);
+  color: var(--status-error-color);
 }
 
 .stat-note--up {
-  color: var(--calm-online-text);
+  color: var(--status-success-color);
 }
 
 .stat-note-part {
@@ -212,7 +212,7 @@
   gap: 1rem;
   margin: 0;
   padding: 0.875rem 1.25rem;
-  border: 1px solid var(--calm-line);
+  border: 1px solid var(--layout-boundary-hairline-color);
   border-radius: 1rem;
 }
 
@@ -367,7 +367,7 @@
   }
 
   .stat--secondary + .stat--secondary {
-    border-top: 1px solid var(--calm-line);
+    border-top: 1px solid var(--layout-boundary-hairline-color);
   }
 
   .stat--secondary .stat-reading {
@@ -379,5 +379,5 @@
 
 /* A value not known, or not there. */
 .stat-empty {
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
 }

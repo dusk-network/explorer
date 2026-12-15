@@ -1,5 +1,5 @@
 <script>
-  import { Anchor } from "@duskit/components";
+  import { Anchor } from "@duskit/ui";
   import { shortId } from "#lib/dusk/string/index.js";
   import { formatNumber } from "#lib/dusk/value/index.js";
   import {

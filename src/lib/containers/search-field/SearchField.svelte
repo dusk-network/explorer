@@ -3,7 +3,7 @@
 
   import { page } from "$app/state";
 
-  import { Button, Textbox } from "@duskit/components";
+  import { Button, Textbox } from "@duskit/ui";
   import { isDuskName, resolveDuskName } from "#lib/dusk-domains/index.js";
   import { goto, searchQueryOf } from "#lib/navigation/index.js";
   import { duskAPI } from "#lib/services/index.js";

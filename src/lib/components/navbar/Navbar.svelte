@@ -30,7 +30,7 @@
   } from "#lib/navigation/index.js";
   import { appStore } from "#lib/stores/index.js";
 
-  import { Icon } from "@duskit/components";
+  import { Icon } from "@duskit/ui";
   import "./Navbar.css";
 
   /**

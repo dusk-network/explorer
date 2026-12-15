@@ -9,8 +9,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background-color: var(--calm-s2);
-  color: var(--calm-text);
+  background-color: var(--surface-layer-color);
+  color: var(--on-background-color);
   flex: 0 0 auto;
 }
 
@@ -37,7 +37,7 @@
 
 .row-line {
   overflow: hidden;
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.78125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -48,7 +48,7 @@
  * struck through: it didn't move.
  */
 .row-failed {
-  color: var(--calm-danger);
+  color: var(--status-error-color);
 }
 
 .row-amount {
@@ -58,7 +58,7 @@
 }
 
 .row-amount--muted {
-  color: var(--calm-subtle);
+  color: var(--layout-subtle-text-color);
   font-weight: 400;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .row-unit {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-weight: 400;
 }
 
@@ -110,7 +110,7 @@
   align-items: center;
   min-height: 3.5rem;
   padding: 0.625rem 0;
-  border-bottom: 1px solid var(--calm-line);
+  border-bottom: 1px solid var(--layout-boundary-hairline-color);
 }
 
 .block-row__end,

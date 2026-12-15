@@ -35,7 +35,7 @@
 }
 
 .row-party--hidden {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
 }
 
 /*

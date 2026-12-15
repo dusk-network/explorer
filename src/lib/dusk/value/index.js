@@ -16,4 +16,13 @@ export const createValueFormatter = (
     minimumFractionDigits,
     maximumFractionDigits,
   }).format;
-export const formatNumber = createValueFormatter("en");
+const formatEnglish = createValueFormatter("en");
+
+/**
+ * A number in English, and an integer the node wrote as text past 2^53
+ * with every digit.
+ *
+ * @param {number | bigint | string} value
+ */
+export const formatNumber = (value) =>
+  formatEnglish(typeof value === "string" ? BigInt(value) : value);

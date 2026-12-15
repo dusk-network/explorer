@@ -1,5 +1,4 @@
 @import "@duskit/css/main.css";
-@import url("./duskit-bridge.css");
 @import url("./app-components/rows.css");
 @import url("./app-components/details.css");
 @import url("./app-components/ledger.css");
@@ -14,6 +13,42 @@
   --page-max-width: 100rem;
   --top-bar-height: 3.75rem;
   --tab-bar-height: 4.5rem;
+
+  /* The map's rings breathe out from the chain's blue to this lighter one. */
+  --chain-blue-glow: #5a9be6;
+
+  /*
+   * Duskit's components as the explorer draws them. Links read as the text
+   * around them and underline on hover; the focus ring stands off what has
+   * the focus; icons are as big as the words beside them; a button keeps
+   * its room at the sides, and a small one its 30px; a switch is a filled
+   * track with no edge; a tooltip is a raised surface.
+   */
+  --interactive-anchor-text-color: var(--on-background-color);
+  --interactive-anchor-text-hover-color: var(--on-background-color);
+  --interactive-anchor-text-visited-color: var(--on-background-color);
+  --interactive-anchor-text-active-color: var(--on-background-color);
+  --interactive-anchor-decoration-line: none;
+  --interactive-anchor-decoration-offset: 3px;
+  --interactive-anchor-decoration-hover-offset: 3px;
+  --interactive-anchor-decoration-thickness: 1px;
+  --focus-ring-offset: 2px;
+  --display-icon-compact-size: 0.8em;
+  --display-icon-standard-size: 1.2em;
+  --display-icon-prominent-size: 1.8em;
+  --interactive-control-standard-padding-inline: 1.25rem;
+  --interactive-control-compact-min-block-size: 1.875rem;
+  --interactive-toggle-off-color: var(--neutral-subtle-color);
+  --interactive-toggle-off-border-color: transparent;
+  --interactive-toggle-off-mark-color: var(--surface-embedded-color);
+  --interactive-toggle-on-border-color: transparent;
+  --interactive-toggle-on-mark-color: var(--background-color);
+  --display-tooltip-bg-color: var(--surface-layer-color);
+  --display-tooltip-text-color: var(--on-background-color);
+}
+
+:root.dark {
+  --chain-blue-glow: #b9d9ff;
 }
 
 html,
@@ -21,12 +56,12 @@ body {
   width: 100%;
   min-height: 100%;
   padding: 0;
-  background-color: var(--calm-s0);
+  background-color: var(--background-color);
   margin: 0;
 }
 
 html {
-  color: var(--calm-text);
+  color: var(--on-background-color);
   font-family: var(--sans-font-family);
   font-size: 16px;
   font-synthesis: none;
@@ -86,7 +121,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--calm-focus);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
@@ -96,16 +131,89 @@ svg {
  * links are blue; an address or an ID inside one takes the blue whole.
  */
 a.chain-link:any-link {
-  color: var(--chain-blue);
+  color: var(--text-accent-primary-color);
 }
 
 .chain-link :is(.full-value, .full-value__end) {
   color: inherit;
 }
 
+/* Copy: a quiet round button, as small as the words beside it. */
+.dusk-button.dusk-copy-button.dusk-icon-button {
+  width: 2rem;
+  height: 2rem;
+  min-block-size: 0;
+  padding: 0;
+  color: var(--layout-muted-text-color);
+  font-size: 1rem;
+}
+
+.dusk-button.dusk-copy-button.dusk-icon-button .dusk-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.dusk-button.dusk-copy-button.dusk-icon-button:enabled:hover {
+  background-color: var(--surface-layer-color);
+  color: var(--on-background-color);
+  scale: 1;
+}
+
+/* A switch takes no more height in its row than its track. */
+.dusk-switch {
+  margin-block: calc(
+    (
+        var(--interactive-toggle-standard-indicator-size) -
+          var(--interactive-control-standard-min-block-size)
+      ) /
+      2
+  );
+}
+
+/* A tooltip: small words on a raised surface, with an edge. */
+.dusk-tooltip {
+  --display-label-text-size: 0.8125rem;
+  --display-box-compact-padding-block: 0.375rem;
+  --display-box-compact-padding-inline: 0.625rem;
+  --display-box-radius-slight-size: 0.5rem;
+
+  box-shadow: 0 0 0 1px var(--layout-boundary-hairline-strong-color);
+}
+
+/* A notice in the page, such as a transaction not confirmed yet: neutral. */
+.dusk-banner {
+  --feedback-surface-soft-info-bg-color: var(--surface-color);
+  --feedback-surface-soft-info-text-color: var(--on-background-color);
+  --feedback-box-border-width: 0;
+  --feedback-box-standard-padding-block: 1rem;
+  --feedback-box-standard-padding-inline: 1.25rem;
+  --feedback-box-radius-rounded-size: 1rem;
+  --feedback-box-standard-gap: 0.75rem;
+  --feedback-box-compact-gap: 0;
+  --feedback-message-text-size: 0.875rem;
+  --feedback-heading-text-size: 1rem;
+  --display-icon-prominent-size: 1.25rem;
+}
+
+.dusk-banner .dusk-banner__title {
+  font-weight: 500;
+}
+
+.dusk-banner .dusk-banner__icon {
+  color: var(--layout-muted-text-color);
+}
+
+/* The search field and the provisioners' filter take the focus alike. */
+.stake-filter-search .dusk-textbox:read-write:enabled:focus,
+.textbox-button:focus-within {
+  box-shadow:
+    0 0 0 1px var(--focus-ring-color),
+    0 0 0 3px color-mix(in srgb, var(--focus-ring-color) 30%, transparent);
+}
+
 /* An amount's unit, muted, as the web wallet shows it. */
 .dusk-amount__unit {
-  color: var(--calm-muted);
+  color: var(--layout-muted-text-color);
   font-size: 0.6em;
 }
 

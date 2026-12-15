@@ -14,7 +14,7 @@ import {
 import { apiNodeInfo } from "#lib/mock-data/index.js";
 
 import { appStore } from "#lib/stores/index.js";
-import { Tooltip } from "@duskit/components";
+import { Tooltip } from "@duskit/ui";
 
 import { Transactions } from "..";
 

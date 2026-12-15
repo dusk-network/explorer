@@ -1,7 +1,7 @@
-import { formatTime } from "@dusk-network/app-core/format";
+import { formatTime } from "@dusk-network/primitives";
 
 /**
- * A date and time as `@dusk-network/app-core/format` writes them for every
+ * A date and time as `@dusk-network/primitives` writes them for every
  * Dusk app: in English words, on the viewer's clock, in their time zone
  * with its short name. A record leaves out the weekday that format leads
  * with: "26 Oct 2026, 11:30:49 AM CET". The explorer keeps the seconds of a

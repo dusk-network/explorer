@@ -14,8 +14,8 @@
   } from "#lib/dusk/value/index.js";
   import { formatDateTime } from "#lib/dusk/date/index.js";
   import { getRelativeTimeString } from "#lib/dusk/string/index.js";
-  import { logo } from "@duskit/icons";
-  import { Icon } from "@duskit/components";
+  import { logo } from "@duskit/ui/icons";
+  import { Icon } from "@duskit/ui";
   import { StaleDataNotice, WorldMap } from "#lib/components/index.js";
   import { isMainnet } from "#lib/network/index.js";
   import {
@@ -93,11 +93,11 @@
   }
 
   /** @typedef {{
-   * title:string, data?:NodeInteger|string|null, icon?:string, unit?:string,
+   * title:string, data?:number|string|null, icon?:string, unit?:string,
    * dollars?:boolean, exact?:string, block?:boolean,
    * note?:{text:string,way?:string,more?:string}
    * }} Statistic */
-  /** @param {string} title @param {NodeInteger|undefined} lux */
+  /** @param {string} title @param {bigint|number|undefined} lux */
   const stake = (title, lux) => ({
     title,
     icon: logo,
