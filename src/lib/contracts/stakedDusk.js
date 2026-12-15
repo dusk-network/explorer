@@ -2,18 +2,18 @@ import cached from "#lib/dusk/cached.js";
 // What an account holds of Sozu's stDUSK, the token Sozu gives for DUSK
 // staked with it: one Multicall for Dusk query, which also asks Sozu's hub
 // which token it names now, so a token it no longer names isn't read as
-// Sozu's. The hub's argument and the replies are as
-// `@dusk-network/app-core/sozu` gives them.
+// Sozu's. The arguments and the replies are as
+// `@dusk-network/contracts/codecs` writes and reads them.
 
-import { accountToRawKey } from "@dusk-network/app-core/account";
 import {
-  HUB_NAME_ARGS,
-  decodeContractId,
+  decodeHubContractId,
   decodeU64,
-} from "@dusk-network/app-core/sozu";
+  encodeHubContract,
+  encodeSozuAccount,
+} from "@dusk-network/contracts/codecs";
+import { isMoonlightKey } from "@dusk-network/primitives";
 
 import { failureToRejection } from "@duskit/ui/http";
-import { hexToBytes } from "#lib/dusk/string/index.js";
 import { networkOf } from "#lib/network/index.js";
 import { makeNodeUrl } from "#lib/url/index.js";
 
@@ -48,9 +48,8 @@ function batchedFetch(nodeUrl, multicallId) {
 export async function getStakedDusk(address, chainId) {
   const network = networkOf(chainId);
   const sozu = network?.sozu;
-  const raw = accountToRawKey(address);
 
-  if (!network || !sozu || !raw) {
+  if (!network || !sozu || !isMoonlightKey(address)) {
     return null;
   }
 
@@ -79,16 +78,15 @@ export async function getStakedDusk(address, chainId) {
 
   const { stDusk } = sozu.fallbacks;
 
-  // Both reads start in this task: the batcher sends them as one query. An
-  // account, as Sozu takes it, is `Account::External` (1), then its key.
+  // Both reads start in this task: the batcher sends them as one query.
   const [named, balance] = await Promise.all([
-    read(sozu.hub, "contract", hexToBytes(HUB_NAME_ARGS["staked-dusk"])),
-    read(stDusk, "balance_of", Uint8Array.of(1, ...raw)),
+    read(sozu.hub, "contract", encodeHubContract("staked-dusk")),
+    read(stDusk, "balance_of", encodeSozuAccount(address)),
   ]);
 
   // A reply that isn't what the contract gives tells nothing.
   try {
-    return decodeContractId(named) === stDusk ? decodeU64(balance) : null;
+    return decodeHubContractId(named) === stDusk ? decodeU64(balance) : null;
   } catch {
     return null;
   }

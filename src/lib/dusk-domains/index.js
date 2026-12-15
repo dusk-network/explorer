@@ -1,4 +1,4 @@
-export { isDuskName } from "@duskdomains/sdk/names";
+export { isDuskName } from "@dusk-network/protocols/domains";
 export {
   getPrimaryName,
   getPrimaryNames,

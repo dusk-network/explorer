@@ -1,4 +1,4 @@
-import { isBridgeContract } from "@dusk-network/app-core/duskevm";
+import { isBridgeContract } from "@dusk-network/protocols/duskevm";
 
 import { STAKE_CONTRACT, networkOf } from "#lib/network/index.js";
 
@@ -25,7 +25,7 @@ function callKind(contract, chainId) {
 
   if (
     contract === STAKE_CONTRACT ||
-    (sozu && [sozu.hub, sozu.fallbacks.pool].includes(contract))
+    (sozu && (contract === sozu.hub || contract === sozu.fallbacks.pool))
   ) {
     return "staking";
   }

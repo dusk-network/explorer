@@ -62,7 +62,7 @@
       </div>
     {/snippet}
     {#snippet fees()}
-      {#if !brief && feespaid > 0}
+      {#if !brief && Number(feespaid) > 0}
         <span
           class="row-line block__line"
           title={mobile ? undefined : `${formatDuskExact(feespaid)} DUSK`}
@@ -89,7 +89,7 @@
         <span class:block__none={!brief && count === 0}
           >{formatNumber(count)}</span
         >
-        {#if !brief && stats.gasUsed > 0}
+        {#if !brief && Number(stats.gasUsed) > 0}
           <span
             class="row-line block__line"
             title="{formatNumber(stats.gasUsed)} of {formatNumber(

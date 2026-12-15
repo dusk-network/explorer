@@ -1,5 +1,5 @@
 // The DuskEVM transaction that delivered a deposit to DuskEVM, as
-// @dusk-network/app-core/bridge-explorer finds it on DuskEVM's explorer,
+// @dusk-network/protocols/bridge-explorer finds it on DuskEVM's explorer,
 // which lists the recipient's incoming calls: it asks once, for the first
 // page, and links a payment only when it is surely this deposit's. The
 // package loads on a deposit's page only.
@@ -34,7 +34,7 @@ export async function findDepositArrival(
   }
 
   const { depositArrivalsFromExplorer } =
-    await import("@dusk-network/app-core/bridge-explorer");
+    await import("@dusk-network/protocols/bridge-explorer");
   const { arrivals } = await depositArrivalsFromExplorer({
     deposits: [
       {

@@ -19,7 +19,8 @@ const transformBlock = (v) => ({
   transactions: {
     data: v.transactions.map(transformTransaction),
     stats: {
-      averageGasPrice: v.gasSpent > 0 ? Number(v.fees) / Number(v.gasSpent) : 0,
+      averageGasPrice:
+        Number(v.gasSpent) > 0 ? Number(v.fees) / Number(v.gasSpent) : 0,
       gasLimit: v.header.gasLimit,
       gasUsed: v.gasSpent,
     },

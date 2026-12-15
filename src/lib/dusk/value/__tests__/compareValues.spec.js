@@ -12,6 +12,10 @@ describe("compareValues", () => {
     [13102790940789547n, 14927768807078791n],
     [18446744073709551614n, 18446744073709551615n],
     [-9007199254740993n, 0],
+    // As the node's JSON is read: text past 2^53, which orders by value.
+    ["9007199254740993", "18446744073709551615"],
+    [9007199254740991, "9007199254740993"],
+    ["14927768807078791", 18446744073709551615n],
   ])("orders %s below %s in both directions", (less, more) => {
     expect(compareValues(less, more)).toBe(-1);
     expect(compareValues(more, less)).toBe(1);
@@ -22,6 +26,7 @@ describe("compareValues", () => {
     [0, 0n],
     [9007199254740993n, 9007199254740993n],
     [9007199254740991, 9007199254740991n],
+    ["18446744073709551615", 18446744073709551615n],
   ])("compares %s and %s as equal", (a, b) => {
     expect(compareValues(a, b)).toBe(0);
   });

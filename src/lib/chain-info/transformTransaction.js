@@ -1,5 +1,5 @@
+import { parseJsonExact } from "@dusk-network/primitives";
 import { unixTsToDate } from "@duskit/ui/date";
-import { parseJson } from "#lib/dusk/json/index.js";
 
 /** @type {(tx: GQLTransaction["tx"]) => string} */
 const getTransactionMethod = (tx) =>
@@ -11,8 +11,8 @@ const getTransactionMethod = (tx) =>
 
 /** @type {(v: GQLTransaction) => Transaction} */
 const transformTransaction = (tx) => {
-  const payloadString = tx.tx.json ?? "{}";
-  const payload = parseJson(payloadString);
+  const json = tx.tx.json ?? "{}";
+  const payload = /** @type {any} */ (parseJsonExact(json));
 
   return {
     amount: payload.value,
@@ -28,6 +28,7 @@ const transformTransaction = (tx) => {
     gaslimit: tx.tx.gasLimit,
     gasprice: tx.tx.gasPrice,
     gasspent: tx.gasSpent,
+    json,
     memo: tx.tx.memo ?? "",
     method: getTransactionMethod(tx.tx),
     nonce: payload.nonce,

@@ -1,8 +1,9 @@
 /**
- * An integer the node wrote, as the explorer reads it: a number while a
- * number holds it exactly, a bigint past 2^53.
+ * An integer the node wrote, as `parseJsonExact` reads it: a number while
+ * a number holds it exactly, its decimal text past 2^53. `BigInt` reads
+ * either exactly.
  */
-type NodeInteger = number | bigint;
+type NodeInteger = number | string;
 
 type AccountStake = {
   /** The stake taking part in consensus, in LUX. */
@@ -71,6 +72,8 @@ type Transaction = {
   gaslimit: NodeInteger;
   gasprice: NodeInteger;
   gasspent: NodeInteger;
+  /** The transaction as the node's JSON wrote it. */
+  json: string;
   memo: string;
   method: string;
   success: boolean;

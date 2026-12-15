@@ -1,6 +1,6 @@
 <script>
   import { untrack } from "svelte";
-  import { decodeBase58 } from "@dusk-network/app-core/account";
+  import { decodeBase58 } from "@dusk-network/primitives";
 
   import { page } from "$app/state";
   import { AccountOverview, ActivityCard } from "#lib/components/index.js";

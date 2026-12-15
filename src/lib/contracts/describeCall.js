@@ -1,4 +1,8 @@
-import { duskEvmContracts } from "@dusk-network/app-core/duskevm";
+import {
+  BRIDGE_FUNCTIONS,
+  duskEvmContracts,
+} from "@dusk-network/protocols/duskevm";
+import { SOZU_FN } from "@dusk-network/protocols/sozu";
 
 import { STAKE_CONTRACT, labelOf, networkOf } from "#lib/network/index.js";
 
@@ -6,18 +10,18 @@ import { stakeCallLabels } from "./stakeCalls";
 
 /** Plain words for the common calls whose function name says less. */
 const duskEvmBridgeCalls = new Map([
-  ["depositETHToWithValue", "Deposit to DuskEVM"],
+  [BRIDGE_FUNCTIONS.deposit, "Deposit to DuskEVM"],
 ]);
 
 const duskEvmPortalCalls = new Map([
-  ["finalizeWithdrawalTransaction", "Claim withdrawal"],
-  ["finalizeWithdrawalTransactionExternalProof", "Claim withdrawal"],
-  ["proveWithdrawalTransaction", "Prove withdrawal"],
+  [BRIDGE_FUNCTIONS.claim, "Claim withdrawal"],
+  [BRIDGE_FUNCTIONS.claimWithProofOf, "Claim withdrawal"],
+  [BRIDGE_FUNCTIONS.prove, "Prove withdrawal"],
 ]);
 
 const sozuPoolCalls = new Map([
-  ["sozu_stake", "Liquid stake"],
-  ["sozu_unstake", "Liquid unstake"],
+  [SOZU_FN.STAKE, "Liquid stake"],
+  [SOZU_FN.UNSTAKE, "Liquid unstake"],
 ]);
 
 /**

@@ -1,4 +1,4 @@
-import { decodeBase58 } from "@dusk-network/app-core/account";
+import { decodeBase58 } from "@dusk-network/primitives";
 import { asDuskName } from "@duskdomains/sdk/names";
 
 /**

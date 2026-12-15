@@ -1,5 +1,5 @@
 // Who a deposit to DuskEVM pays, read from the call's arguments as
-// `@dusk-network/app-core/duskevm` reads a bridge call: only a call to the
+// `@dusk-network/protocols/duskevm` reads a bridge call: only a call to the
 // bridge on its own network, whose arguments decode exactly and whose DUSK
 // sent is the amount they name. Anything else stays undecoded. It reads
 // nothing from the node.
@@ -7,7 +7,7 @@
 import {
   bridgeEnvelopeOk,
   decodeBridgeCall,
-} from "@dusk-network/app-core/duskevm";
+} from "@dusk-network/protocols/duskevm";
 
 import { networkOf } from "#lib/network/index.js";
 

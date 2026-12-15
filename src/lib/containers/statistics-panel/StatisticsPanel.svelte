@@ -93,11 +93,11 @@
   }
 
   /** @typedef {{
-   * title:string, data?:NodeInteger|string|null, icon?:string, unit?:string,
+   * title:string, data?:number|string|null, icon?:string, unit?:string,
    * dollars?:boolean, exact?:string, block?:boolean,
    * note?:{text:string,way?:string,more?:string}
    * }} Statistic */
-  /** @param {string} title @param {NodeInteger|undefined} lux */
+  /** @param {string} title @param {bigint|number|undefined} lux */
   const stake = (title, lux) => ({
     title,
     icon: logo,

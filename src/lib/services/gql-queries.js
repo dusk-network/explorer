@@ -114,33 +114,6 @@ export const mempoolTxQuery = (id) =>
   query(`mempoolTx(hash: ${gqlString(id)}) { isDeploy }`);
 
 /**
- * An account's public transfers from the archive, both ways: the first
- * `count` each way from height `from`, oldest first, up to height `to`
- * when it is given, from page `page` on; with `tip`, the last block's
- * height too.
- *
- * @param {string} address
- * @param {{ count: number, from: number, page?: number, tip?: boolean, to?: number }} range
- */
-export const moonlightHistoryQuery = (
-  address,
-  { count, from, page = 1, tip = false, to },
-) => {
-  const range = [
-    `fromBlock: ${gqlNumber(from)}`,
-    ...(to === undefined ? [] : [`toBlock: ${gqlNumber(to)}`]),
-    `maxCount: ${gqlNumber(count)}`,
-    ...(page > 1 ? [`pageCount: ${gqlNumber(page)}`] : []),
-  ].join(", ");
-
-  return query(
-    `${tip ? "tip: block(height: -1) { header { height } }," : ""}
-    sent: moonlightHistory(sender: ${gqlString(address)}, ${range}) { json },
-    received: moonlightHistory(receiver: ${gqlString(address)}, ${range}) { json }`,
-  );
-};
-
-/**
  * The hash of the block at height `from`, and the transactions of the
  * blocks after it up to height `to`, with each block's height, hash and
  * previous block's hash, oldest first.
