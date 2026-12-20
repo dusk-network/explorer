@@ -204,7 +204,13 @@
 />
 
 <nav class="dusk-navbar" class:dusk-navbar--typing={typing}>
-  <AppAnchor aria-label="Dusk Explorer, home" className="nav-brand" href="/">
+  <!-- Override body's viewport preload so non-home routes don't fetch the map on sight. -->
+  <AppAnchor
+    aria-label="Dusk Explorer, home"
+    className="nav-brand"
+    data-sveltekit-preload-code="hover"
+    href="/"
+  >
     <!-- The Dusk wordmark, a thin line and the app's name, as the wallet's. -->
     <svg
       aria-hidden="true"
@@ -222,6 +228,7 @@
     {#each navigation as { title, icon, link } (link)}
       <AppAnchor
         href={link}
+        data-sveltekit-preload-code={link === "/" ? "hover" : undefined}
         aria-current={current === link ? "page" : undefined}
         className="nav-link"
       >

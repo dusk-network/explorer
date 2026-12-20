@@ -3,6 +3,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/svelte";
 import { get } from "svelte/store";
 
+import land from "#lib/components/world-map/land.js";
 import * as mockData from "#lib/mock-data/index.js";
 import { resolveAfter } from "@duskit/ui/promise";
 import figure from "#lib/dusk/test-helpers/figure.js";
@@ -13,7 +14,7 @@ import {
   chainStatsStore,
 } from "#lib/stores/index.js";
 
-import { StatisticsPanel } from "..";
+import StatisticsPanel from "../statistics-panel/StatisticsPanel.svelte";
 
 const marketDataSettleTime = vi.hoisted(() => {
   vi.useFakeTimers();
@@ -25,15 +26,6 @@ const marketDataSettleTime = vi.hoisted(() => {
 const market = vi.hoisted(() => ({
   priceChange24h: /** @type {number | null} */ (null),
 }));
-// The numbers, without drawing the map's countries.
-vi.mock("#lib/components/index.js", async (importOriginal) => {
-  /** @type {import("#lib/components/index.js")} */
-  const original = await importOriginal();
-  const { default: WorldMapStub } =
-    await import("./test-components/WorldMapStub.svelte");
-
-  return { ...original, WorldMap: WorldMapStub };
-});
 vi.mock("#lib/services/index.js", async (importOriginal) => {
   /** @type {import("#lib/services/index.js")} */
   const original = await importOriginal();
@@ -119,7 +111,6 @@ describe("StatisticsPanel", () => {
 
   afterAll(() => {
     vi.useRealTimers();
-    vi.doUnmock("#lib/components/index.js");
     vi.doUnmock("#lib/services/index.js");
     vi.doUnmock("#lib/stores/index.js");
   });
@@ -146,6 +137,12 @@ describe("StatisticsPanel", () => {
   const valueOf = (card) => words(card?.querySelector(".stat-value") ?? null);
   /** @param {Element | undefined} card */
   const noteOf = (card) => card?.querySelector(".stat-note");
+
+  it("draws the land on first render", () => {
+    const { container } = render(StatisticsPanel);
+
+    expect(container.querySelector("figure path")).toHaveAttribute("d", land);
+  });
 
   it("limits price and market cap to mainnet", async () => {
     setChain(2);

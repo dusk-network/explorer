@@ -16,6 +16,7 @@
   {/if}
   <AppAnchorButton
     className="error-message__home"
+    data-sveltekit-preload-code="hover"
     href="/"
     text="Home"
     variant="secondary"

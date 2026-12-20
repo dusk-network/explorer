@@ -1,6 +1,6 @@
 <script>
   import { ActivityCard } from "#lib/components/index.js";
-  import { StatisticsPanel } from "#lib/containers/index.js";
+  import StatisticsPanel from "#lib/containers/statistics-panel/StatisticsPanel.svelte";
   import { duskAPI, followChainInfo } from "#lib/services/index.js";
   import activity from "#lib/stores/activity.js";
   const list = activity(followChainInfo(duskAPI), "chainInfoEntries");

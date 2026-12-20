@@ -19,6 +19,7 @@ describe("Main layout", () => {
 
   afterEach(() => {
     cleanup();
+    getNodeInfo.mockClear();
     appStore.setNodeInfo({ ...apiNodeInfo, chain_id: undefined });
   });
 
@@ -39,6 +40,28 @@ describe("Main layout", () => {
 
     return rendered;
   };
+
+  it("preloads the map on hover for both home links", async () => {
+    const { getAllByRole } = await renderOn(2);
+    const links = getAllByRole("link", { name: /home/i });
+
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link).toHaveAttribute("data-sveltekit-preload-code", "hover");
+    }
+  });
+
+  it("keeps home-only map modules out of shared barrels", async () => {
+    const [components, containers, stores] = await Promise.all([
+      import("#lib/components/index.js"),
+      import("#lib/containers/index.js"),
+      import("#lib/stores/index.js"),
+    ]);
+
+    expect("WorldMap" in components).toBe(false);
+    expect("StatisticsPanel" in containers).toBe(false);
+    expect("nodeLocationStore" in stores).toBe(false);
+  });
 
   it("warns in the header on test networks only", async () => {
     // Mainnet starts market polling as soon as the network is known.

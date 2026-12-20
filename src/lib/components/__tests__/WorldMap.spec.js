@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
 
-import { WorldMap } from "..";
+import WorldMap from "../world-map/WorldMap.svelte";
 
 describe("WorldMap", () => {
   afterEach(cleanup);

@@ -20,7 +20,6 @@ export { default as TransactionParty } from "./transaction-party/TransactionPart
 export { default as TransactionDetails } from "./transaction-details/TransactionDetails.svelte";
 export { default as TransactionIcon } from "./transaction-icon/TransactionIcon.svelte";
 export { default as TransactionType } from "./transaction-type/TransactionType.svelte";
-export { default as WorldMap } from "./world-map/WorldMap.svelte";
 export { default as Blocks } from "./data-table/Blocks.svelte";
 export { default as Transactions } from "./data-table/Transactions.svelte";
 export { default as Provisioners } from "./data-table/Provisioners.svelte";

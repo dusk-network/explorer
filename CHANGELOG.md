@@ -12,6 +12,7 @@ and this project adheres to
 
 ### Changed
 
+- Load the world map and peer-location data only on the home page instead of bundling them into the shared layout chunk
 - Upgrade to `@duskit/css` 3 and `@duskit/ui` 6, whose own tokens replace the explorer's copies of them
 - Read the node, the archive, Dusk Domains and Sozu with `@dusk-network/primitives`, `archive`, `contracts` and `protocols` 0.1 and `networks` 0.6, in place of `app-core`
 
