@@ -16,15 +16,16 @@
   import { getRelativeTimeString } from "#lib/dusk/string/index.js";
   import { logo } from "@duskit/ui/icons";
   import { Icon } from "@duskit/ui";
-  import { StaleDataNotice, WorldMap } from "#lib/components/index.js";
+  import { StaleDataNotice } from "#lib/components/index.js";
+  import WorldMap from "#lib/components/world-map/WorldMap.svelte";
   import { isMainnet } from "#lib/network/index.js";
   import {
     appStore,
     chainHeadStore,
     chainStatsStore,
     marketDataStore,
-    nodeLocationStore,
   } from "#lib/stores/index.js";
+  import nodeLocationStore from "#lib/stores/nodeLocationStore.js";
 
   import "./StatisticsPanel.css";
 
