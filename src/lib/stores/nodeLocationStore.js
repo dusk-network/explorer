@@ -2,9 +2,16 @@ import { createDataStore } from "@duskit/ui/svelte-stores";
 import { duskAPI } from "#lib/services/index.js";
 
 const locationsDataStore = createDataStore(duskAPI.getNodeLocations);
-locationsDataStore.getData();
+let started = false;
 
 /** @type {NodeLocationStore} */
 export default {
-  subscribe: locationsDataStore.subscribe,
+  subscribe(run, invalidate) {
+    if (!started) {
+      started = true;
+      locationsDataStore.getData();
+    }
+
+    return locationsDataStore.subscribe(run, invalidate);
+  },
 };
