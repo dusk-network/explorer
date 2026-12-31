@@ -32,6 +32,7 @@
     "format:fix": "prettier . --write",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "postbuild": "node --test scripts/metadata.test.js",
     "preview": "vite preview",
     "test": "vitest --run",
     "test:coverage": "vitest --run --coverage.enabled",
