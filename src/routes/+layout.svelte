@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import PageHead from "./PageHead.svelte";
 
   import { NotificationProvider, ToastContainer, Tooltip } from "@duskit/ui";
   import { Footer, Navbar, TestnetStrip } from "#lib/components/index.js";
@@ -32,7 +33,11 @@
     }
   };
 
+  // Prerender the head. The live explorer needs the browser's hostname
+  // and query string to choose its node and look up a detail page.
+  let mounted = $state(false);
   onMount(() => {
+    mounted = true;
     // A link from the old address arrives marked, so that a browser's
     // remembered redirect from before the move can't send it round in a
     // circle. Here, the mark has done its job.
@@ -67,26 +72,30 @@
   let hasSearchMissed = $state(false);
 </script>
 
-<header>
-  <TestnetStrip />
-  <Navbar
-    onSearchMiss={(miss) => {
-      hasSearchMissed = miss;
-    }}
-  />
-</header>
-<main hidden={hasSearchMissed} id="explorer">
-  {@render children?.()}
-</main>
-<footer>
-  <Footer />
-</footer>
+<PageHead />
 
-<Tooltip
-  defaultDelayShow={$appStore.hasTouchSupport ? 0 : undefined}
-  id="main-tooltip"
-/>
-<!-- Where a copy that failed says so. -->
-<NotificationProvider>
-  <ToastContainer placement="bottom-right" tooltipId="main-tooltip" />
-</NotificationProvider>
+{#if mounted}
+  <header>
+    <TestnetStrip />
+    <Navbar
+      onSearchMiss={(miss) => {
+        hasSearchMissed = miss;
+      }}
+    />
+  </header>
+  <main hidden={hasSearchMissed} id="explorer">
+    {@render children?.()}
+  </main>
+  <footer>
+    <Footer />
+  </footer>
+
+  <Tooltip
+    defaultDelayShow={$appStore.hasTouchSupport ? 0 : undefined}
+    id="main-tooltip"
+  />
+  <!-- Where a copy that failed says so. -->
+  <NotificationProvider>
+    <ToastContainer placement="bottom-right" tooltipId="main-tooltip" />
+  </NotificationProvider>
+{/if}

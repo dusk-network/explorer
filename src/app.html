@@ -1,22 +1,9 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <title>Dusk Explorer</title>
     <meta charset="utf-8" />
-    <meta
-      name="description"
-      content="Blocks, transactions, provisioners and staked DUSK on the Dusk network."
-    />
-    <!-- One head for every page and network: no canonical address, as each
-      page is its own. Off mainnet, the Deploy workflow keeps the pages out
-      of search results. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Dusk" />
-    <meta property="og:title" content="Dusk Explorer" />
-    <meta
-      property="og:description"
-      content="Blocks, transactions, provisioners and staked DUSK on the Dusk network."
-    />
+    <meta property="og:site_name" content="Dusk Explorer" />
     <meta
       property="og:image"
       content="https://explorer.dusk.network/social.png"
@@ -28,12 +15,41 @@
       content="Dusk Explorer: blocks, transactions, provisioners and staked DUSK on the Dusk network. explorer.dusk.network"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
+    <meta name="twitter:site" content="@DuskFoundation" />
+    <meta
+      name="twitter:image"
+      content="https://explorer.dusk.network/social.png"
+    />
+    <link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="32x32" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="48x48"
+      href="%sveltekit.assets%/favicon.png"
+    />
     <link
       rel="icon"
       type="image/svg+xml"
+      sizes="any"
       href="%sveltekit.assets%/favicon.svg"
     />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="%sveltekit.assets%/apple-touch-icon.png"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://explorer.dusk.network/#website",
+        "name": "Dusk Explorer",
+        "alternateName": ["explorer.dusk.network"],
+        "url": "https://explorer.dusk.network/",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://dusk.network/#organization" }
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     %sveltekit.head%
   </head>

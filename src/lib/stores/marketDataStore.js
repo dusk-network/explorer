@@ -32,7 +32,7 @@ function load() {
   }
   return empty;
 }
-const cached = load();
+const cached = typeof window === "undefined" ? empty : load();
 /** @type {MarketDataStoreContent} */
 let current = cached;
 const marketDataStore = derived(
