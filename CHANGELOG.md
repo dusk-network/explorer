@@ -20,6 +20,8 @@ and this project adheres to
 
 ### Fixed
 
+- Give the home, blocks, transactions and provisioners pages distinct search and link previews, and make the Dusk Explorer icon legible on light and dark backgrounds
+
 ## [2.0.0] - 2026-12-06
 
 ### Added

@@ -1,7 +1,7 @@
 import { writable } from "svelte/store";
 import { browser } from "$app/env";
 
-const maxWidthMediaQuery = window.matchMedia("(max-width: 1024px)");
+const maxWidthMediaQuery = globalThis.window?.matchMedia("(max-width: 1024px)");
 const env = import.meta.env;
 /** @type {AppStoreContent} */
 const initialState = {
@@ -10,8 +10,10 @@ const initialState = {
   blocksListEntries: Number(env.VITE_BLOCKS_LIST_ENTRIES) || 100,
   chainInfoEntries: Number(env.VITE_CHAIN_INFO_ENTRIES) || 15,
   fetchInterval: Number(env.VITE_REFETCH_INTERVAL) || 10000,
-  hasTouchSupport: "ontouchstart" in window || navigator.maxTouchPoints > 0,
-  isSmallScreen: maxWidthMediaQuery.matches,
+  hasTouchSupport:
+    !!globalThis.window &&
+    ("ontouchstart" in window || navigator.maxTouchPoints > 0),
+  isSmallScreen: maxWidthMediaQuery?.matches ?? false,
   marketDataFetchInterval:
     Number(env.VITE_MARKET_DATA_REFETCH_INTERVAL) || 120000,
   nodeInfo: {
@@ -27,7 +29,7 @@ const initialState = {
   transactionsListEntries: Number(env.VITE_TRANSACTIONS_LIST_ENTRIES || 25),
 };
 const { subscribe, update } = writable(initialState);
-maxWidthMediaQuery.addEventListener("change", ({ matches }) =>
+maxWidthMediaQuery?.addEventListener("change", ({ matches }) =>
   update((state) => ({ ...state, isSmallScreen: matches })),
 );
 /** @type {AppStore} */
